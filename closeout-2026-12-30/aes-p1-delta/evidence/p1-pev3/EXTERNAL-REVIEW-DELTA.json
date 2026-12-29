@@ -1,0 +1,526 @@
+{
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "consolidated_status": "EXTERNAL_REVIEW_LATEST_VERDICT_PASS_UNSIGNED_CROSS_HARNESS",
+  "created_at": "2026-12-28T18:58:27Z",
+  "host_authenticity_verified": false,
+  "kind": "AES_P1_EXTERNAL_REVIEW_DELTA",
+  "label": "未簽章外審/異 harness 複核",
+  "latest_verdict_round": 11,
+  "no_verdict_rounds": [
+    4,
+    6,
+    8
+  ],
+  "raw_stderr_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND3.stderr.txt",
+  "raw_stderr_sha256": "7471c08922db2b44769849207a27723185bcaaedff99801cbbbba118e46127c3",
+  "raw_stdout_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND3.stdout.json",
+  "raw_stdout_sha256": "1b3abb2d552450f858b4ace94a98755f8c3bcf38acbd299cba59a87729d6db5c",
+  "remediation_note": "Round-1..4 findings were remediated locally with regression tests (tests/test_pev3_*.py, 87 passed, see TEST-RESULT-SUMMARY.json). A later external round that returned no verdict is recorded as NO_VERDICT (max_turns), never as PASS. This record does not claim an independent PASS; the last actual external verdict remains REJECT until a later external round returns PASS.",
+  "reviewer": {
+    "canonical_model": "deepseek/deepseek-v4.1-flash-1214",
+    "harness": "Claude Code 2.1.314",
+    "isolated_read_only": true,
+    "model": "deepseek-v4.1-flash",
+    "owner_authorized": true,
+    "provider": "OpenCode Go anthropic endpoint",
+    "tools": [
+      "Read"
+    ]
+  },
+  "rounds": [
+    {
+      "decision": "REJECT",
+      "duration_ms": 214492,
+      "exit_code": 0,
+      "findings_summary": [
+        {
+          "id": "F1",
+          "severity": "blocking",
+          "title": "Release gate 'Owner grant' and 'signed readback' are forgeable: make_owner_grant constructs an accepted grant from public fields with a self"
+        },
+        {
+          "id": "F2",
+          "severity": "blocking",
+          "title": "Consequence-card Owner acceptance is self-asserted: apply_owner_decision accepts any owner_ref beginning 'owner:' and any self-validating ca"
+        },
+        {
+          "id": "F3",
+          "severity": "blocking",
+          "title": "S-level residual acceptance can be forged: accept() gates S-level on caller-supplied owner_explicit, consequence_card_digest, and owner_deci"
+        },
+        {
+          "id": "F4",
+          "severity": "blocking",
+          "title": "Dual independent countersign downgrade is bypassable: _countersign_digest is an unkeyed SHA-256 over public payload fields and make_counters"
+        },
+        {
+          "id": "F5",
+          "severity": "blocking",
+          "title": "Gate V can return ok=true/PASS_TEST_ENV_ONLY and ready_for_owner_acceptance=true while required acceptance results include FAIL: the failed "
+        },
+        {
+          "id": "F6",
+          "severity": "major",
+          "title": "classify_changes trusts a caller-supplied changed_paths list when base_ref is omitted (the default), so a fake or truncated diff yields entr"
+        },
+        {
+          "id": "F7",
+          "severity": "major",
+          "title": "Gate R quote verification is optional: raw_sources defaults to None and raw_sha256 is only checked for presence, not recomputed, so a self-a"
+        },
+        {
+          "id": "F8",
+          "severity": "major",
+          "title": "Gate A's independent-verifier and maker/checker requirements are self-declared booleans in the authored doc; validate_package even mutates t"
+        },
+        {
+          "id": "F9",
+          "severity": "major",
+          "title": "residual preflight_if_present returns ok=true when the ledger file is absent, so pointing AES_RESIDUAL_LEDGER at a missing path removes all "
+        },
+        {
+          "id": "F10",
+          "severity": "minor",
+          "title": "Budget calibration overstates derivation: verification_passes single_max=3 and cumulative_max=9 are hard-coded as an unchanged P0 floor rath"
+        },
+        {
+          "id": "F11",
+          "severity": "minor",
+          "title": "The single-authority P1 backlog contains two different items with id 'R-01' (release-action classification and P0-CLOSEOUT strictness/dispos"
+        }
+      ],
+      "is_error": false,
+      "num_turns": 117,
+      "raw_stderr_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA.stderr.txt",
+      "raw_stderr_sha256": "7471c08922db2b44769849207a27723185bcaaedff99801cbbbba118e46127c3",
+      "raw_stdout_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA.stdout.json",
+      "raw_stdout_sha256": "66e84eee80976b06e4d6c7953d142a52bb6ec5c05dbb9e9911f8b732f9e41d7c",
+      "round": 1,
+      "subtype": "success",
+      "terminal_reason": "completed",
+      "total_cost_usd": 2.1893469999999997
+    },
+    {
+      "decision": "REJECT",
+      "duration_ms": 193303,
+      "exit_code": 0,
+      "findings_summary": [
+        {
+          "id": "F3-B1",
+          "severity": "blocking",
+          "title": "S-residual acceptance is enforced only inside accept(). ResidualLedger._append accepts any event and payload, and state() folds an ACCEPTED_"
+        },
+        {
+          "id": "F2/F5-B1",
+          "severity": "blocking",
+          "title": "gate_v_acceptance trusts the plain string owner_acceptance == 'ACCEPTED' (and doc.private_deliverable_accepted) without requiring or verifyi"
+        },
+        {
+          "id": "F1-B1",
+          "severity": "blocking",
+          "title": "validate_owner_grant only checks that subject_digest is non-empty; evaluate_release_action never compares it with target_commit, target_ref,"
+        },
+        {
+          "id": "F1-B2",
+          "severity": "blocking",
+          "title": "objective_facts_from_state accepts a caller-supplied visibility_receipt whenever its self-asserted verified flag is true; there is no signat"
+        },
+        {
+          "id": "F6-B1",
+          "severity": "blocking",
+          "title": "Without base_ref, only non-empty changed_paths entries are forced to S. If changed_paths is empty or omitted, entries is empty, max_grade be"
+        },
+        {
+          "id": "F7-B1",
+          "severity": "blocking",
+          "title": "A source row with status SKIPPED/unavailable is exempted from raw_sha256 and raw-content hash checks, but nothing prevents claims from citin"
+        },
+        {
+          "id": "F3-M1",
+          "severity": "major",
+          "title": "load_preauth checks only a self-computed preauth_policy_digest, not an Owner signature or externally pinned digest; accept trusts any caller"
+        },
+        {
+          "id": "F4-m1",
+          "severity": "minor",
+          "title": "__all__ still exports make_countersign although that function was removed. Wildcard imports (from ...touch_surface import *) will raise Attr"
+        }
+      ],
+      "is_error": false,
+      "num_turns": 13,
+      "raw_stderr_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND2.stderr.txt",
+      "raw_stderr_sha256": "7471c08922db2b44769849207a27723185bcaaedff99801cbbbba118e46127c3",
+      "raw_stdout_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND2.stdout.json",
+      "raw_stdout_sha256": "111b95c34d402cf25297808e5068ed11ab317e7e37d8c8e21ee517da2ff0ceac",
+      "round": 2,
+      "subtype": "success",
+      "terminal_reason": "completed",
+      "total_cost_usd": 1.129318
+    },
+    {
+      "decision": "REJECT",
+      "duration_ms": 165105,
+      "exit_code": 0,
+      "findings_summary": [
+        {
+          "id": "F-R3-1",
+          "severity": "blocking",
+          "title": "Gate V fail-count bypass when results is absent, empty, or non-list"
+        },
+        {
+          "id": "F-R3-2",
+          "severity": "blocking",
+          "title": "Gate V Owner acceptance subject/card binding is optional and can be skipped by omitting fields"
+        },
+        {
+          "id": "F-R3-3",
+          "severity": "blocking",
+          "title": "S-residual state-fold acceptance is replayable and bypasses consequence-card validation"
+        },
+        {
+          "id": "F-R3-4",
+          "severity": "blocking",
+          "title": "hidden S change: classify_changes fails open to L for base_ref=''"
+        },
+        {
+          "id": "F-R3-5",
+          "severity": "blocking",
+          "title": "hidden S change: git diff-based classification ignores untracked files and dirty worktree by default"
+        },
+        {
+          "id": "F-R3-6",
+          "severity": "blocking",
+          "title": "Gate R raw-proof bypass: claims may cite a source_id absent from source_ledger"
+        },
+        {
+          "id": "F-R3-7",
+          "severity": "major",
+          "title": "Countersign self-countersign guard is not normalized"
+        },
+        {
+          "id": "F-R3-8",
+          "severity": "major",
+          "title": "derive_acceptance_state subject binding is optional"
+        }
+      ],
+      "is_error": false,
+      "num_turns": 10,
+      "raw_stderr_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND3.stderr.txt",
+      "raw_stderr_sha256": "7471c08922db2b44769849207a27723185bcaaedff99801cbbbba118e46127c3",
+      "raw_stdout_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND3.stdout.json",
+      "raw_stdout_sha256": "1b3abb2d552450f858b4ace94a98755f8c3bcf38acbd299cba59a87729d6db5c",
+      "round": 3,
+      "subtype": "success",
+      "terminal_reason": "completed",
+      "total_cost_usd": 1.0471590000000002
+    },
+    {
+      "decision": null,
+      "duration_ms": 86578,
+      "exit_code": 1,
+      "findings_summary": [],
+      "is_error": true,
+      "num_turns": 17,
+      "raw_stderr_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND4.stderr.txt",
+      "raw_stderr_sha256": "7471c08922db2b44769849207a27723185bcaaedff99801cbbbba118e46127c3",
+      "raw_stdout_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND4.stdout.json",
+      "raw_stdout_sha256": "15f482db0d172cbc0708fbe2a017e08e74e9de8c0fdfa388f270c336ea7012a8",
+      "round": 4,
+      "subtype": "error_max_turns",
+      "terminal_reason": "max_turns",
+      "total_cost_usd": 0.486264
+    },
+    {
+      "decision": "REJECT",
+      "duration_ms": 143195,
+      "exit_code": 0,
+      "findings_summary": [
+        {
+          "id": "R10-01",
+          "severity": "blocking",
+          "title": ""
+        },
+        {
+          "id": "R10-02",
+          "severity": "major",
+          "title": ""
+        },
+        {
+          "id": "R10-03",
+          "severity": "minor",
+          "title": ""
+        }
+      ],
+      "is_error": false,
+      "num_turns": 44,
+      "raw_stderr_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND10.stderr.txt",
+      "raw_stderr_sha256": "7471c08922db2b44769849207a27723185bcaaedff99801cbbbba118e46127c3",
+      "raw_stdout_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND10.stdout.json",
+      "raw_stdout_sha256": "63f07ba2db2e01838ec3cae323f264fe9835d12ba8bf88357a7eea048dc13964",
+      "round": 10,
+      "subtype": "success",
+      "terminal_reason": "completed",
+      "total_cost_usd": 1.116242
+    },
+    {
+      "decision": "PASS",
+      "duration_ms": 315939,
+      "exit_code": 0,
+      "findings_summary": [
+        {
+          "id": "R11-M1",
+          "severity": "major",
+          "title": ""
+        },
+        {
+          "id": "R11-M2",
+          "severity": "minor",
+          "title": ""
+        },
+        {
+          "id": "R11-M3",
+          "severity": "minor",
+          "title": ""
+        }
+      ],
+      "is_error": false,
+      "num_turns": 24,
+      "raw_stderr_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND11.stderr.txt",
+      "raw_stderr_sha256": "7471c08922db2b44769849207a27723185bcaaedff99801cbbbba118e46127c3",
+      "raw_stdout_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND11.stdout.json",
+      "raw_stdout_sha256": "94e5a63a1a20d2661c0db5412d2160c8637cb94facea32b294204db6ae0c3293",
+      "round": 11,
+      "subtype": "success",
+      "terminal_reason": "completed",
+      "total_cost_usd": 1.8164850000000001
+    },
+    {
+      "decision": "REJECT",
+      "duration_ms": 153096,
+      "exit_code": 0,
+      "findings_summary": [
+        {
+          "id": "F-01",
+          "severity": "blocking",
+          "title": ""
+        },
+        {
+          "id": "F-02",
+          "severity": "blocking",
+          "title": ""
+        },
+        {
+          "id": "F-03",
+          "severity": "blocking",
+          "title": ""
+        },
+        {
+          "id": "F-04",
+          "severity": "blocking",
+          "title": ""
+        },
+        {
+          "id": "F-05",
+          "severity": "blocking",
+          "title": ""
+        },
+        {
+          "id": "F-06",
+          "severity": "blocking",
+          "title": ""
+        },
+        {
+          "id": "F-07",
+          "severity": "blocking",
+          "title": ""
+        },
+        {
+          "id": "F-08",
+          "severity": "major",
+          "title": ""
+        },
+        {
+          "id": "F-09",
+          "severity": "major",
+          "title": ""
+        }
+      ],
+      "is_error": false,
+      "num_turns": 18,
+      "raw_stderr_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND5.stderr.txt",
+      "raw_stderr_sha256": "7471c08922db2b44769849207a27723185bcaaedff99801cbbbba118e46127c3",
+      "raw_stdout_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND5.stdout.json",
+      "raw_stdout_sha256": "82dfc6c9086df5fda2bbe6c3076fc3a8a627662f224aacc4e36781e447e80fd5",
+      "round": 5,
+      "subtype": "success",
+      "terminal_reason": "completed",
+      "total_cost_usd": 1.371021
+    },
+    {
+      "decision": null,
+      "duration_ms": 138302,
+      "exit_code": 1,
+      "findings_summary": [],
+      "is_error": true,
+      "num_turns": 31,
+      "raw_stderr_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND6.stderr.txt",
+      "raw_stderr_sha256": "7471c08922db2b44769849207a27723185bcaaedff99801cbbbba118e46127c3",
+      "raw_stdout_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND6.stdout.json",
+      "raw_stdout_sha256": "fc56706e6d77afe9441629a6ab540aade9fcd9907aa00da3ba9b175c6d3be273",
+      "round": 6,
+      "subtype": "error_max_turns",
+      "terminal_reason": "max_turns",
+      "total_cost_usd": 1.615198
+    },
+    {
+      "decision": "REJECT",
+      "duration_ms": 84116,
+      "exit_code": 0,
+      "findings_summary": [
+        {
+          "id": "R7-01",
+          "severity": "blocking",
+          "title": ""
+        },
+        {
+          "id": "R7-02",
+          "severity": "blocking",
+          "title": ""
+        },
+        {
+          "id": "R7-03",
+          "severity": "blocking",
+          "title": ""
+        },
+        {
+          "id": "R7-04",
+          "severity": "blocking",
+          "title": ""
+        },
+        {
+          "id": "R7-05",
+          "severity": "blocking",
+          "title": ""
+        },
+        {
+          "id": "R7-06",
+          "severity": "blocking",
+          "title": ""
+        },
+        {
+          "id": "R7-07",
+          "severity": "blocking",
+          "title": ""
+        },
+        {
+          "id": "R7-08",
+          "severity": "blocking",
+          "title": ""
+        }
+      ],
+      "is_error": false,
+      "num_turns": 23,
+      "raw_stderr_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND7.stderr.txt",
+      "raw_stderr_sha256": "7471c08922db2b44769849207a27723185bcaaedff99801cbbbba118e46127c3",
+      "raw_stdout_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND7.stdout.json",
+      "raw_stdout_sha256": "0623b9968a12fc7ff458e5e0ec13bb63ee703889f2562002e15f4f76a5cea522",
+      "round": 7,
+      "subtype": "success",
+      "terminal_reason": "completed",
+      "total_cost_usd": 0.897255
+    },
+    {
+      "decision": null,
+      "duration_ms": 169466,
+      "exit_code": 0,
+      "findings_summary": [],
+      "is_error": false,
+      "num_turns": 43,
+      "raw_stderr_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND8.stderr.txt",
+      "raw_stderr_sha256": "7471c08922db2b44769849207a27723185bcaaedff99801cbbbba118e46127c3",
+      "raw_stdout_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND8.stdout.json",
+      "raw_stdout_sha256": "17e18e3b7d4bd5cfa0b07885882cb21319ef58443d0936d2c147456e33ed350c",
+      "round": 8,
+      "subtype": "success",
+      "terminal_reason": "completed",
+      "total_cost_usd": 2.454175
+    },
+    {
+      "decision": "REJECT",
+      "duration_ms": 80018,
+      "exit_code": 0,
+      "findings_summary": [
+        {
+          "id": "R9-01",
+          "severity": "blocking",
+          "title": ""
+        },
+        {
+          "id": "R9-02",
+          "severity": "blocking",
+          "title": ""
+        },
+        {
+          "id": "R9-03",
+          "severity": "blocking",
+          "title": ""
+        },
+        {
+          "id": "R9-04",
+          "severity": "major",
+          "title": ""
+        },
+        {
+          "id": "R9-05",
+          "severity": "minor",
+          "title": ""
+        },
+        {
+          "id": "R9-06",
+          "severity": "minor",
+          "title": ""
+        }
+      ],
+      "is_error": false,
+      "num_turns": 10,
+      "raw_stderr_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND9.stderr.txt",
+      "raw_stderr_sha256": "7471c08922db2b44769849207a27723185bcaaedff99801cbbbba118e46127c3",
+      "raw_stdout_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND9.stdout.json",
+      "raw_stdout_sha256": "9116685e652f36fedd715323856369c4b8376b3631008c227b33f0d5047b9ab5",
+      "round": 9,
+      "subtype": "success",
+      "terminal_reason": "completed",
+      "total_cost_usd": 0.8041760000000001
+    }
+  ],
+  "schema_version": 1,
+  "signed": false,
+  "subject_digest": "ff453cded132270c3787f272ba1c750278d254d28359e3583f9feb8d06e91b94",
+  "total_cost_usd": 14.92664,
+  "total_verdict_rounds": 8,
+  "verdict": {
+    "decision": "PASS",
+    "findings": [
+      {
+        "detail": "semantic_empty_evidence for an L downgrade remains caller-asserted: validate_downgrade only checks semantic_impact == 'EMPTY' and a truthy evidence_digest, does not recompute it, and does not include its digest in the countersign payload. A pinned independent countersign is still required and tree/graph/decision are recomputed, so this is not a blocking bypass of R10 fixes, but the semantic-empty proof is not actually bound to the signed payload.",
+        "file": "code/src/aes/r23/touch_surface.py",
+        "id": "R11-M1",
+        "severity": "major"
+      },
+      {
+        "detail": "The pinned AMBP verifier identity anchor's role field (expected INDEPENDENT_SPEC_VERIFIER) is not validated; only kind, principal, and key_id are enforced. The anchor is external/trusted, so this is non-blocking.",
+        "file": "code/src/aes/r23/ambp_r23.py",
+        "id": "R11-M2",
+        "severity": "minor"
+      },
+      {
+        "detail": "Owner trust-store row loading enforces kind, non-empty unique key_id, and later exact principal/owner_ref match, but does not reject a row with an empty principal or invalid PEM at load time. Empty or malformed stores still fail closed at verification, so this is non-blocking.",
+        "file": "code/src/aes/r23/four_gates.py",
+        "id": "R11-M3",
+        "severity": "minor"
+      }
+    ],
+    "required_actions": [],
+    "summary": "R10-01/02/03 are fixed. validate_downgrade now requires root, loads the externally pinned touch-surface baseline anchor, recomputes classify_changes(base_ref=baseline_commit), rejects unless decision entries/max_grade/worktree_digest/graph_digest/base_tree_digest/head_tree_digest/routing_tier match the recompute, re-derives max_grade, verifies classification_digest, requires caller digest args to equal recomputed values, and builds the countersign payload only from recomputed digests; replay against a different worktree/head fails. gate_v_acceptance validates owner-decision-trust-store kind and duplicate key_ids, requires exact key_id and principal/owner_ref match, verifies under the pinned row key, and fails closed on empty/invalid stores; the packaged owner store is empty. ambp_r23.validate_package pins verifiers[].principal/key_id to the external ambp-r23-verifier-identity anchor and verifies the receipt under the pinned pub key; AMBP-VALIDATION.json reports gate_a_pass with empty errors/verifier_errors. No remaining blocking caller-controlled trust/fact path found in the R10 scope."
+  }
+}

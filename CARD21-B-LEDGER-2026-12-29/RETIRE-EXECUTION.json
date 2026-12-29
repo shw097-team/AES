@@ -1,0 +1,78 @@
+{
+  "cache_deleted": false,
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "created_at": "2026-12-29T13:22:13Z",
+  "executed_count": 3,
+  "host_authenticity_verified": false,
+  "kind": "CARD21_RETIRE_EXECUTION",
+  "rows": [
+    {
+      "executed": false,
+      "final_bucket": "RESIDUAL_LEDGER",
+      "legacy_ref": "NEW",
+      "observed": {
+        "buildRevision": "r20-20261226",
+        "cache_exists": true,
+        "file_count": 59
+      },
+      "post_expiry_consequence": "到期未完成：自動呈報 Owner、preflight 自動重開並升級為阻塞，不得沿用",
+      "reason": "cache still exists and remains indexed in this host; deletion forbidden in this ticket",
+      "retire_target": "created-by-me-remote/ckrs/0.9.0 r20 duplicate cache",
+      "rule_id": "C21-R-RETIRE-UNEXECUTED",
+      "stable_id": "HCS-S2-005",
+      "trigger": "事件：next host plugin hygiene window；到期日：2027-01-31"
+    },
+    {
+      "executed": true,
+      "final_bucket": "RETIRE",
+      "legacy_ref": "R-02",
+      "observed": {
+        "legacy_timer_not_repaired": true,
+        "no_timer_claim": true,
+        "p1_disposition_exists": true,
+        "r_disposition_exists": true,
+        "scheduler_query_ref": "CARD21-B-LEDGER-2026-12-29/verification/guardian-task-readback.txt",
+        "task_exists": true,
+        "task_next_run": "N/A",
+        "task_schedule_type": "On demand only (no periodic trigger)"
+      },
+      "reason": "R-02 disposition record says retired; timer not repaired; no guardian timer claim",
+      "retire_target": "legacy guardian routine submission pipeline/timer",
+      "rule_id": "C21-R-RETIRE-EXECUTED",
+      "stable_id": "HCS-S7-034"
+    },
+    {
+      "executed": true,
+      "final_bucket": "RETIRE",
+      "legacy_ref": "R-03",
+      "observed": {
+        "disposition_exists": true,
+        "historical_red_file_exists": true,
+        "historical_red_mentions_fail_or_reject": false
+      },
+      "reason": "historical red bytes preserved; v3 acceptance split supersedes it",
+      "retire_target": "historical validate red evidence",
+      "rule_id": "C21-R-RETIRE-EXECUTED",
+      "stable_id": "HCS-S7-035"
+    },
+    {
+      "executed": true,
+      "final_bucket": "RETIRE",
+      "legacy_ref": "R-FLEET-01",
+      "observed": {
+        "fleet_packet_exists": true,
+        "p2_closeout_exists": true,
+        "p2_owner_acceptance_exists": true,
+        "resent": false,
+        "skip_resolved_marker": true
+      },
+      "reason": "P2 sealed acceptance exists; fleet packet marks R-FLEET-01 SKIP_RESOLVED_BY_P1_CLEAN_HANDOFF; explicitly not re-sent",
+      "retire_target": "R-FLEET-01 S blocker (not re-sent)",
+      "rule_id": "C21-R-RETIRE-EXECUTED",
+      "stable_id": "HCS-S7-050"
+    }
+  ],
+  "schema_version": 1,
+  "ticket": "CARD21-B-LEDGER-2026-12-29",
+  "unexecuted_count": 1
+}

@@ -1,0 +1,15 @@
+ID	SOURCE_ANCHOR	CLAIM	RECONCILIATION	CLASS
+SEAL-01	construction/AES-CB01-2026-12-29/evidence/seal/LOCAL-SEALED-READBACK.json	cb01 build p2-20261229-cb01／911 files／tree 5f601f94…／ZIP sha 77036bef…／6,786,255 bytes	原件讀回 ok=true；本票重算 ZIP bytes/sha/tree 皆 MATCH	ANCHORED
+SEAL-02	construction/AES-CB01-2026-12-29/CLOSEOUT-REPORT.md	cb01 結案 READY、安裝面未刷新、Owner acceptance pending（封存當時）	與 CURRENT-STATUS 的 cb01_install_refresh=NOT_RUN_IN_THIS_TICKET 一致；本票執行刷新	ANCHORED
+SEAL-03	construction/AES-CB01-2026-12-29/HANDOFF.md	唯一強制點 circuit_breaker.admit_repair／repair_harness.run_harness_repair／CLI work_order_repair_harness.py admit-repair	安裝版驗收 (e) 以安裝面路徑 harness 對合成工單實跑驗證	ANCHORED
+STATUS-01	CURRENT-STATUS.json installed	installed aes p2-20261229／901 檔／tree 99b32550…；ckrs p1-20261228 59／65627803…；compiler r23-20261227 62／dee0b760…；fde r23-20261227 64／4ad4f9ba…	刷新前實測 cache 與此一致（見 ROLLBACK-POINT.json live_before）	ANCHORED
+STATUS-02	CURRENT-STATUS.json installed.codex_plugin_cache	marketplace aes-fullstack-v112-20261226；cache root C:\Users\user\.codex\plugins\cache\aes-fullstack-v112-20261226	與 config.toml marketplace 與磁碟一致	ANCHORED
+STATUS-03	CURRENT-STATUS.json cb01_install_refresh=NOT_RUN_IN_THIS_TICKET	cb01 安裝刷新未跑	本票執行；更新為新收據指向	ANCHORED
+STATUS-04	CURRENT-STATUS.json installed.seat2_mount	seat2 mount build p2-20261229、observed_total_files=1086、verify_ok=true	刷新前實測 mount 與 pins 一致	ANCHORED
+STATUS-05	CURRENT-STATUS.json owner_acceptance=PENDING_OWNER_FOR_CB01／cb01_status=CLOSEOUT_READY_PENDING_OWNER_ACCEPTANCE	與 Owner 2026-12-30 00:20 已接受票48結案之事實不符（票60 Owner 原文）	對帳更新：依 Owner 票60 原文入帳已接受事實，不自簽新接受；看板卡48/60 卡面本體在授權磁碟未定位（UNVERIFIED_NOT_LOCATED），不引用為證據	OWNER_TICKET_STATEMENT_RECONCILED
+AUTH-01	CURRENT-STATUS.json standing_authorizations_status=T11_T12_INVALIDATED_BY_SUBJECT_CHANGE_NOT_REUSABLE	subject 變更致 T11/T12 常設授權失效	不沿用；本票無任何上推發布/憑證/enforce 動作	ANCHORED_NO_REUSE
+PREV-01	evidence/install-refresh-2026-12-29/**（INSTALL-REFRESH-RECEIPT、ROLLBACK-POINT、CACHE-FINGERPRINT-VERIFY、STAGING-P2-VERIFY、SEAT2-MOUNT-REFRESH、codex-plugin-cli-receipts、fresh-session-smoke）	卡28 p2 刷新形狀：staging→官方 plugin remove/add→cache 指紋→seat2 adapter→fresh-session smoke→三地處置	本票沿用同形狀，版本/sha 全部換 cb01 新量	ANCHORED
+DERIV-01	1 號看板卡60／卡48 卡面、Muse 查房回報（票60 提及之衍生層）	衍生生張	授權磁碟搜尋未定位 → 降格 UNVERIFIED_NOT_LOCATED，不作證據、不衍生對衍生；Owner 票60 原文為授權依據	UNVERIFIED_NOT_LOCATED
+DERIV-02	owner_acceptance 2026-12-30 00:20（票60 原文所述事實）	Owner 已接受票48結案	以票60 Owner 原文為準入帳；無磁碟卡面可核，誠實註記 board surface UNVERIFIED_NOT_LOCATED	OWNER_TICKET_STATEMENT
+CONSTRAINT-01	Owner 票60 硬約束	stale marketplace pi-oaea-local 不動；plugin list 用 --marketplace aes-fullstack-v112-20261226 過濾	本票所有 codex plugin list 皆帶 --marketplace 過濾；config 不改 pi-oaea-local	ANCHORED
+CONSTRAINT-02	Owner 票60 硬約束	不改基線封存內容/版號、不重封存、不上推發布、不碰真錢/憑證、不啟用 enforce/轉換點/active routing	本票僅寫 evidence/、CURRENT-STATUS.json、staging、cache（官方 CLI）、seat2 mount/adapter/receipts、fleet 收據；AES/** 不動	ANCHORED

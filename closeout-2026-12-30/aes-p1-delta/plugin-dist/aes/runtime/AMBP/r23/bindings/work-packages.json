@@ -1,0 +1,468 @@
+{
+  "dag": [
+    {
+      "from": "WP-PEV3-01",
+      "to": "WP-PEV3-02"
+    },
+    {
+      "from": "WP-PEV3-01",
+      "to": "WP-PEV3-03"
+    },
+    {
+      "from": "WP-PEV3-01",
+      "to": "WP-PEV3-04"
+    },
+    {
+      "from": "WP-PEV3-01",
+      "to": "WP-PEV3-05"
+    },
+    {
+      "from": "WP-PEV3-01",
+      "to": "WP-PEV3-06"
+    },
+    {
+      "from": "WP-PEV3-01",
+      "to": "WP-PEV3-07"
+    },
+    {
+      "from": "WP-PEV3-01",
+      "to": "WP-PEV3-08"
+    },
+    {
+      "from": "WP-PEV3-01",
+      "to": "P0-6-DELTA"
+    },
+    {
+      "from": "WP-PEV3-01",
+      "to": "P1-SEAT2-REVIEW"
+    },
+    {
+      "from": "WP-PEV3-01",
+      "to": "P1-TRUST-ROOT"
+    },
+    {
+      "from": "WP-PEV3-01",
+      "to": "P1-BUDGET"
+    },
+    {
+      "from": "WP-PEV3-01",
+      "to": "P1-V3-SELFCHECK"
+    },
+    {
+      "from": "WP-PEV3-01",
+      "to": "P1-CLOSEOUT"
+    },
+    {
+      "from": "WP-PEV3-02",
+      "to": "P1-CLOSEOUT"
+    },
+    {
+      "from": "WP-PEV3-03",
+      "to": "P1-CLOSEOUT"
+    },
+    {
+      "from": "WP-PEV3-04",
+      "to": "P1-CLOSEOUT"
+    },
+    {
+      "from": "WP-PEV3-05",
+      "to": "P1-CLOSEOUT"
+    },
+    {
+      "from": "WP-PEV3-06",
+      "to": "P1-CLOSEOUT"
+    },
+    {
+      "from": "WP-PEV3-07",
+      "to": "P1-CLOSEOUT"
+    },
+    {
+      "from": "WP-PEV3-08",
+      "to": "P1-CLOSEOUT"
+    },
+    {
+      "from": "P0-6-DELTA",
+      "to": "P1-CLOSEOUT"
+    },
+    {
+      "from": "P1-SEAT2-REVIEW",
+      "to": "P1-CLOSEOUT"
+    },
+    {
+      "from": "P1-TRUST-ROOT",
+      "to": "P1-CLOSEOUT"
+    },
+    {
+      "from": "P1-BUDGET",
+      "to": "P1-CLOSEOUT"
+    },
+    {
+      "from": "P1-V3-SELFCHECK",
+      "to": "P1-CLOSEOUT"
+    }
+  ],
+  "kind": "AES_AMBP_R23_WORK_PACKAGES",
+  "schema_version": 1,
+  "work_packages": [
+    {
+      "acceptance_case_ids": [
+        "AC-P1-01"
+      ],
+      "depends_on": [],
+      "expected_outcome": "receipt + negative test green",
+      "oracle_ids": [
+        "OR-P1-01"
+      ],
+      "owner": "AES-main",
+      "owner_repo": "AES",
+      "requirement_ids": [
+        "REQ-P1-01"
+      ],
+      "rollback": "git tag rollback",
+      "terminal_closure": false,
+      "title": "v3 落盤、touch-surface、殘餘帳、P1-BACKLOG、RELEASE-GATE StoryForge 定性",
+      "wave": 1,
+      "wp_id": "WP-PEV3-01",
+      "write_scope": [
+        "AES::evidence/p1-pev3/wp-pev3-01/**"
+      ]
+    },
+    {
+      "acceptance_case_ids": [
+        "AC-P1-02"
+      ],
+      "depends_on": [
+        "WP-PEV3-01"
+      ],
+      "expected_outcome": "receipt + negative test green",
+      "oracle_ids": [
+        "OR-P1-02"
+      ],
+      "owner": "AES-main",
+      "owner_repo": "AES",
+      "requirement_ids": [
+        "REQ-P1-02"
+      ],
+      "rollback": "git tag rollback",
+      "terminal_closure": false,
+      "title": "四門反儀式、原意逐字、分母凍結、自評禁、CV 分欄、terminal 全量",
+      "wave": 2,
+      "wp_id": "WP-PEV3-02",
+      "write_scope": [
+        "AES::evidence/p1-pev3/wp-pev3-02/**"
+      ]
+    },
+    {
+      "acceptance_case_ids": [
+        "AC-P1-03"
+      ],
+      "depends_on": [
+        "WP-PEV3-01"
+      ],
+      "expected_outcome": "receipt + negative test green",
+      "oracle_ids": [
+        "OR-P1-03"
+      ],
+      "owner": "AES-main",
+      "owner_repo": "AES",
+      "requirement_ids": [
+        "REQ-P1-03"
+      ],
+      "rollback": "git tag rollback",
+      "terminal_closure": false,
+      "title": "真實 effect facts、移除 hardcoded、state probe、validate_gaps 讀 residual、live pinned PDP/PEP",
+      "wave": 2,
+      "wp_id": "WP-PEV3-03",
+      "write_scope": [
+        "AES::evidence/p1-pev3/wp-pev3-03/**"
+      ]
+    },
+    {
+      "acceptance_case_ids": [
+        "AC-P1-04"
+      ],
+      "depends_on": [
+        "WP-PEV3-01"
+      ],
+      "expected_outcome": "receipt + negative test green",
+      "oracle_ids": [
+        "OR-P1-04"
+      ],
+      "owner": "AES-main",
+      "owner_repo": "AES",
+      "requirement_ids": [
+        "REQ-P1-04"
+      ],
+      "rollback": "git tag rollback",
+      "terminal_closure": false,
+      "title": "發布門 objective facts、Owner grant、signed readback、StoryForge POST_BOUNDARY",
+      "wave": 2,
+      "wp_id": "WP-PEV3-04",
+      "write_scope": [
+        "AES::evidence/p1-pev3/wp-pev3-04/**"
+      ]
+    },
+    {
+      "acceptance_case_ids": [
+        "AC-P1-05"
+      ],
+      "depends_on": [
+        "WP-PEV3-01"
+      ],
+      "expected_outcome": "receipt + negative test green",
+      "oracle_ids": [
+        "OR-P1-05"
+      ],
+      "owner": "AES-main",
+      "owner_repo": "AES",
+      "requirement_ids": [
+        "REQ-P1-05"
+      ],
+      "rollback": "git tag rollback",
+      "terminal_closure": false,
+      "title": "technical_pass/owner_acceptance 分離、刪 accepted=not errors、八欄後果卡",
+      "wave": 2,
+      "wp_id": "WP-PEV3-05",
+      "write_scope": [
+        "AES::evidence/p1-pev3/wp-pev3-05/**"
+      ]
+    },
+    {
+      "acceptance_case_ids": [
+        "AC-P1-06"
+      ],
+      "depends_on": [
+        "WP-PEV3-01"
+      ],
+      "expected_outcome": "receipt + negative test green",
+      "oracle_ids": [
+        "OR-P1-06"
+      ],
+      "owner": "AES-main",
+      "owner_repo": "AES",
+      "requirement_ids": [
+        "REQ-P1-06"
+      ],
+      "rollback": "git tag rollback",
+      "terminal_closure": false,
+      "title": "雙獨立 countersign、不可操控抽樣、四轉換點守則（P2 標籤保留）",
+      "wave": 2,
+      "wp_id": "WP-PEV3-06",
+      "write_scope": [
+        "AES::evidence/p1-pev3/wp-pev3-06/**"
+      ]
+    },
+    {
+      "acceptance_case_ids": [
+        "AC-P1-07"
+      ],
+      "depends_on": [
+        "WP-PEV3-01"
+      ],
+      "expected_outcome": "receipt + negative test green",
+      "oracle_ids": [
+        "OR-P1-07"
+      ],
+      "owner": "AES-main",
+      "owner_repo": "AES",
+      "requirement_ids": [
+        "REQ-P1-07"
+      ],
+      "rollback": "git tag rollback",
+      "terminal_closure": false,
+      "title": "e2e 回歸、P1/P2 三軸表、manifest/readback、無第四 runtime（P2 標籤保留）",
+      "wave": 2,
+      "wp_id": "WP-PEV3-07",
+      "write_scope": [
+        "AES::evidence/p1-pev3/wp-pev3-07/**"
+      ]
+    },
+    {
+      "acceptance_case_ids": [
+        "AC-P1-08"
+      ],
+      "depends_on": [
+        "WP-PEV3-01"
+      ],
+      "expected_outcome": "receipt + negative test green",
+      "oracle_ids": [
+        "OR-P1-08"
+      ],
+      "owner": "AES-main",
+      "owner_repo": "AES",
+      "requirement_ids": [
+        "REQ-P1-08"
+      ],
+      "rollback": "git tag rollback",
+      "terminal_closure": false,
+      "title": "AMBP r23：Gate A、分母凍結、原意保真、自評禁、bootstrap 必列、v3/外審形狀、四轉換點",
+      "wave": 2,
+      "wp_id": "WP-PEV3-08",
+      "write_scope": [
+        "AES::evidence/p1-pev3/wp-pev3-08/**"
+      ]
+    },
+    {
+      "acceptance_case_ids": [
+        "AC-P1-09"
+      ],
+      "depends_on": [
+        "WP-PEV3-01"
+      ],
+      "expected_outcome": "receipt + negative test green",
+      "oracle_ids": [
+        "OR-P1-09"
+      ],
+      "owner": "AES-main",
+      "owner_repo": "AES",
+      "requirement_ids": [
+        "REQ-P1-09"
+      ],
+      "rollback": "git tag rollback",
+      "terminal_closure": false,
+      "title": "AIKD 反模板 duplicate-degree/near-template、56-capsule/~10-content 回歸負例、重判",
+      "wave": 2,
+      "wp_id": "P0-6-DELTA",
+      "write_scope": [
+        "AES::evidence/p1-pev3/p0-6-delta/**"
+      ]
+    },
+    {
+      "acceptance_case_ids": [
+        "AC-P1-10"
+      ],
+      "depends_on": [
+        "WP-PEV3-01"
+      ],
+      "expected_outcome": "receipt + negative test green",
+      "oracle_ids": [
+        "OR-P1-10"
+      ],
+      "owner": "AES-main",
+      "owner_repo": "AES",
+      "requirement_ids": [
+        "REQ-P1-10"
+      ],
+      "rollback": "git tag rollback",
+      "terminal_closure": false,
+      "title": "第二席六項隔離試跑、常規外審換形、R-02/R-03 處置",
+      "wave": 2,
+      "wp_id": "P1-SEAT2-REVIEW",
+      "write_scope": [
+        "AES::evidence/p1-pev3/p1-seat2-review/**"
+      ]
+    },
+    {
+      "acceptance_case_ids": [
+        "AC-P1-11"
+      ],
+      "depends_on": [
+        "WP-PEV3-01"
+      ],
+      "expected_outcome": "receipt + negative test green",
+      "oracle_ids": [
+        "OR-P1-11"
+      ],
+      "owner": "AES-main",
+      "owner_repo": "AES",
+      "requirement_ids": [
+        "REQ-P1-11"
+      ],
+      "rollback": "git tag rollback",
+      "terminal_closure": false,
+      "title": "信任根切片：signing ACL 整鏈、帳號收斂、一次 UAC 預驗包、指紋漂移、審查前凍結、R-04..R-14",
+      "wave": 2,
+      "wp_id": "P1-TRUST-ROOT",
+      "write_scope": [
+        "AES::evidence/p1-pev3/p1-trust-root/**"
+      ]
+    },
+    {
+      "acceptance_case_ids": [
+        "AC-P1-12"
+      ],
+      "depends_on": [
+        "WP-PEV3-01"
+      ],
+      "expected_outcome": "receipt + negative test green",
+      "oracle_ids": [
+        "OR-P1-12"
+      ],
+      "owner": "AES-main",
+      "owner_repo": "AES",
+      "requirement_ids": [
+        "REQ-P1-12"
+      ],
+      "rollback": "git tag rollback",
+      "terminal_closure": false,
+      "title": "R-11 預算校準八值與增量驗證預設",
+      "wave": 2,
+      "wp_id": "P1-BUDGET",
+      "write_scope": [
+        "AES::evidence/p1-pev3/p1-budget/**"
+      ]
+    },
+    {
+      "acceptance_case_ids": [
+        "AC-P1-13"
+      ],
+      "depends_on": [
+        "WP-PEV3-01"
+      ],
+      "expected_outcome": "receipt + negative test green",
+      "oracle_ids": [
+        "OR-P1-13"
+      ],
+      "owner": "AES-main",
+      "owner_repo": "AES",
+      "requirement_ids": [
+        "REQ-P1-13"
+      ],
+      "rollback": "git tag rollback",
+      "terminal_closure": false,
+      "title": "v3 親驗 10 項全跑（負測必紅、正測必綠）",
+      "wave": 2,
+      "wp_id": "P1-V3-SELFCHECK",
+      "write_scope": [
+        "AES::evidence/p1-pev3/p1-v3-selfcheck/**"
+      ]
+    },
+    {
+      "acceptance_case_ids": [
+        "AC-P1-14"
+      ],
+      "depends_on": [
+        "WP-PEV3-01",
+        "WP-PEV3-02",
+        "WP-PEV3-03",
+        "WP-PEV3-04",
+        "WP-PEV3-05",
+        "WP-PEV3-06",
+        "WP-PEV3-07",
+        "WP-PEV3-08",
+        "P0-6-DELTA",
+        "P1-SEAT2-REVIEW",
+        "P1-TRUST-ROOT",
+        "P1-BUDGET",
+        "P1-V3-SELFCHECK"
+      ],
+      "expected_outcome": "receipt + negative test green",
+      "oracle_ids": [
+        "OR-P1-14"
+      ],
+      "owner": "AES-main",
+      "owner_repo": "AES",
+      "requirement_ids": [
+        "REQ-P1-14"
+      ],
+      "rollback": "git tag rollback",
+      "terminal_closure": true,
+      "title": "收斂交付五條件對帳、全量測試綠、安裝 e2e、指紋、推送讀回、還原演練、殘餘、趨勢",
+      "wave": 2,
+      "wp_id": "P1-CLOSEOUT",
+      "write_scope": [
+        "AES::evidence/p1-pev3/p1-closeout/**"
+      ]
+    }
+  ]
+}

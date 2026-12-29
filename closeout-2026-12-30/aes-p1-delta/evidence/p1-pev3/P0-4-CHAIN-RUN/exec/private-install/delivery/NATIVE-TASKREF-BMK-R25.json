@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "kind": "NATIVE_TASKREF_BMK_BUILD",
+  "recorded_at_taipei": "2026-12-09T00:10:00+08:00",
+  "entry": "python -m pa_ases execute --registry registry_bmk.py",
+  "bundle": {
+    "path": "C:\\Projects\\Agent_Workspace\\PA-ASES_Workspace\\_construction\\PA-ASES-NATIVE-CONSTRUCTION\\work\\cw-bmk-native\\exec",
+    "current": {
+      "schema_version": 1,
+      "bundle_digest": "1f743c3b74a9af8d4dfd1aa27ec4e779dad36f7f312a62daf52f0afee5cb6a7e",
+      "revision": "2026.12.08-bmk-1",
+      "mission_id": "bmk-local-cli",
+      "scope_state": "OPEN",
+      "dag_ref": "imports/1f743c3b74a9af8d/dag.tsv",
+      "activated_at": "2026-12-09T00:04:18+0800"
+    },
+    "bundle_digest": "1f743c3b74a9af8d4dfd1aa27ec4e779dad36f7f312a62daf52f0afee5cb6a7e",
+    "dag_ref": "imports/1f743c3b74a9af8d/dag.tsv"
+  },
+  "registry": {
+    "path": "registry_bmk.py",
+    "sha256": "0a1f841265b556217fe55103408a4b0cf2f5d02b32779c9dea9693d50e4ba2d1"
+  },
+  "checkpoints": [
+    {
+      "task": "T01",
+      "status": "APPLIED",
+      "attempt": 1,
+      "detail": {
+        "ok": true,
+        "task": "T01",
+        "wrote": [
+          "README.md"
+        ]
+      }
+    },
+    {
+      "task": "T02",
+      "status": "APPLIED",
+      "attempt": 1,
+      "detail": {
+        "ok": true,
+        "task": "T02",
+        "wrote": [
+          "bmk.py"
+        ]
+      }
+    },
+    {
+      "task": "T03",
+      "status": "APPLIED",
+      "attempt": 1,
+      "detail": {
+        "ok": true,
+        "task": "T03",
+        "wrote": [
+          "tests/test_bmk.py"
+        ]
+      }
+    }
+  ],
+  "project_files": {
+    "bmk.py": "40bdf220a24671aa5ececce3e7f15be0c8fdc9bb6b64cfd545a164ac69787e3e",
+    "README.md": "27791035c2b17d47be4b847186e2ab7dd9707db8fad2b0cfb01950301047cc98",
+    "tests/__pycache__/test_bmk.cpython-311.pyc": "0d1afaf68d8666ea7303afbb6f41b6069104334e35b71ebd8ae9a57e1964cc98",
+    "tests/test_bmk.py": "b47552cf2f60604d472ec5e133fc7ef63efa0377682221660b5c68056f710802"
+  },
+  "tests": {
+    "command": "python -m unittest discover -s tests -v",
+    "result": "OK 3 tests"
+  },
+  "claim": "The product's installed Native Builder entry consumed a new-project bundle and executed T01-T03 through a project-specific TaskRef registry, producing a working bmk project.",
+  "limitations": [
+    "Registry functions are host-authored templates; this proves the TaskRef seam, not an external model's code generation.",
+    "Chat/Work host use remains outside this local Codex run."
+  ],
+  "verdict": "PASS_LOCAL_NATIVE_TASKREF"
+}

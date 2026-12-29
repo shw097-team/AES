@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "kind": "R58_INTERRUPT_RECOVERY",
+  "formal": false,
+  "method": "real Stop-Process during I03 (pytest) in a fresh root; then reconcile; then resume",
+  "before": {
+    "I01": "APPLIED",
+    "I02": "APPLIED",
+    "I03": "IN_FLIGHT",
+    "I04": "PENDING",
+    "I05": "PENDING"
+  },
+  "resume_without_reconcile": "BLOCKED_UNKNOWN (fail-closed, no retry)",
+  "reconcile": {
+    "task": "I03",
+    "outcome": "NOT_APPLIED",
+    "unknown_marker_removed": true
+  },
+  "after": {
+    "I01": "APPLIED attempt 1 (reused)",
+    "I02": "APPLIED attempt 1 (reused)",
+    "I03": "APPLIED attempt 2",
+    "I04": "APPLIED",
+    "I05": "APPLIED",
+    "status": "COMPLETE"
+  },
+  "evidence_correction": {
+    "original": "killed during local pytest; no dist/staging produced; I03 has no external effect",
+    "why": "both paths were produced by the earlier successful self-hosting run in the same harness directory; they are not effects of the killed I03",
+    "conclusion": "NOT_APPLIED remains correct for I03: its handler only runs pytest and writes an artifact record; it has no external effect. The original phrasing was imprecise about pre-existing paths and is preserved, not rewritten."
+  },
+  "new_capability": "pa_ases reconcile --task --outcome --evidence (v0.2.2)"
+}

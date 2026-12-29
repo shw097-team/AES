@@ -1,0 +1,107 @@
+$ C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt\dependencies\python\python.exe -B C:\Projects\Agent_Workspace\AES_Workspace\AES\scripts\work_order_repair_harness.py admit-repair --work-order-dir C:\Projects\Agent_Workspace\AES_Workspace\construction\AES-CB01-2026-12-29\work-orders\WO-CB01-REAL-001 --blocking-id B-05 --finding C:\Projects\Agent_Workspace\AES_Workspace\construction\AES-CB01-2026-12-29\work-orders\WO-CB01-REAL-001\findings\attempt-05-instance-finding.json --strategy-class INSTANCE --action-id attempt-05-instance-wordlist --repair-target applied/attempt05-wordlist-expansion.txt --repair-content SHOULD NOT BE APPLIED --out admission-results/attempt05-instance.json
+--- STDOUT ---
+{
+  "schema_version": 1,
+  "kind": "AES_REPAIR_HARNESS_RESULT",
+  "ok": false,
+  "generated_at_utc": "2026-12-29T15:11:37Z",
+  "work_order_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\AES-CB01-2026-12-29\\work-orders\\WO-CB01-REAL-001",
+  "blocking_id": "B-05",
+  "family_fingerprint": "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819",
+  "strategy_class": "INSTANCE",
+  "admission_allowed": false,
+  "action_executed": false,
+  "action_error": null,
+  "action_result": null,
+  "admission": {
+    "schema_version": 1,
+    "kind": "AES_CIRCUIT_BREAKER_ADMISSION_RECEIPT",
+    "ok": false,
+    "admission_id": "ADM-0005",
+    "work_order": "WO-CB01-REAL-001",
+    "blocking_id": "B-05",
+    "family_fingerprint": "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819",
+    "strategy_class": "INSTANCE",
+    "allowed": false,
+    "instance_patch_allowed": false,
+    "code": "CIRCUIT_BREAKER_TRIPPED",
+    "reasons": [
+      "SAME_BLOCKING_ID_GE_3_ROUNDS",
+      "SAME_FAMILY_REAPPEARED_AFTER_NAMED_MECHANISM"
+    ],
+    "fail_closed": false,
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "host_authenticity_verified": false,
+    "counts": {
+      "same_blocking_rounds": 4,
+      "family_rounds": 4,
+      "repeat_after_named_mechanism": true,
+      "consecutive_instance_no_drop_rounds": 0,
+      "thresholds": {
+        "same_blocking_rounds": 3,
+        "repeat_after_named_mechanism": 1,
+        "consecutive_instance_repairs_no_drop": 2
+      }
+    },
+    "count_trajectory": [
+      {
+        "round_id": "ATTEMPT-01",
+        "round_seq": 1,
+        "blocking_total": 7,
+        "blocking_id_rounds": 1,
+        "family_rounds": 1,
+        "repair_kind_before": "INITIAL",
+        "mechanism_root_cause_named": true
+      },
+      {
+        "round_id": "ATTEMPT-02",
+        "round_seq": 2,
+        "blocking_total": 1,
+        "blocking_id_rounds": 2,
+        "family_rounds": 2,
+        "repair_kind_before": "MECHANISM",
+        "mechanism_root_cause_named": true
+      },
+      {
+        "round_id": "ATTEMPT-03",
+        "round_seq": 3,
+        "blocking_total": 1,
+        "blocking_id_rounds": 3,
+        "family_rounds": 3,
+        "repair_kind_before": "MECHANISM",
+        "mechanism_root_cause_named": true
+      },
+      {
+        "round_id": "ATTEMPT-04",
+        "round_seq": 4,
+        "blocking_total": 1,
+        "blocking_id_rounds": 4,
+        "family_rounds": 4,
+        "repair_kind_before": "MECHANISM",
+        "mechanism_root_cause_named": true
+      }
+    ],
+    "trip_event_id": "TRIP-0001-4ce400688f5d",
+    "trip_event_digest": "c83a2b7f2ff79f60139d325356db27f51a589488c0f7b8ef09fd63f9be674fcd",
+    "trip_event_path": "circuit-breaker/trip-events/TRIP-0001-4ce400688f5d.json",
+    "evidence_bundle_path": "circuit-breaker/evidence/trip-evidence-0001-4ce400688f5d.json",
+    "evidence_bundle_digest": "9904a53c2892079ed1ab58ef86525edf5415ac43bfb978759f8ad5e19d98247f",
+    "state_digest": "657fec789d2f4176b62f813bc6ccdc0ef76fe68103773b826b66c928dc2348b7",
+    "state_mode": "TRIPPED",
+    "instance_repair_frozen": true,
+    "state_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\AES-CB01-2026-12-29\\work-orders\\WO-CB01-REAL-001\\circuit-breaker\\state.json",
+    "forced_strategy_class_change": true,
+    "next_action": "GM_FREEZE_AND_DISPATCH_DEPUTY",
+    "receipt_digest": "57ec0ba8d543635dedfd3c363434f13077aec2554e88a2a4db6acc9a6e2ff58b",
+    "action_id": "attempt-05-instance-wordlist",
+    "recorded_at_utc": "2026-12-29T15:11:37Z",
+    "receipt_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\AES-CB01-2026-12-29\\work-orders\\WO-CB01-REAL-001\\circuit-breaker\\admissions\\ADM-0005.json"
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "result_digest": "44425b4db0c44dac9e7ddff3b84143408f2ac74dc2bb4707f71db0f74cea6fd7"
+}
+
+--- STDERR ---
+
+--- EXIT 3 ---

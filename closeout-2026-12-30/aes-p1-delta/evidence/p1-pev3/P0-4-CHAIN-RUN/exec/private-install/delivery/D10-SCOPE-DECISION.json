@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "kind": "D10_SCOPE_DECISION",
+  "id": "D10-SCOPE-DECISION",
+  "at": "2026-12-08T10:30:00+0800",
+  "frozen_contract": "AMBP 2026.12.05-local.4 / Spec REQ-016..018",
+  "decision": {
+    "synthetic": {
+      "status": "IN_SCOPE",
+      "evidence": [
+        "PoC0: SRC04:P0-01..P0-50 formal",
+        "PoC1 (quant): SRC05:AC-Q01..Q12 formal",
+        "PoC2 (semantic): SRC05:AC-S01..S12 formal"
+      ]
+    },
+    "paper": {
+      "status": "IN_SCOPE_AS_SYNTHETIC_PAPER",
+      "evidence": [
+        "PaperSession refuses live orders (NO_LIVE_AUTH) and its snapshot states claims_paper_pass=false"
+      ],
+      "note": "paper means the synthetic paper session only; no market-data or broker claim"
+    },
+    "live": {
+      "status": "OUT_OF_SCOPE",
+      "reason": "The frozen scope excludes live trading, live credentials and real market data; no live evidence is required and none is claimed. SRC06:G-LIVE and SRC06:T-Q-PAPER remain EXCLUDED_SCOPE."
+    }
+  },
+  "no_expansion": "This decision does not add acceptance duties: it only confirms which of the three D10 tiers the frozen contract already covers.",
+  "residual": [
+    "SRC05:GQ stays PARTIAL until the approved-scope domain AC are all closed; live evidence is not a blocker because live is out of scope."
+  ]
+}

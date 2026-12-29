@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "kind": "AES_INSTALL_REFRESH_CB01_ROLLBACK_RESTORE_DRILL",
+  "ticket": "AES-INSTALL-REFRESH-2026-12-30-CB01",
+  "created_at_utc": "2026-12-29T17:00:10Z",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "ok": true,
+  "errors": [],
+  "rollback_point_ref": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\evidence\\install-refresh-2026-12-30-cb01\\ROLLBACK-POINT.json",
+  "rollback_paths": {
+    "cache": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\evidence\\install-refresh-2026-12-30-cb01\\rollback\\cache-p2-20261229",
+    "staging": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\evidence\\install-refresh-2026-12-30-cb01\\rollback\\staging-p2-20261229",
+    "seat2_mount": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\evidence\\install-refresh-2026-12-30-cb01\\rollback\\seat2-mount-p2-20261229",
+    "pins": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\evidence\\install-refresh-2026-12-30-cb01\\rollback\\seat2-pins.before-cb01.json",
+    "config": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\evidence\\install-refresh-2026-12-30-cb01\\rollback\\config.toml.before-cb01"
+  },
+  "rollback_point_retained": {
+    "before_drill": {
+      "cache_matches_live_before": true,
+      "mount_matches_live_before": true,
+      "staging_matches_live_before": true
+    },
+    "after_drill_cache_matches_live_before": true,
+    "rollback_cache_fingerprint": {
+      "root": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\evidence\\install-refresh-2026-12-30-cb01\\rollback\\cache-p2-20261229",
+      "total_files": 1086,
+      "total_bytes": 26806912,
+      "full_file_map_sha256": "39a7bd6fd6a723720e71a010cabd19ee53bd36024d2fe0e4ef911f0d914d0c41",
+      "full_tree_digest_files": "4e672097cba68d18b3fe9ee94bd36202ea8f541a36e6a7cf6a93d039f1a7d597"
+    },
+    "rollback_mount_fingerprint": {
+      "root": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\evidence\\install-refresh-2026-12-30-cb01\\rollback\\seat2-mount-p2-20261229",
+      "total_files": 1086,
+      "total_bytes": 26806912,
+      "full_file_map_sha256": "5f629ea9b04049c7c3062629aac5283deb134413e469f824e5db93ebec1c1204",
+      "full_tree_digest_files": "68fc681db2fb9b3e41edeb8679623d039b5906e548c30d5b84d1ce2a48a14190"
+    }
+  },
+  "isolated_restore": {
+    "method": "copytree(rollback cache & mount -> workspace tmp/t60_restore_drill_post) + full fingerprints + restored AES CLI version/doctor, then temp removed",
+    "pre_state": "p2-20261229 (aes 901 / 99b32550…; ckrs 59; compiler 62; fde 64)",
+    "drill_cache_fingerprint": {
+      "root": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\t60_restore_drill_post\\cache",
+      "total_files": 1086,
+      "total_bytes": 26806912,
+      "full_file_map_sha256": "39a7bd6fd6a723720e71a010cabd19ee53bd36024d2fe0e4ef911f0d914d0c41",
+      "full_tree_digest_files": "4e672097cba68d18b3fe9ee94bd36202ea8f541a36e6a7cf6a93d039f1a7d597"
+    },
+    "drill_mount_fingerprint": {
+      "root": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\t60_restore_drill_post\\mount",
+      "total_files": 1086,
+      "total_bytes": 26806912,
+      "full_file_map_sha256": "5f629ea9b04049c7c3062629aac5283deb134413e469f824e5db93ebec1c1204",
+      "full_tree_digest_files": "68fc681db2fb9b3e41edeb8679623d039b5906e548c30d5b84d1ce2a48a14190"
+    },
+    "drill_aes_component": {
+      "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\t60_restore_drill_post\\cache\\aes\\1.1.2",
+      "files": 901,
+      "tree_digest_files": "99b3255015e1de47f113c4da814b4fefbdad720c64a69305f021732ea980c74f",
+      "canonical_tree_hash": "d567b3df1005f94605835da2d12ad78102a8d96e3121ac80de40c034ade5d883",
+      "plugin_json_name": "aes",
+      "plugin_json_version": "1.1.2",
+      "plugin_json_buildRevision": "p2-20261229",
+      "dot_codex_plugin_buildRevision": "p2-20261229",
+      "has_bytecode_or_cache": false
+    },
+    "tree_matches_live_before": true,
+    "functional": {
+      "version": {
+        "exit": 0,
+        "ok": true,
+        "buildRevision_of_restored_copy": "p2-20261229",
+        "output_summary": {
+          "ok": true,
+          "version": "1.1.2"
+        }
+      },
+      "doctor": {
+        "exit": 0,
+        "ok": true,
+        "buildRevision_of_restored_copy": "p2-20261229",
+        "output_summary": {
+          "ok": true,
+          "version": null
+        }
+      }
+    },
+    "functional_ok": true,
+    "temp_removed": true
+  },
+  "live_after_drill": {
+    "cache_aes": {
+      "files": 911,
+      "tree_digest_files": "5f601f94cebe6c37e74df7481aff36a1cf9cad8112701ff0a72e4f5ddb518dd6",
+      "build_revision": "p2-20261229-cb01"
+    },
+    "mount_aes": {
+      "files": 911,
+      "tree_digest_files": "5f601f94cebe6c37e74df7481aff36a1cf9cad8112701ff0a72e4f5ddb518dd6",
+      "build_revision": "p2-20261229-cb01"
+    },
+    "live_not_reverted_still_cb01": true
+  }
+}

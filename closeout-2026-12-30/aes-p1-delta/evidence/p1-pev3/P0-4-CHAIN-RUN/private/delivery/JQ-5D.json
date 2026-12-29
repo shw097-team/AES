@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "kind": "JQ_5D",
+  "note": "AMBP 04.5: the five dimensions OVE / RCV / IAQA / GACA / EIFS are a conjunction. They supersede the J1-J5 internal trust checks, which remain only as verifier self-checks and can never substitute for product qualification.",
+  "snapshot": {
+    "trust_root": "fb7c1a6c18c3cd5935067404e375d32cc0eecdbd",
+    "formal_run": "47958454241",
+    "candidate": "79850e1ecb96fc270e0a7a1943a74a8954001c34",
+    "exact_set": 226,
+    "denominator": 291,
+    "remaining": 65,
+    "updated_at": "2026-12-08T11:40:01+08:00"
+  },
+  "dimensions": {
+    "OVE": {
+      "name": "Value / outcome evidence",
+      "definition": "Matched A/B (and C when needed) trials on the same fixture, model, oracle, permissions, environment and limits, recording the twelve AMBP comparison metrics; small smoke samples are NOT_MEASURED.",
+      "evidence": [
+        "src/pa_ases/bench.py (paired trial, twelve metrics, NOT_MEASURED rule)",
+        "src/pa_ases/compare.py (same dataset/run/version gate, judge cannot mask a hard fail)",
+        "delivery/tools/o2d_trial.py + frozen protocol (3 lanes x 3 runs, 12 metrics; verdict NOT_MEASURED until executed)",
+        "O2D first batch: A 3/3 and B-core 3/3 with 12 metrics each; B-qualified 0/3 -> OVE NOT_MEASURED (O2D-SUMMARY-R23.md)",
+        "O2D nine trials: A 3/3, B-core 3/3, B-qualified 3/3; 12 metrics each; hard gates all true (O2D-SUMMARY-R23.md)"
+      ],
+      "missing": [
+        "independent adjudication of the O2D nine-trial data"
+      ],
+      "verdict": "MEASURED"
+    },
+    "RCV": {
+      "name": "Requirements conformance",
+      "definition": "Every applicable REQ/AC is executed against the frozen exact set with the frozen expected text, raw re-adjudication and zero unresolved blocking findings.",
+      "evidence": [
+        "protected run 47958454241: 226/291 formal, 228/228 checks",
+        "trace_integrity 6/6 (291 unique, links/phases resolve, expected == frozen table)"
+      ],
+      "missing": [
+        "65 cases not executed or awaiting adjudication (226/291 formal)"
+      ],
+      "verdict": "PARTIAL"
+    },
+    "IAQA": {
+      "name": "Architecture / implementation quality",
+      "definition": "Trusted verifier with mutation negatives; no dual controller; required skills trigger; independently reviewed architecture and implementation.",
+      "evidence": [
+        "8 metamorphic negatives (oracle/known-good/manifest co-tamper, fixtures, freeze, cases, exact set, spec)",
+        "expected_matches_frozen (trusted oracle == frozen table == baseline expected)",
+        "admission/controller/skill checks inside the harness"
+      ],
+      "missing": [
+        "independent architecture and implementation review (PB-G02 / G-INTENT)",
+        "first-hand per-host surface parity"
+      ],
+      "verdict": "PARTIAL"
+    },
+    "GACA": {
+      "name": "Governance / authorization compliance",
+      "definition": "Controlled promotion with change request, fast-forward only, ruleset restored, authoritative readback, and a genuinely independent admin identity.",
+      "evidence": [
+        "CR + manifest digests, ruleset disable->push->restore->readback on every promotion",
+        "ADMIN-BYPASS-PROBE: direct push and force push rejected (GH013)",
+        "AUDIT-PROMOTION-PRIVILEGE.json (findings F1-F6)",
+        "BINDINGS-R18.json: 18 binding checks PASS (candidate/oracle/verifier/env/grant/run/raw/exact set/merge SHA)"
+      ],
+      "missing": [
+        "separate admin identity (Maker and admin are the same account shw097)",
+        "environment reviewers / required approval on the promotion workflow"
+      ],
+      "verdict": "PARTIAL"
+    },
+    "EIFS": {
+      "name": "Evidence integrity / freshness / sufficiency",
+      "definition": "Per-run raw evidence, digests, manifest and receipt binding; fresh at decision time; sufficient to re-adjudicate without trusting the producer.",
+      "evidence": [
+        "RESULT-MANIFEST + protected-receipt + PROMOTION-RECEIPT per promotion",
+        "attested result job success on the protected run",
+        "CALIBRATION-*-LOCAL records with runner re-adjudication"
+      ],
+      "missing": [
+        "independent re-adjudication of the raw set by a party other than Maker"
+      ],
+      "verdict": "PARTIAL"
+    }
+  },
+  "conjunction": "NOT_PASS",
+  "conjunction_rule": "PASS only when all five dimensions are PASS at the same trust-root"
+}

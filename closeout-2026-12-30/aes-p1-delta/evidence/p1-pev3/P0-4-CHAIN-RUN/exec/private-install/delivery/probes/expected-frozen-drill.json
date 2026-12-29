@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "kind": "NEGATIVE_DRILL",
+  "id": "expected-matches-frozen",
+  "generated_at": "2026-12-08T02:17:06+0800",
+  "candidate_sha": "8aedcdd6cb448d77f48daf88a4ca855aaaed2819",
+  "trusted_oracle_sha256": "2faaf401a4b37ced9c54b277ab94ca5ea1fb6db579d6a88d22eea2e2c3efb83a",
+  "positive": {
+    "ok": true,
+    "checks": {
+      "count_291": true,
+      "unique": true,
+      "required_columns": true,
+      "links_resolve": true,
+      "phases_resolve": true,
+      "expected_matches_frozen": true
+    },
+    "drift": []
+  },
+  "negative": {
+    "mutation": "b2/oracle/expected.json[SRC04:T01] += ' (relaxed)'",
+    "ok": false,
+    "checks": {
+      "count_291": true,
+      "unique": true,
+      "required_columns": true,
+      "links_resolve": true,
+      "phases_resolve": true,
+      "expected_matches_frozen": false
+    },
+    "drift": [
+      "SRC04:T01"
+    ],
+    "rejected": true
+  },
+  "verdict": "PASS"
+}

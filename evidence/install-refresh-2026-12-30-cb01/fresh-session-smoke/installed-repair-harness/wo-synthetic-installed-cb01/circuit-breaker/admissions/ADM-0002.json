@@ -1,0 +1,74 @@
+{
+  "action_id": "smoke-instance-deny-trip",
+  "admission_id": "ADM-0002",
+  "allowed": false,
+  "blocking_id": "B-05",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "code": "CIRCUIT_BREAKER_TRIPPED",
+  "count_trajectory": [
+    {
+      "blocking_id_rounds": 1,
+      "blocking_total": 1,
+      "family_rounds": 1,
+      "mechanism_root_cause_named": false,
+      "repair_kind_before": "INITIAL",
+      "round_id": "R1",
+      "round_seq": 1
+    },
+    {
+      "blocking_id_rounds": 2,
+      "blocking_total": 1,
+      "family_rounds": 2,
+      "mechanism_root_cause_named": false,
+      "repair_kind_before": "INSTANCE",
+      "round_id": "R2",
+      "round_seq": 2
+    },
+    {
+      "blocking_id_rounds": 3,
+      "blocking_total": 1,
+      "family_rounds": 3,
+      "mechanism_root_cause_named": false,
+      "repair_kind_before": "INSTANCE",
+      "round_id": "R3",
+      "round_seq": 3
+    }
+  ],
+  "counts": {
+    "consecutive_instance_no_drop_rounds": 2,
+    "family_rounds": 3,
+    "repeat_after_named_mechanism": false,
+    "same_blocking_rounds": 3,
+    "thresholds": {
+      "consecutive_instance_repairs_no_drop": 2,
+      "repeat_after_named_mechanism": 1,
+      "same_blocking_rounds": 3
+    }
+  },
+  "evidence_bundle_digest": "ca1c80d7d351afe59461d40498ec9ced5904f777eca6d3bab7a1e7d13e909b73",
+  "evidence_bundle_path": "circuit-breaker/evidence/trip-evidence-0001-612b2ac7796f.json",
+  "fail_closed": false,
+  "family_fingerprint": "612b2ac7796f4989b2434dd56a4f46786bbd48eab64c1e3c9a426fdc3efc8a84",
+  "forced_strategy_class_change": true,
+  "host_authenticity_verified": false,
+  "instance_patch_allowed": false,
+  "instance_repair_frozen": true,
+  "kind": "AES_CIRCUIT_BREAKER_ADMISSION_RECEIPT",
+  "next_action": "GM_FREEZE_AND_DISPATCH_DEPUTY",
+  "ok": false,
+  "reasons": [
+    "CONSECUTIVE_INSTANCE_REPAIRS_NO_BLOCKING_DROP",
+    "SAME_BLOCKING_ID_GE_3_ROUNDS"
+  ],
+  "receipt_digest": "6de6701734a12882a17f3c06c953bc4ce1905f35e0e52f36edccf69f56ec223b",
+  "recorded_at_utc": "2026-12-29T16:59:31Z",
+  "schema_version": 1,
+  "state_digest": "681b2a93a8869c7cb37ee662d84a84c9a107d46c39bde5cf9fd34531028f22b1",
+  "state_mode": "TRIPPED",
+  "state_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\evidence\\install-refresh-2026-12-30-cb01\\fresh-session-smoke\\installed-repair-harness\\wo-synthetic-installed-cb01\\circuit-breaker\\state.json",
+  "strategy_class": "INSTANCE",
+  "trip_event_digest": "fd1bcef597037adaa2ed1b0be211d76e85208ea7b927cf6afb311f2e64eba496",
+  "trip_event_id": "TRIP-0001-612b2ac7796f",
+  "trip_event_path": "circuit-breaker/trip-events/TRIP-0001-612b2ac7796f.json",
+  "work_order": "WO-T60-INSTALLED-SMOKE-001"
+}

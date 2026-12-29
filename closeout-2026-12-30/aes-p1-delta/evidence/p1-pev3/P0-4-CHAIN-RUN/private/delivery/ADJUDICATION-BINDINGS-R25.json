@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "kind": "ADJUDICATION_BINDINGS_R25",
+  "recorded_at_taipei": "2026-12-09T00:45:00+08:00",
+  "subject": {
+    "candidate": "4765ad129dfc34542bda19543abd944c478f2670",
+    "run": 48086973977,
+    "scope": "product-r25-flat-final"
+  },
+  "note": "Inputs for the independent reviewer. Statuses are unchanged; this is not an adjudication.",
+  "entries": [
+    {
+      "case_id": "SRC05:G1",
+      "status": "EVIDENCE_AVAILABLE",
+      "evidence": [
+        "QUALIFICATION-R25-FLAT-FINAL.json#trace_integrity",
+        "RESULT-MANIFEST.json#run=48086973977"
+      ],
+      "limitation": "trace integrity is machine-checked; independent adjudication still required"
+    },
+    {
+      "case_id": "SRC05:T17",
+      "status": "EVIDENCE_AVAILABLE",
+      "evidence": [
+        "QUALIFICATION-R25-FLAT-FINAL.json#metamorphic",
+        "ADMIN-BYPASS-PROBE.json"
+      ],
+      "limitation": "protected negatives and historical bypass probe; independent adjudication still required"
+    },
+    {
+      "case_id": "SRC06:G-INDEPENDENCE",
+      "status": "EVIDENCE_AVAILABLE",
+      "evidence": [
+        "QUALIFICATION-R25-FLAT-FINAL.json#trusted_ref",
+        "QUALIFICATION-R25-FLAT-FINAL.json#run=48086973977#attested-result"
+      ],
+      "limitation": "trust-root workflow and separate attestation job; J5 signoff still pending"
+    },
+    {
+      "case_id": "SRC06:G-EVIDENCE",
+      "status": "EVIDENCE_AVAILABLE",
+      "evidence": [
+        "QUALIFICATION-R25-FLAT-FINAL.json#artifacts",
+        "RESULT-MANIFEST.json#raw_evidence"
+      ],
+      "limitation": "candidate/result/subject/attestation digests bound; independent adjudication still required"
+    },
+    {
+      "case_id": "SRC06:T-DENY",
+      "status": "EVIDENCE_AVAILABLE",
+      "evidence": [
+        "product-subject.zip#raw/SRC05_T05.json"
+      ],
+      "limitation": "path/network/secret denial in product subject; host-level publish denial remains partial"
+    },
+    {
+      "case_id": "SRC06:T-INDEP",
+      "status": "EVIDENCE_AVAILABLE",
+      "evidence": [
+        "QUALIFICATION-R25-FLAT-FINAL.json#trusted_workflow_sha256",
+        "QUALIFICATION-R25-FLAT-FINAL.json#attested-result"
+      ],
+      "limitation": "protected workflow identity and attestation; independent principal signoff still pending"
+    },
+    {
+      "case_id": "SRC06:T-CI",
+      "status": "EVIDENCE_AVAILABLE",
+      "evidence": [
+        "QUALIFICATION-R25-FLAT-FINAL.json#required_checks",
+        "QUALIFICATION-R25-FLAT-FINAL.json#jq"
+      ],
+      "limitation": "required checks and negatives on the protected run; independent adjudication still required"
+    },
+    {
+      "case_id": "CTRL01:G10",
+      "status": "EVIDENCE_AVAILABLE",
+      "evidence": [
+        "QUALIFICATION-R25-FLAT-FINAL.json#subject",
+        "QUALIFICATION-R25-FLAT-FINAL.json#run",
+        "QUALIFICATION-R25-FLAT-FINAL.json#artifacts"
+      ],
+      "limitation": "candidate/run/artifact/exact-set bindings; independent adjudication still required"
+    },
+    {
+      "case_id": "CTRL01:AC03",
+      "status": "EVIDENCE_AVAILABLE",
+      "evidence": [
+        "CODEX-HOST-READBACK-R25-FINAL.json"
+      ],
+      "limitation": "Codex host plugin readback; Chat/Work install remains host-required"
+    },
+    {
+      "case_id": "CTRL01:BX07",
+      "status": "PARTIAL_EVIDENCE",
+      "evidence": [
+        "CODEX-HOST-READBACK-R25-FINAL.json"
+      ],
+      "limitation": "Codex re-install readback; Chat/Work and uninstall replay remain incomplete"
+    }
+  ],
+  "summary": {
+    "entries": 10,
+    "evidence_available": 9,
+    "partial": 1,
+    "verdict_change": false
+  }
+}

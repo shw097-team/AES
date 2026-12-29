@@ -1,0 +1,50 @@
+usage: aes [-h] [--version]
+           {version,run,r23,bootstrap-reviewers,registry,r21,p2,policy,profile,doctor,intent-verify,handoff-verify,host-probe,plan,host,lanes,activation,orchestrate,research,evidence-v2,round,strategy,effect,bind-ckrs,bind-ckrs-v050,cee,manifest-build,verify-manifest,closure,tools,capability,purpose,loop}
+           ...
+
+AES — Agentic Engineering Stack CLI
+
+positional arguments:
+  {version,run,r23,bootstrap-reviewers,registry,r21,p2,policy,profile,doctor,intent-verify,handoff-verify,host-probe,plan,host,lanes,activation,orchestrate,research,evidence-v2,round,strategy,effect,bind-ckrs,bind-ckrs-v050,cee,manifest-build,verify-manifest,closure,tools,capability,purpose,loop}
+    version             版本、AMBP revision、profile
+    run                 r23 單一 goal→成品入口（真宿主 rollout、oracle、diff）
+    r23                 r23 P0 closure 指令
+    bootstrap-reviewers
+                        P0-8 reviewer 閘門本機佈建（單次 UAC 提權；冪等；--remove 列出/移除）
+    registry            由程式生成 component registry 與孤兒數
+    r21                 AMBP r21 施工命令（help/example/錯誤目錄/治理控制面）
+    p2                  AES P2 升級修補施工命令（範例／錯誤碼／安全閘門）
+    policy              Owner Policy Pack v1.0（PDP explain / Owner 白話報告）
+    profile             profile 查詢
+    doctor              唯讀自檢（profile、AMBP bundle）
+    intent-verify       驗證 PA intent ledger 與 Goal/Plan/Request 綁定
+    handoff-verify      驗證自足 HandoffIntentCapsule
+    host-probe          以工具清單探測宿主能力（非 host 認證）
+    plan                ExecPlan 驗證
+    host                vNext：Native Goal/Plan adapter
+    lanes               LaneMatrix 驗證（2–4 read-only、disjoint scope、worktree
+                        isolation）
+    activation          AES activation gate：驗
+                        GoalCard/ExecPlan/LaneMatrix/HostReceipt/CKRS binding
+                        並可登記單一 active Goal/Plan
+    orchestrate         vNext：thin execution control plane
+    research            vNext：CKRS v0.5 research request/collect/handoff
+    evidence-v2         vNext：PA assure/install receipt 與統一 manifest
+    round               三輪 round guard（單一 SQLite state）
+    strategy            每根因最多兩策略
+    effect              穩定 effect_id / attempt_id 與 UNKNOWN reconcile（全部要求
+                        mission 隔離）
+    bind-ckrs           LEGACY：只作讀取既有 CKRS 0.6.1 歷史 run 的遷移審計
+    bind-ckrs-v050      驗證 CKRS v0.5.0 OutcomeContract/JIT run 並產生父子綁定 receipt
+    cee                 CEE 預登記/封存/試驗/判定
+    manifest-build      建立相對路徑 SHA-256 delivery manifest
+    verify-manifest     唯讀驗證 manifest 與 run dir
+    closure             RCC：需求→能力→任務→驗收閉合投影
+    tools               TRC：工具落地義務投影與判定
+    capability          JIT：能力清冊與 routing decision 檢核
+    purpose             DOP：用途驅動治理路由
+    loop                r10 全棧 LOOP 稽核（RCC/TRC/JIT/EDL/DOP 整合）
+
+options:
+  -h, --help            show this help message and exit
+  --version             show program's version number and exit

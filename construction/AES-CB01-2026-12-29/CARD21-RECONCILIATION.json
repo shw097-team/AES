@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "kind": "AES_CB01_CARD21_B_LEDGER_RECONCILIATION",
+  "ticket": "AES-CB01-2026-12-29",
+  "created_at_utc": "2026-12-29T14:30:00Z",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "card21_ticket": "CARD21-B-LEDGER-2026-12-29",
+  "card21_status": "CLOSED_TEST_ENV_ONLY_SUBJECT_21c079d2",
+  "card21_subject_digest": "21c079d2ea6a9ddeb6c5e5017e04cff9bce44311fe7dcc8576c618af904ae990",
+  "card21_file_count": 1130,
+  "patch_base_rows": [
+    {"stable_id": "HCS-S6-012", "target_id": "C21-PATCH-01", "root_cause": "policy facts missing visibility/remote_owner/audience allowed public remote AUTO", "status": "REPAIRED_AND_SEALED_IN_CARD21"},
+    {"stable_id": "HCS-S6-040", "target_id": "C21-PATCH-02", "root_cause": "same root cause as HCS-S6-012; one repair", "status": "REPAIRED_AND_SEALED_IN_CARD21"},
+    {"stable_id": "HCS-S6-046", "target_id": "C21-PATCH-03", "root_cause": "make_guardian_review could self-sign hash-only receipt", "status": "REPAIRED_AND_SEALED_IN_CARD21"},
+    {"stable_id": "HCS-S8-012", "target_id": "C21-PATCH-04", "root_cause": "R1-A1 Tuned provider/capability inputs not bound to evidence", "status": "REPAIRED_AND_SEALED_IN_CARD21"}
+  ],
+  "patch_base_count": 4,
+  "double_write": false,
+  "card21_gate_reopen": false,
+  "card21_directory_modified": false,
+  "reuse_card21_green_as_cb01_evidence": false,
+  "citation_guidance": "Reference card21 receipts by path and sha256 only as historical closed facts. Card21's 989 passed, gate ALLOW, negative matrix and mutation receipts are bound to subject 21c079d2/1130 files and are not fresh evidence for this ticket's new subject. CB01 produces its own delta revalidation, rollback, seal/readback and second-seat review.",
+  "source_anchors": [
+    "CARD21-B-LEDGER-2026-12-29/CLOSEOUT-REPORT.md",
+    "CARD21-B-LEDGER-2026-12-29/211-ROW-MAP.tsv",
+    "CARD21-B-LEDGER-2026-12-29/DELTA-REVALIDATION-RECEIPT.json",
+    "CARD21-B-LEDGER-2026-12-29/PATCH-BASE-MUTATION-RECEIPT.json",
+    "CARD21-B-LEDGER-2026-12-29/queues/MAKER-INPUT-QUEUE.tsv (67 rows; this ticket made no append)"
+  ],
+  "why_this_ticket_is_different": "AE-P1-02 family-breaker P2 surface was claimed wired with no production caller (fake-completion gap). It is not one of card21's four PATCH_BASE rows and must not be written into card21's queue/ledger. This ticket records its own patch and MAKER registrations in construction/AES-CB01-2026-12-29."
+}

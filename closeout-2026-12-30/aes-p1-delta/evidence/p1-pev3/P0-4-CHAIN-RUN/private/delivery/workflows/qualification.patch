@@ -1,0 +1,71 @@
+--- a/.github/workflows/qualification.yml
++++ b/.github/workflows/qualification.yml
+@@ -89,6 +89,7 @@
+     permissions:
+       contents: read
+     outputs:
++      sha: ${{ steps.resolve.outputs.sha }}
+       receipt_sha256: ${{ steps.hash.outputs.receipt_sha256 }}
+       manifest_sha256: ${{ steps.hash.outputs.manifest_sha256 }}
+       verdict: ${{ steps.hash.outputs.verdict }}
+@@ -206,3 +207,60 @@
+             result/CALIBRATION-EXTENDED.json
+           retention-days: 90
+           if-no-files-found: error
++
++  publish-qualified-check:
++    name: publish pa-ase/qualified
++    needs: [product-subject, evaluate, attest]
++    if: needs.evaluate.outputs.verdict == 'PASS'
++    runs-on: ubuntu-latest
++    permissions:
++      contents: read
++      checks: write
++    steps:
++      - name: Download the bound result
++        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
++        with:
++          name: candidate-result
++          path: result
++      - name: Publish the qualified check on the exact subject
++        env:
++          GH_TOKEN: ${{ github.token }}
++          REPO: ${{ github.repository }}
++          SUBJECT: ${{ needs.evaluate.outputs.sha }}
++          RUN_ID: ${{ github.run_id }}
++          ATTEMPT: ${{ github.run_attempt }}
++          MANIFEST: ${{ needs.evaluate.outputs.manifest_sha256 }}
++          SCOPE: ${{ inputs.scope }}
++        run: |
++          set -eu
++          python3 - <<'PY'
++          import json, os, urllib.request
++          repo = os.environ["REPO"]
++          subject = os.environ["SUBJECT"]
++          manifest_sha = os.environ["MANIFEST"]
++          scope = os.environ["SCOPE"] or "public-candidate"
++          doc = json.load(open("result/RESULT-MANIFEST.json"))
++          cases = len((doc.get("product_subject") or {}).get("case_details") or {})
++          ext = {"repo": repo, "subject": subject, "scope": scope,
++                 "run": int(os.environ["RUN_ID"]), "attempt": int(os.environ["ATTEMPT"]),
++                 "manifest_sha256": manifest_sha, "cases": cases, "verdict": "PASS"}
++          payload = {
++              "name": "pa-ase/qualified",
++              "head_sha": subject,
++              "status": "completed",
++              "conclusion": "success",
++              "external_id": json.dumps(ext, ensure_ascii=False, sort_keys=True, separators=(",", ":")),
++              "output": {"title": "PA-ASES qualified",
++                         "summary": "subject %s - run %d/%d - %d cases" % (subject[:12], ext["run"], ext["attempt"], cases)},
++          }
++          req = urllib.request.Request(
++              "https://api.github.com/repos/%s/check-runs" % repo,
++              data=json.dumps(payload).encode(),
++              headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"],
++                       "Accept": "application/vnd.github+json",
++                       "User-Agent": "pa-ases-qualified-check"},
++              method="POST")
++          with urllib.request.urlopen(req, timeout=60) as resp:
++              out = json.loads(resp.read().decode())
++          print("check-run", out.get("id"), out.get("html_url"))
++          PY

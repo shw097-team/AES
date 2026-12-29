@@ -1,0 +1,39 @@
+{
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "drill_ok": true,
+  "drill_receipt": "CARD21-B-LEDGER-2026-12-29/IDEMPOTENCY-DRILL-RECEIPT.json",
+  "host_authenticity_verified": false,
+  "kind": "CARD21_IDEMPOTENCY_RULES",
+  "rules": [
+    {
+      "behavior": "exclusive file lock + verify existing chain + if key exists return existing row (duplicate=true), else append one hash-chained row",
+      "formula": "c21:<kind>:<sha256(canonical(payload without recorded_at))[:24]>",
+      "interrupted_rerun": "same key returns existing row; no second account is created",
+      "key": "idempotency_key",
+      "scope": "card21 residual / receipt / queue ledger"
+    },
+    {
+      "behavior": "lock, verify prefix chain, scan existing receipt.idempotency_key, append at most once",
+      "formula": "card21:<ticket>:<sha256(canonical(summary payload))[:24]>",
+      "key": "receipt.idempotency_key",
+      "scope": "shared U1 receipt ledger append"
+    },
+    {
+      "behavior": "NEW only if residual_id absent from all accounts; existing id -> RECONCILED event, never new record",
+      "key": "dedup_key / residual_id",
+      "scope": "residual queue"
+    },
+    {
+      "behavior": "one petition line per stable_id; rerun deduplicated",
+      "key": "stable_id",
+      "scope": "owner true gate queue"
+    },
+    {
+      "behavior": "one row per dedup_key; existing row preserved; dependency/priority update appends revision, never mutates history",
+      "key": "dedup_key",
+      "scope": "maker input queue"
+    }
+  ],
+  "schema_version": 1,
+  "ticket": "CARD21-B-LEDGER-2026-12-29"
+}

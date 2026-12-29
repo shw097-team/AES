@@ -1,0 +1,211 @@
+{
+  "bridge_channel": {
+    "base_channel": {
+      "channel": "CKRS_U1",
+      "ckrs_root": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS\\plugin-dist\\ckrs",
+      "claim_ceiling": "TEST_ENV_ONLY",
+      "digest": "1ee54fd505acb447f2bb8d6dfc4ad25b86a7d7b531fa1a1f9669eda445396f36",
+      "fabricated_no_match": false,
+      "kind": "AES_R21_EVIDENCE_CHANNEL_DECISION",
+      "owner": "CKRS_U1",
+      "partial": false,
+      "schema_version": 1,
+      "status": "CONFIGURED",
+      "u1_configured": true
+    },
+    "bridge_acknowledged": true,
+    "bridge_kind": "LOCAL_CKRS_BRIDGE",
+    "channel": "CKRS_U1_LOCAL_BRIDGE",
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "configured": true,
+    "fabricated_no_match": false,
+    "host_authenticity_verified": false,
+    "kind": "AES_P2_U1_CHANNEL_DECISION",
+    "owner": "CKRS_U1",
+    "partial": false,
+    "schema_version": 1,
+    "status": "BRIDGE_ACKNOWLEDGED",
+    "u1_hit_claimed": false
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "created_at": "2026-12-29T05:29:43Z",
+  "evidence_directory_metrics": {
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "duplicate_content_count": 0,
+    "duplicate_extra_bytes": 0,
+    "duplication_definition": "EXTRA_DUPLICATE_COPIES_BYTES_OVER_TOTAL_BYTES",
+    "duplication_ratio": 0.0,
+    "file_count": 1,
+    "kind": "AES_P2_EVIDENCE_DIRECTORY_METRICS",
+    "operator_fed_ratio": 1.0,
+    "root": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES\\evidence\\p2\\U1-EVIDENCE-STORE",
+    "schema_version": 1,
+    "total_bytes": 21,
+    "unique_content_count": 1
+  },
+  "evidence_store_metrics": {
+    "evidence_duplication_ratio": 0.0,
+    "evidence_file_count": 2,
+    "operator_fed_ratio": 1.0,
+    "refs": 1,
+    "refs_unresolved": 0
+  },
+  "host_authenticity_verified": false,
+  "kind": "AES_P2_U1_CHANNEL_REPORT",
+  "operator_fed_disclosure": {
+    "note": "The one recorded safe-fetcher self-test receipt was operator-invoked with local stub; network_used=false; not a U1 HIT.",
+    "u1_store_operator_fed_ratio": 1.0
+  },
+  "p1_evidence_directory_metrics": {
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "duplicate_content_count": 841,
+    "duplicate_extra_bytes": 4967142,
+    "duplication_definition": "EXTRA_DUPLICATE_COPIES_BYTES_OVER_TOTAL_BYTES",
+    "duplication_ratio": 0.613098,
+    "file_count": 1256,
+    "kind": "AES_P2_EVIDENCE_DIRECTORY_METRICS",
+    "operator_fed_ratio": null,
+    "root": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES\\evidence\\p1-pev3",
+    "schema_version": 1,
+    "total_bytes": 8101711,
+    "unique_content_count": 415
+  },
+  "receipt_ledger": {
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "count": 1,
+    "errors": [],
+    "head_hash": "4eedf4d33d29fdf87d33d82c03aaab66c219354aba5978de81cbb02c8e482d0c",
+    "ok": true
+  },
+  "safe_fetcher_negative_matrix": [
+    {
+      "case": "host_not_allowlisted",
+      "expected": "HOST_NOT_IN_ALLOWLIST",
+      "observed": "HOST_NOT_IN_ALLOWLIST",
+      "ok": true
+    },
+    {
+      "case": "http_rejected",
+      "expected": "SCHEME_NOT_ALLOWED_HTTPS_ONLY",
+      "observed": "SCHEME_NOT_ALLOWED_HTTPS_ONLY",
+      "ok": true
+    },
+    {
+      "case": "credential_userinfo",
+      "expected": "URL_CREDENTIALS_FORBIDDEN",
+      "observed": "URL_CREDENTIALS_FORBIDDEN",
+      "ok": true
+    },
+    {
+      "case": "ssrf_metadata_ip",
+      "expected": "SSRF_PRIVATE_OR_LOCAL_IP_BLOCKED",
+      "observed": "SSRF_PRIVATE_OR_LOCAL_IP_BLOCKED",
+      "ok": true
+    },
+    {
+      "case": "response_too_large",
+      "expected": "RESPONSE_TOO_LARGE",
+      "observed": "RESPONSE_TOO_LARGE",
+      "ok": true
+    },
+    {
+      "case": "redirect_blocked",
+      "expected": "REDIRECT_BLOCKED",
+      "observed": "REDIRECT_BLOCKED",
+      "ok": true
+    },
+    {
+      "case": "non_443_port_blocked",
+      "expected": "PORT_NOT_ALLOWED",
+      "observed": "PORT_NOT_ALLOWED",
+      "ok": true
+    },
+    {
+      "case": "ssrf_ipv6_ula",
+      "expected": "SSRF_PRIVATE_OR_LOCAL_IP_BLOCKED",
+      "observed": "SSRF_PRIVATE_OR_LOCAL_IP_BLOCKED",
+      "ok": true
+    },
+    {
+      "case": "credential_header_x_auth_token",
+      "expected": "CREDENTIAL_HEADERS_FORBIDDEN",
+      "observed": "CREDENTIAL_HEADERS_FORBIDDEN",
+      "ok": true
+    },
+    {
+      "case": "credential_header_api_key",
+      "expected": "CREDENTIAL_HEADERS_FORBIDDEN",
+      "observed": "CREDENTIAL_HEADERS_FORBIDDEN",
+      "ok": true
+    },
+    {
+      "case": "credential_header_private_token",
+      "expected": "CREDENTIAL_HEADERS_FORBIDDEN",
+      "observed": "CREDENTIAL_HEADERS_FORBIDDEN",
+      "ok": true
+    },
+    {
+      "case": "unsafe_header_custom",
+      "expected": "UNSAFE_HEADER_FORBIDDEN",
+      "observed": "UNSAFE_HEADER_FORBIDDEN",
+      "ok": true
+    },
+    {
+      "case": "query_credential_access_token",
+      "expected": "QUERY_CREDENTIALS_FORBIDDEN",
+      "observed": "QUERY_CREDENTIALS_FORBIDDEN",
+      "ok": true
+    },
+    {
+      "case": "query_credential_api_key",
+      "expected": "QUERY_CREDENTIALS_FORBIDDEN",
+      "observed": "QUERY_CREDENTIALS_FORBIDDEN",
+      "ok": true
+    },
+    {
+      "case": "query_credential_x_amz_signature",
+      "expected": "QUERY_CREDENTIALS_FORBIDDEN",
+      "observed": "QUERY_CREDENTIALS_FORBIDDEN",
+      "ok": true
+    }
+  ],
+  "safe_fetcher_positive_receipt": {
+    "body_sha256": "9cfdce0548481e3087aaa73c802a5ebce256e9812e313c7fb0d14d1ce413016c",
+    "bytes": 21,
+    "channel": "GET_ONLY_SAFE_FETCHER",
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "credentials_sent": false,
+    "evidence_ref": {
+      "dropped_duplicate": true,
+      "path": "new/9cfdce0548481e3087aaa73c802a5ebce256e9812e313c7fb0d14d1ce413016c.bin",
+      "ref_id": "u1-local-stub-1",
+      "sha256": "9cfdce0548481e3087aaa73c802a5ebce256e9812e313c7fb0d14d1ce413016c"
+    },
+    "host": "example.test",
+    "host_authenticity_verified": false,
+    "kind": "AES_P2_U1_HTTP_GET_RECEIPT",
+    "max_bytes": 1024,
+    "method": "GET",
+    "network_used": false,
+    "ok": true,
+    "operator_fed": true,
+    "outgoing_header_names": [],
+    "pinned_public_ip": "93.184.216.34",
+    "provider_mode": "LOCAL_STUB_NO_NETWORK",
+    "query_param_names": [],
+    "raw_receipt_sha256": "ddc7061ef31bfb4f3f14ef4e00027a4a3997ce951fc26baad77338c42d63a86c",
+    "received_at": "2026-12-29T05:29:42Z",
+    "redirect_followed": false,
+    "request_sent": true,
+    "response_headers": {
+      "content-type": "text/plain"
+    },
+    "schema_version": 1,
+    "status_code": 200,
+    "timeout_s": 5.0,
+    "u1_hit_claimed": false,
+    "url": "https://example.test/ok"
+  },
+  "schema_version": 1,
+  "u1_hit_claimed": false
+}

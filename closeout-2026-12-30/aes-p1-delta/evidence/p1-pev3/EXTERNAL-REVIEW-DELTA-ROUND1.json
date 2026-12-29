@@ -1,0 +1,132 @@
+{
+  "attempts": [
+    {
+      "attempt": 1,
+      "cost": 0,
+      "outcome": "ECONNREFUSED_sandbox_network_blocked"
+    },
+    {
+      "attempt": 2,
+      "cost": 1.270475,
+      "outcome": "max_turns_reached_no_verdict"
+    },
+    {
+      "attempt": 3,
+      "cost": 2.1893469999999997,
+      "outcome": "completed_REJECT"
+    }
+  ],
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "created_at": "2026-12-28T00:00:00Z",
+  "exit_code": 0,
+  "host_authenticity_verified": false,
+  "kind": "AES_P1_EXTERNAL_REVIEW_DELTA",
+  "label": "未簽章外審/異 harness 複核",
+  "note": "Reviewer returned blocking findings F1-F5 + major/minor; fixes applied in P1 remediation round; re-review required.",
+  "raw_stderr_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA.stderr.txt",
+  "raw_stderr_sha256": "7471c08922db2b44769849207a27723185bcaaedff99801cbbbba118e46127c3",
+  "raw_stdout_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA.stdout.json",
+  "raw_stdout_sha256": "66e84eee80976b06e4d6c7953d142a52bb6ec5c05dbb9e9911f8b732f9e41d7c",
+  "reviewer": {
+    "canonical_model": "deepseek/deepseek-v4.1-flash-1214",
+    "harness": "Claude Code 2.1.314",
+    "isolated_read_only": true,
+    "model": "deepseek-v4.1-flash",
+    "owner_authorized": true,
+    "provider": "OpenCode Go anthropic endpoint",
+    "tools": [
+      "Read"
+    ]
+  },
+  "round": 1,
+  "schema_version": 1,
+  "signed": false,
+  "status": "REJECT_PENDING_FIX",
+  "subject_digest": "9d32ba2ff31c0464885d71e51896a2d482886e646a4df90d4476b06a1082c136",
+  "terminal_reason": "completed",
+  "total_cost_usd": 2.1893469999999997,
+  "verdict": {
+    "decision": "REJECT",
+    "findings": [
+      {
+        "claim": "Release gate 'Owner grant' and 'signed readback' are forgeable: make_owner_grant constructs an accepted grant from public fields with a self-computed digest, and make_readback_receipt defaults signature_verified=True; validate_owner_grant/verify_remote_readback check only self-consistency and a boolean, so any caller can obtain ALLOW_OWNER_GRANTED_RELEASE with published/public_release true.",
+        "evidence": "code/src/aes/r23/release_gate_pev3.py:151-231,275-290",
+        "id": "F1",
+        "severity": "blocking"
+      },
+      {
+        "claim": "Consequence-card Owner acceptance is self-asserted: apply_owner_decision accepts any owner_ref beginning 'owner:' and any self-validating card, then sets owner_acceptance=ACCEPTED and private_deliverable_accepted=true; derive_acceptance_state trusts owner_acceptance and a truthy card digest without verifying an Owner decision receipt or signature.",
+        "evidence": "code/src/aes/r23/consequence_card.py:133-171,174-204",
+        "id": "F2",
+        "severity": "blocking"
+      },
+      {
+        "claim": "S-level residual acceptance can be forged: accept() gates S-level on caller-supplied owner_explicit, consequence_card_digest, and owner_decision_ref prefix only; it never verifies the consequence card digest or an Owner signature, and acceptor_principal is an unauthenticated string, allowing an S residual to be self-accepted with role 'owner'.",
+        "evidence": "code/src/aes/r23/residual_ledger.py:295-309,351-355",
+        "id": "F3",
+        "severity": "blocking"
+      },
+      {
+        "claim": "Dual independent countersign downgrade is bypassable: _countersign_digest is an unkeyed SHA-256 over public payload fields and make_countersign ships as a public helper; the signature verifier is optional in validate_downgrade, so two fabricated records with distinct principal/key_id strings satisfy the S-to-M/L dual-countersign requirement without real independence.",
+        "evidence": "code/src/aes/r23/touch_surface.py:746-747,753-758,824-825,853-861",
+        "id": "F4",
+        "severity": "blocking"
+      },
+      {
+        "claim": "Gate V can return ok=true/PASS_TEST_ENV_ONLY and ready_for_owner_acceptance=true while required acceptance results include FAIL: the failed count is only reconciled against the denominator and is never required to be zero nor bound to technical_pass.",
+        "evidence": "code/src/aes/r23/four_gates.py:666-700,775-808",
+        "id": "F5",
+        "severity": "blocking"
+      },
+      {
+        "claim": "classify_changes trusts a caller-supplied changed_paths list when base_ref is omitted (the default), so a fake or truncated diff yields entries with max_grade L and routing tier LIGHT; this contradicts the claimed caller-fake-diff fail-up to S.",
+        "evidence": "code/src/aes/r23/touch_surface.py:637-687",
+        "id": "F6",
+        "severity": "major"
+      },
+      {
+        "claim": "Gate R quote verification is optional: raw_sources defaults to None and raw_sha256 is only checked for presence, not recomputed, so a self-authored research doc with a self-hashed fabricated quote can pass Gate R.",
+        "evidence": "code/src/aes/r23/four_gates.py:111-112,145-146,179-183",
+        "id": "F7",
+        "severity": "major"
+      },
+      {
+        "claim": "Gate A's independent-verifier and maker/checker requirements are self-declared booleans in the authored doc; validate_package even mutates the Gate A doc to a synthetic fresh-read-only verifier before calling gate_a_ambp, and the external verifier receipt is checked for a self-computed digest rather than a signature or pinned trust root.",
+        "evidence": "code/src/aes/r23/four_gates.py:487-501; code/src/aes/r23/ambp_r23.py:658-661,736-768",
+        "id": "F8",
+        "severity": "major"
+      },
+      {
+        "claim": "residual preflight_if_present returns ok=true when the ledger file is absent, so pointing AES_RESIDUAL_LEDGER at a missing path removes all residual gate enforcement instead of failing closed.",
+        "evidence": "code/src/aes/r23/residual_ledger.py:535-557",
+        "id": "F9",
+        "severity": "major"
+      },
+      {
+        "claim": "Budget calibration overstates derivation: verification_passes single_max=3 and cumulative_max=9 are hard-coded as an unchanged P0 floor rather than derived from DEFECT-TREND/history, so only six of the eight advertised caps are actually calibrated.",
+        "evidence": "code/src/aes/r23/budget_calibration.py:60-65,79; evidence/evidence__p1-pev3__BUDGET-CALIBRATION.json:22,37-40",
+        "id": "F10",
+        "severity": "minor"
+      },
+      {
+        "claim": "The single-authority P1 backlog contains two different items with id 'R-01' (release-action classification and P0-CLOSEOUT strictness/disposition), making the authoritative identifier ambiguous.",
+        "evidence": "evidence/AMBP__governance__P1-BACKLOG.json:119-142",
+        "id": "F11",
+        "severity": "minor"
+      }
+    ],
+    "required_actions": [
+      "Require real cryptographic/binding verification for release grants and remote readbacks (pinned trust-root or mandatory verifier callback); reject/disable helper paths that let a caller mint an accepted Owner grant or a readback with signature_verified=true.",
+      "Bind Owner ACCEPT/REJECT to a verified Owner decision receipt/signature over the same subject and consequence-card digest in consequence_card.py; never derive acceptance from an unverified owner_acceptance string in a receipt dict.",
+      "Require residual-ledger S-level acceptance to verify a real Owner decision receipt/signature and consequence-card digest, and authenticate acceptor identity rather than comparing arbitrary principal strings.",
+      "Replace or harden countersign verification: make the verifier mandatory and fail closed if absent; do not expose an unkeyed make_countersign that can mint independent-looking countersigns for S downgrades.",
+      "Make Gate V emit HOLD/FAIL when any required result outcome is FAIL, when required/CV counts are nonzero in a pass numerator, or when technical_pass is not derived from zero required failures; never report ready_for_owner_acceptance on failed evidence.",
+      "Make classify_changes fail closed when base_ref is absent; never trust caller-supplied changed_paths as the authoritative diff, or require recomputation from git/protected probe.",
+      "Require raw source content for Gate R quote verification (or recompute raw_sha256 from protected storage) and fail closed when raw sources are unavailable.",
+      "Stop synthesizing a fresh-read-only verifier for Gate A in validate_package; require a genuinely independent verifier receipt with signature/trust-root binding, and enforce maker/checker separation from that verified receipt.",
+      "Make residual preflight fail closed when a required ledger is absent (or make ledger presence an explicit protected configuration), rather than returning ok=true.",
+      "Document the two hard-coded verification caps as P0 safety floors rather than calibrated values (or truly derive all eight), and resolve the duplicate R-01 backlog identifier."
+    ],
+    "summary": "Structurally the packet is broad and well-labelled TEST_ENV_ONLY, and the evidence files are internally consistent (P0-6 reclassification, R2 countersign, backlog, preauth, transition points, budget calibration, StoryForge UNVERIFIED_CLAIM). However, the enforcement modules contain blocking fail-opens: Owner release grants, signed readbacks, consequence-card Owner acceptance, and S-level residual acceptance are all self-mintable or checked only as caller-supplied booleans/strings; downgrade countersigns are unkeyed SHA-256 values with an optional verifier; Gate V can pass with failed results; and caller-supplied changed_paths are trusted when base_ref is omitted. These are forged/self-accepted Owner and bypass paths under the stated REJECT rule."
+  }
+}

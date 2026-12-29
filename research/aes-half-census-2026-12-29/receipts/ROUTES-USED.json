@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0",
+  "kind": "AES_HALF_CENSUS_ROUTES_USED",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "pinned_ckrs_runtime": "AES-CKRS/plugin-dist/ckrs (tree c3c33712b552c042eb7b26299c17d6769ccf845ba6a864ab26b7160589c5aeb6, build p1-20261228)",
+  "stale_runtime_downgraded": "created-by-me-remote/ckrs/0.9.0 (r20 tree f7a86329) receipts moved to receipts/stale-duplicate-ckrs-r20/ and not used as evidence",
+  "routes": [
+    {
+      "route": "ckrs version/plugins/capabilities/qmd-doctor",
+      "status": "ACTUAL_RUN",
+      "receipts": [
+        "receipts/ckrs-version-pinned.json",
+        "receipts/ckrs-plugins-pinned.json",
+        "receipts/ckrs-capabilities-pinned.json",
+        "receipts/ckrs-qmd-doctor-pinned.json"
+      ]
+    },
+    {
+      "route": "ckrs brief/jit-init/jit-advance",
+      "status": "ACTUAL_RUN",
+      "receipts": [
+        "receipts/ckrs-brief-pinned.json",
+        "receipts/ckrs-jit-init-pinned.json"
+      ],
+      "note": "jit-advance O0-O6 DONE; state in ckrs-run/jit-state.json"
+    },
+    {
+      "route": "ckrs search summary-only x3",
+      "status": "ACTUAL_RUN_PARTIAL_ZERO_FINDINGS",
+      "receipts": [
+        "receipts/ckrs-search-transition-pinned.json",
+        "receipts/ckrs-search-residual-pinned.json",
+        "receipts/ckrs-search-installed-pinned.json"
+      ],
+      "note": "query-summary: 3 ledgers operation_status=PARTIAL, findings_total=0; not used as supporting evidence"
+    },
+    {
+      "route": "ckrs qmd sectionize/init/index/search",
+      "status": "ACTUAL_RUN_INDEX_FAILED_SEARCH_FALLBACK",
+      "receipts": [
+        "receipts/ckrs-qmd-sectionize-pinned.json",
+        "receipts/ckrs-qmd-init-pinned.json",
+        "receipts/ckrs-qmd-index-pinned.json",
+        "receipts/ckrs-qmd-search-pinned.json"
+      ],
+      "note": "qmd-index exit3 SQLITE_CANTOPEN; qmd-search explicit lexical fallback not_hybrid_pass=true"
+    },
+    {
+      "route": "ckrs evidence-verify 4 claims",
+      "status": "ACTUAL_RUN_BLOCKED_3VERIFIED_1INSUFFICIENT",
+      "receipts": [
+        "receipts/ckrs-evidence-verify-pinned.json"
+      ],
+      "result": "ckrs-run/evidence-verify-out/evidence-result.json"
+    },
+    {
+      "route": "ckrs report-audit",
+      "status": "ACTUAL_RUN",
+      "receipts": [
+        "receipts/ckrs-report-audit-pinned.json"
+      ],
+      "result": "ckrs-run/report-audit.json"
+    },
+    {
+      "route": "ckrs ledger-summary",
+      "status": "ACTUAL_RUN",
+      "receipts": [
+        "receipts/ckrs-ledger-summary-pinned.json"
+      ],
+      "result": "ckrs-run/query-summary.json"
+    },
+    {
+      "route": "ckrs manifest-build/manifest-verify",
+      "status": "ACTUAL_RUN_OK_TRUE",
+      "receipts": [
+        "receipts/ckrs-manifest-build-pinned.json",
+        "receipts/ckrs-manifest-verify-pinned.json"
+      ],
+      "result": "ckrs-run/delivery-manifest.json"
+    },
+    {
+      "route": "AES version/doctor/doctor --ckrs-root/p2 help/help",
+      "status": "ACTUAL_RUN",
+      "receipts": [
+        "receipts/aes-version.json",
+        "receipts/aes-doctor.json",
+        "receipts/aes-doctor-ckrs-repo.json",
+        "receipts/aes-doctor-ckrs-cache-v112.json",
+        "receipts/aes-p2-help.json",
+        "receipts/aes-help.json"
+      ]
+    },
+    {
+      "route": "AES subject recompute / probes / targeted pytest",
+      "status": "ACTUAL_RUN",
+      "receipts": [
+        "receipts/subject-recompute.stdout.txt",
+        "receipts/pytest-targeted8.json",
+        "probes/RESULTS.json"
+      ]
+    },
+    {
+      "route": "AES full pytest rerun",
+      "status": "NOT_COMPLETED_TIMEOUT_600S_15F_PRINTED",
+      "receipts": [
+        "receipts/pytest-aes-full.json"
+      ]
+    },
+    {
+      "route": "native subagents lanes + independent classifier + adversarial",
+      "status": "ACTUAL_RUN_SAME_FAMILY",
+      "receipts": [
+        "lanes/NATIVE-SUBAGENT-RECEIPTS.json",
+        "classification/SPOTCHECK.json"
+      ]
+    },
+    {
+      "route": "web/U1 fetch, specialist-deep, evidence-challenge, rca-investigate, parse-mature",
+      "status": "NOT_TRIGGERED_NOT_CLAIMED",
+      "receipts": []
+    },
+    {
+      "route": "ckrs report-audit ok=true / ledger-summary / jit O0-O8 COMPLETE",
+      "status": "ACTUAL_RUN",
+      "receipts": [
+        "receipts/ckrs-report-audit-pinned.json",
+        "receipts/ckrs-ledger-summary-pinned.json",
+        "receipts/ckrs-manifest-verify-pinned.json"
+      ]
+    }
+  ],
+  "receipt_files_count": 26
+}

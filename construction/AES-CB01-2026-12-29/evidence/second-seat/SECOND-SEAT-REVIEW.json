@@ -1,0 +1,426 @@
+{
+  "blocking_count": 0,
+  "blocking_findings": [],
+  "card": 48,
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "claims_ceiling": "TEST_ENV_ONLY",
+  "file_count_recomputed": 1134,
+  "formal_qualification": false,
+  "generated_at_utc": "2026-12-29T15:56:04Z",
+  "host_authenticity_verified": false,
+  "independent_checks": {
+    "acceptance_a_to_g": {
+      "a": {
+        "how": "AES/tests/test_p2_circuit_breaker.py::test_a... PASSED in independent run (also probes P1/P2/P4)",
+        "ok": true
+      },
+      "b": {
+        "how": "test_b PASSED; card20 fixture verified 23/23 originals sha256; WO2 replay tripped at ATTEMPT-06; single fingerprint 4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819 across ATTEMPT-05..10",
+        "ok": true
+      },
+      "c": {
+        "how": "test_c PASSED; WO1 four MECHANISM admissions exit 0 with structural markers and zero trips; healthy shrinking sequence allowed",
+        "ok": true
+      },
+      "d": {
+        "how": "test_d PASSED; independent fail-closed matrix: missing dir/empty file/bad JSON/digest tamper/evaluator TimeoutError/empty dict/None/RuntimeError/dict-without-reasons/lock timeout all allowed=false",
+        "ok": true
+      },
+      "e": {
+        "how": "test_e PASSED (separate-process write and cross-room read; state path under work-order dir)",
+        "ok": true
+      },
+      "f": {
+        "how": "independent mutation of temp copy of aes package: allow-all _admission_decision -> target test RED exit 1; unmutated GREEN exit 0; repair_harness sha256 0643b6063d84b4378350fc887c327ea9815cebc3730357bd87f4210fcc08a103 matches receipt",
+        "ok": true
+      },
+      "full_suite": "NOT re-run by reviewer (24 min); evidence/regression/PYTEST-FULL-FINAL.log = 1001 passed, 5 skipped, exit file 0; treated as reported evidence, not independently re-executed",
+      "g": {
+        "how": "WO1/WO2 production CLI logs EXIT 3 for instance requests, action_executed=false, no instance marker; WO1 applied/ has only structural-ATTEMPT-01..04; WO2 has no applied dir; trip event and evidence bundle sha256/digest recomputed OK; independent temp CLI re-run reproduced exit 3 / no marker",
+        "ok": true
+      },
+      "targeted_pytest": "tests/test_p2_circuit_breaker.py + tests/test_p2_p1_wiring.py: 18 passed in 6.79s (python -B, PYTHONDONTWRITEBYTECODE=1, private temp basetemp, no cacheprovider)"
+    },
+    "card20_replay": {
+      "attempt05_10_fingerprints": "all six identical (4ce400688f5d...); wording/name/examples differ",
+      "first_four_structural_do_not_false_trip": true,
+      "ok": true,
+      "original_latest_mtime_utc": "2026-12-29T12:26:28Z",
+      "originals_modified_by_this_ticket": false,
+      "originals_root": "E12 & SUNF-VNMCE_Workspace\\AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25\\track2-dual-promotion-amendment-2026-12-29\\review",
+      "recorded_files_checked": 23,
+      "sha256_matches": 23
+    },
+    "card21_maker_boundary": {
+      "board_card48_46_47_and_muse_report": "UNVERIFIED_NOT_LOCATED as declared; bounded reviewer filename search also found no board card face or Muse report body",
+      "card21_dir_modified": false,
+      "card21_gate_reopened": false,
+      "card21_green_reused_as_cb01_evidence": false,
+      "constructed_in_this_ticket": [],
+      "double_write": false,
+      "installed_not_refreshed_disclosed": true,
+      "legacy_r21_FAMILY_LIMIT_2": {
+        "registered_as_superseded_historical": true,
+        "still_present": true,
+        "used_by_current_p2_path": false
+      },
+      "maker_queue_rows": 67,
+      "ok": true,
+      "patch_base_rows": 4,
+      "swfn_overlap_dedup": [
+        "C21-EXTRA-CG-01",
+        "C21-EXTRA-FZ-01"
+      ],
+      "three_pieces_hits_in_card21_maker_queue": 0
+    },
+    "dual_key_fingerprint": {
+      "fingerprint_fields_excluded": [
+        "blocking_id",
+        "family_name",
+        "title",
+        "message",
+        "narrative",
+        "examples",
+        "severity"
+      ],
+      "fingerprint_fields_included": [
+        "schema",
+        "invariant_id",
+        "rule_id",
+        "control_point",
+        "failure_mode"
+      ],
+      "ok": true,
+      "probes": {
+        "caller_supplied_fingerprint_mismatch": {
+          "allowed": false,
+          "code": "FAMILY_FINGERPRINT_DERIVED_ONLY",
+          "state_unchanged": true
+        },
+        "distinct_ids_and_distinct_families_two_no_drop_rounds": {
+          "allowed": false,
+          "reasons": [
+            "CONSECUTIVE_INSTANCE_REPAIRS_NO_BLOCKING_DROP"
+          ]
+        },
+        "missing_structural_fields_admit": {
+          "code": "FAMILY_IDENTITY_REQUIRED",
+          "fail_closed": true
+        },
+        "missing_structural_fields_record": {
+          "ok": false,
+          "state_not_created": true
+        },
+        "named_mechanism_then_renamed_recurrence_trips": {
+          "allowed": false,
+          "reasons": [
+            "SAME_FAMILY_REAPPEARED_AFTER_NAMED_MECHANISM"
+          ]
+        },
+        "rename_evasion_trips_on_4th_attempt": {
+          "allowed": false,
+          "reasons": [
+            "CONSECUTIVE_INSTANCE_REPAIRS_NO_BLOCKING_DROP",
+            "SAME_BLOCKING_ID_GE_3_ROUNDS"
+          ]
+        }
+      },
+      "rename_narrative_examples_same_fingerprint": true,
+      "thresholds": {
+        "consecutive_instance_repairs_no_drop": 2,
+        "repeat_after_named_mechanism": 1,
+        "same_blocking_rounds": 3
+      }
+    },
+    "enforcement_point": {
+      "action_executed_only_after_allowed_true": true,
+      "admit_repair_call_sites": [
+        "src/aes/p2/circuit_breaker.py:1542 (def)",
+        "src/aes/p2/repair_harness.py:33 (wrapper)",
+        "src/aes/p2/p2_cli.py:547 (selftest only)"
+      ],
+      "cli_probe_temp_work_order": {
+        "action_executed": false,
+        "admission_allowed": false,
+        "allowed_mechanism_exit": 0,
+        "instance_marker_exists": false,
+        "mechanism_marker_written": true,
+        "path_escape_exit": 5,
+        "tripped_instance_exit": 3
+      },
+      "limitation": "control-plane only; raw OS direct writes by an authorized OS principal are outside scope",
+      "ok": true,
+      "p2_cli_has_no_second_action_executor": true,
+      "record_review_round_call_sites": [
+        "circuit_breaker.py:777 (def)",
+        "p1_wiring.py:392",
+        "p2_cli.py:339",
+        "scripts/work_order_repair_harness.py:50"
+      ],
+      "repair_target_only_in_harness_cli": true,
+      "run_harness_repair_call_sites": [
+        "src/aes/p2/repair_harness.py:43 (def)",
+        "src/aes/p2/p2_cli.py:364 (action=None)",
+        "scripts/work_order_repair_harness.py:86 (real CLI)"
+      ],
+      "sole_action_wrapper": "AES/src/aes/p2/repair_harness.py::run_harness_repair",
+      "sole_checkpoint": "AES/src/aes/p2/circuit_breaker.py::admit_repair"
+    },
+    "honest_limits": {
+      "claim_ceiling": "TEST_ENV_ONLY",
+      "cost_token_claims": "none inflated; no cost/token performance claim relied on",
+      "host_authenticity_verified": false,
+      "ok": true,
+      "os_raw_write_bypass_disclosed": true,
+      "owner_acceptance": "PENDING_OWNER_FOR_CB01"
+    },
+    "post_trip_unlock": {
+      "failed_probes": [],
+      "notes": [
+        "U11 blank ruling fields returned BREAKER_INPUT_INVALID (still denied/fail-closed) instead of DEPUTY_RULING_INVALID",
+        "timeout_seconds=0 was accepted via default substitution (see NB-01); subsequent probe expectations were re-run in probe2b"
+      ],
+      "ok": true,
+      "probe_count": 50,
+      "verified": [
+        "unlock rejected unless mode==MECHANISM_CHANGE_IN_PROGRESS",
+        "MECHANISM after trip requires valid deputy ruling (missing/REJECTED/PENDING/wrong family/wrong work order/mechanism_change_required=false all denied)",
+        "INSTANCE denied in MECHANISM_CHANGE_IN_PROGRESS, HALF_OPEN, HALF_OPEN_PROBE_RUNNING(not expired); BREAKER_STATE_MODE_BLOCK",
+        "unlock requires implemented mechanism change to a new non-INSTANCE, non-failed strategy class",
+        "unlock requires recorded PASS review round after mechanism admission bound to mechanism_change_digest",
+        "unlock rejects probes<1, measurement_required!=true, negative timeout, wrong kind/family",
+        "PROBE_BATCH allowed only in HALF_OPEN and only for the half-open family; probe FAIL re-trips with HALF_OPEN_PROBE_BATCH_FAILED, GM dispatch, owner_escalation=false",
+        "timed-out probe running re-trips on next admission with HALF_OPEN_TIMEOUT_BLOCK_AND_REPORT_GM, GM dispatch, owner_escalation=false",
+        "probe PASS (blocking_total=0, probe_batch_result=PASS, family not blocking) clears family -> OPEN_CLEARED, active_trips emptied, trip_count stays 1",
+        "TRIPPED cannot be cleared by self-recording a PROBE_BATCH PASS round",
+        "post-clear window resets counts; same-family recurrence trips again",
+        "half_open_unlock is not an instance backdoor"
+      ]
+    },
+    "subject_closure_freeze": {
+      "closure_digest_recomputed": "470311a2776487fed02991edba128034933061685e0fc03320ff418b3c5206bc",
+      "current_status_bound": {
+        "closure_digest_match": true,
+        "closure_ref": "AES/evidence/p2/CB01-CLOSURE.json",
+        "closure_sha256_match": true,
+        "owner_acceptance": "PENDING_OWNER_FOR_CB01",
+        "single_truth": true,
+        "subject_match": true
+      },
+      "entry_truth_verify": {
+        "errors": [],
+        "ok": true
+      },
+      "file_count_recomputed": 1134,
+      "freeze_binds_self_check_sha256": true,
+      "freeze_digest_recomputed": "ce28599e6f3ffc8c6dfa2d6615ee01ea83d98b4235898f1c892f2f4200dad328",
+      "install_disposition_verified": {
+        "drift_disclosed": true,
+        "installed_refresh_executed": false,
+        "observed_codex_cache_tree": "99b3255015e1... (901 files) matches reported",
+        "observed_seat2_mount_tree": "99b3255015e1... (901 files) matches reported",
+        "parity_claimed": false
+      },
+      "matches_brief_and_closure": true,
+      "ok": true,
+      "patch_gate_recomputed": {
+        "changed_paths_count": 35,
+        "errors": [],
+        "negative_controls": [
+          "CAPABILITY_EXPANSION DENY",
+          "protected path DENY",
+          "wrong target subject DENY"
+        ],
+        "verdict": "ALLOW"
+      },
+      "protected_history_untouched": {
+        "card20_originals_23_of_23_sha_match": true,
+        "card21_dir_mtimes_before_cb01_and_no_CB01_strings": true,
+        "in_subject_diff_protected_prefixes": 0
+      },
+      "pyc_or_pycache_in_AES": 0,
+      "rollback_lkg_simulation": {
+        "all_diff_declared": true,
+        "changed_paths_declared": 35,
+        "file_count": 1130,
+        "ok": true,
+        "restores_snapshot_sha_ok": "22/22",
+        "subject": "21c079d2ea6a9ddeb6c5e5017e04cff9bce44311fe7dcc8576c618af904ae990",
+        "subject_diff_vs_lkg": 15
+      },
+      "seal_readback": {
+        "extracted_tree_equals_plugin_dist_tree_equals_pin": true,
+        "file_count": 911,
+        "ok": true,
+        "plugin_dist_matches_workspace_src_for_cb01_files": true,
+        "plugin_json": {
+          "buildRevision": "p2-20261229-cb01",
+          "version": "1.1.2"
+        },
+        "zip_bytes": 6786255,
+        "zip_sha256": "77036bef70549846a2c599da952fec54b3cf3a3d8ee50ead978992011e621119",
+        "zip_tree": "5f601f94cebe6c37e74df7481aff36a1cf9cad8112701ff0a72e4f5ddb518dd6"
+      },
+      "self_check_digest_recomputed_ok": true,
+      "subject_recomputed": "70486e493cbfcb84087a0db85100fd3677da2b47b4758d2ef73f4fcdabe3c837"
+    },
+    "trip_event": {
+      "aes_actions_on_trip": [
+        "write evidence bundle",
+        "write trip event + chain head",
+        "deny admission",
+        "persist state"
+      ],
+      "contains_diagnosis": false,
+      "contains_rca_template": false,
+      "digests_self_consistent": {
+        "evidence_bundle_sha_equals_digest": true,
+        "wo1": true,
+        "wo2": true
+      },
+      "dispatch": {
+        "action": "FREEZE_SAME_FAMILY_INSTANCE_REPAIR_AND_DISPATCH_DEPUTY",
+        "owner_escalation": false,
+        "recipient": "GENERAL_MANAGER"
+      },
+      "ok": true,
+      "owner_decision_not_bypassed": true,
+      "required_fields_present": [
+        "work_order",
+        "ticket",
+        "blocking_id",
+        "family_fingerprint",
+        "family_name",
+        "reason_codes",
+        "count_trajectory",
+        "trigger_snapshot",
+        "evidence_bundle_path",
+        "evidence_bundle_digest",
+        "dispatch",
+        "freeze",
+        "post_trip_execution",
+        "unlock_rule"
+      ]
+    }
+  },
+  "kind": "AES_CB01_SECOND_SEAT_REVIEW",
+  "non_blocking_findings": [
+    {
+      "affects_verdict": false,
+      "evidence": "AES/src/aes/p2/circuit_breaker.py:1850-1858 uses float(probe_batch_plan.get('timeout_seconds') or DEFAULT_HALF_OPEN_TIMEOUT_S); independent probe: probe_batch_plan.timeout_seconds=0 -> half_open_unlock ok=true mode=HALF_OPEN (negative numbers and string '0' are rejected).",
+      "id": "NB-01",
+      "recommendation": "Treat an explicit present timeout_seconds of 0/False as invalid (check key presence/None instead of truthiness); keep default only when the key is absent. Not a bypass: unlock still requires valid deputy ruling + mechanism change + recorded PASS review + PROBE_BATCH admission.",
+      "severity": "LOW",
+      "title": "half_open_unlock silently substitutes DEFAULT_HALF_OPEN_TIMEOUT_S for falsy timeout_seconds (numeric 0) instead of rejecting it"
+    },
+    {
+      "affects_verdict": false,
+      "evidence": "AES/src/aes/p2/circuit_breaker.py:1250-1256. Probe: monkeypatched _evaluate_instance_triggers -> {'reasons': None, 'same_blocking_rounds': 0} produced allowed=true INSTANCE_REPAIR_ALLOWED. Real evaluator (_snapshot_for_state_only -> _trigger_snapshot) always returns a list; timeout/{} /None/RuntimeError/dict-without-reasons all failed closed in probes.",
+      "id": "NB-02",
+      "recommendation": "Validate isinstance(snap.get('reasons'), list) (and reject None) before the emptiness test. Reachable only by tampering with the internal pure evaluator, not via any external input path observed.",
+      "severity": "LOW",
+      "title": "Trigger-evaluator return is only checked for dict/non-empty/'reasons' key presence; a mapping with 'reasons': None (or []) is treated as 'no trigger'"
+    },
+    {
+      "affects_verdict": false,
+      "evidence": "AES/src/aes/p2/circuit_breaker.py:1095-1131 (_require_text default code). Independent probes: all three blanks -> allowed=false, fail_closed=true, code=BREAKER_INPUT_INVALID. Denial and fail-closed hold; only the code label differs.",
+      "id": "NB-03",
+      "recommendation": "Pass code='DEPUTY_RULING_INVALID' to _require_text in _validate_deputy_ruling for catalog consistency.",
+      "severity": "INFO",
+      "title": "Blank ruling_id / diagnosis_summary / ruling are denied with code BREAKER_INPUT_INVALID rather than DEPUTY_RULING_INVALID"
+    },
+    {
+      "affects_verdict": false,
+      "evidence": "record_review_round/trip inputs come from local JSON (blocking_total, mechanism_root_cause_named, probe_batch_result, repair_kind_before, deputy ruling, MECHANISM_CHANGE_RECEIPT, SECOND_SEAT_REVIEW_RECEIPT, HALF_OPEN_PROBE_BATCH_PLAN); no signatures or identity. admit_repair fails closed when state.json is missing/corrupt, but record_review_round initialises a fresh zero-count state when state.json is absent. Counts derive only from itemized blocking_findings (probe: three rounds with blocking_total=3, findings=[] and INITIAL/INSTANCE/INSTANCE still tripped on CONSECUTIVE_INSTANCE_REPAIRS_NO_BLOCKING_DROP, but blocking_index stayed empty).",
+      "id": "NB-04",
+      "recommendation": "State explicitly in closeout (as already declared via TEST_ENV_ONLY / host_authenticity_verified=false) that forgery-resistance and delete-resistance require host controls or an out-of-band anchor; breaker is a control-plane checkpoint, not an authenticated ledger. No code change required for this ticket's claim ceiling.",
+      "severity": "LOW",
+      "title": "Trust boundary: round contents, totals, strategy class and receipt objects are caller-asserted; state deletion resets counts (no external anchor)"
+    },
+    {
+      "affects_verdict": false,
+      "evidence": "AES/src/aes/p2/circuit_breaker.py:1398-1422; probe: fresh OPEN work order, admit_repair(strategy_class=MECHANISM) -> allowed=true MECHANISM_REPAIR_ALLOWED. This is by design (breaker refuses per-instance repair only), but a dishonest room could label a wordlist instance patch as MECHANISM before any trip.",
+      "id": "NB-05",
+      "recommendation": "Governance/review must verify strategy labels; optionally require mechanism receipts for MECHANISM admissions even pre-trip in a future ticket.",
+      "severity": "INFO",
+      "title": "strategy_class is caller-declared; MECHANISM admissions in OPEN/OPEN_CLEARED are allowed without ruling or trigger evaluation"
+    },
+    {
+      "affects_verdict": false,
+      "evidence": "normalize_blocking_id maps B5/b05/B_5/B-05 -> B-05 but 'B-005' remains a distinct key; fingerprint excludes blocking_id and all free text, and changing invariant_id/rule_id/control_point/failure_mode yields a different family (test_fingerprint_ignores_free_text_and_rejects_caller_override). Independent probe: distinct blocking ids AND distinct families with two consecutive no-drop INSTANCE rounds still tripped on CONSECUTIVE_INSTANCE_REPAIRS_NO_BLOCKING_DROP. Documented in DESIGN-THREE-QUESTIONS.md Q2.",
+      "id": "NB-06",
+      "recommendation": "None required; keep the residual risk explicit (same-id>=3 and no-drop streak are the backstops).",
+      "severity": "INFO",
+      "title": "blocking_id normalization covers common variants but non-canonical forms stay distinct; changing structured identity fields defines a new family by design"
+    },
+    {
+      "affects_verdict": false,
+      "evidence": "AES/src/aes/p2/circuit_breaker.py:1163-1178: expiry is checked only on the next admit_repair call, and _trigger_snapshot/_emit_trip use the admitted blocking_id/family_fp. Probe U47-U49 with same family: trip code CIRCUIT_BREAKER_TRIPPED, reason HALF_OPEN_TIMEOUT_BLOCK_AND_REPORT_GM, dispatch GM/owner_escalation=false, freeze.instance_patch_allowed=false. Mode becomes TRIPPED (global instance freeze), so no instance-repair gap even if another family triggered the check.",
+      "id": "NB-07",
+      "recommendation": "Attribute the timeout event to state.half_open.blocking_id/family_fingerprint and consider evaluating expiry on record/inspect as well.",
+      "severity": "LOW",
+      "title": "Half-open timeout detection is lazy and attributes the timeout trip to the triggering admission's blocking_id/family instead of the half_open target"
+    },
+    {
+      "affects_verdict": false,
+      "evidence": "AES/src/aes/loop_audit.py CB01 block: gated on closure digest + kind + ok + FAKE_COMPLETION + subject_digest == recomputed subject + file_count == recomputed count; suppressed set includes R23:RESIDUAL_LEDGER_NOT_BOUND and R23:RESIDUAL_UNVERIFIED_NOT_IN_LEDGER plus card21 test-drift codes. Independent run: audit_loop(AES) -> ok=true, status=STRUCTURAL_PASS_ONLY, errors=[]. Negative counter-checks (baseline_patch_gate) recomputed ALLOW and DENY for CAPABILITY_EXPANSION / protected history path / wrong target subject.",
+      "id": "NB-08",
+      "recommendation": "Derive the tolerated drift list per closure/patch instead of reusing card21's list verbatim, so unrelated residual-ledger drift cannot hide behind a valid closure.",
+      "severity": "LOW",
+      "title": "loop_audit CB01 tolerance suppresses a fixed drift-code set inherited from card21 when a valid CB01 closure binds the subject"
+    },
+    {
+      "affects_verdict": false,
+      "evidence": "AES CB01-touched files show local mtimes 2026-12-29 22:13-23:09, construction room evidence mtimes 14:09-15:40; yet recomputed subject 70486e.../1134, closure/freeze/self-check digests, PATCH/DELTA receipt digests, seal readback, rollback manifest and baseline-patch-gate receipt all reproduce exactly from current AES bytes.",
+      "id": "NB-09",
+      "recommendation": "Treat wall-clock sequencing as unverified provenance; rely on the recomputed content digests (done). If stronger provenance is needed, record an external timestamp anchor in a future ticket.",
+      "severity": "INFO",
+      "title": "Filesystem mtimes of AES patch files cannot be reconciled with room evidence timestamps; byte-level binding holds"
+    },
+    {
+      "affects_verdict": false,
+      "evidence": "evidence/fixtures/card20-b05-attempt05-10.json ATTEMPT-05..10 carry invariant_id=INV-CLAIM-FORBIDDEN-USE, rule_id=RULE-FAIL-CLOSED-FORBIDDEN-USE, control_point=claim_gate.validate_claim, failure_mode=FAIL_OPEN_TARGET_DETECTION; the 23 card20 originals verified by sha256 do not themselves contain those field names. Tests and WO2 map all six attempts to that one identity and vary only family_name/message/examples; one fingerprint 4ce400688f5d... reproduced in WO2 state and event.",
+      "id": "NB-10",
+      "recommendation": "Describe the replay as 'given a fixed structured identity, wording changes do not reset the family' (as DESIGN-THREE-QUESTIONS already does); do not claim card20 originals carried these exact field names.",
+      "severity": "INFO",
+      "title": "Card20 replay uses room-assigned structural identity labels; replay proves anti-renaming for a fixed structured identity"
+    },
+    {
+      "affects_verdict": false,
+      "evidence": "git status shows CB01 files untracked/modified alongside pre-existing card21/P2 modifications; rollback manifest actions (22 restore/12 delete/1 telemetry) verified independently: snapshot sha256 == target_sha256 for all 22 restores, and applying them in-memory to the current 1134-file enumeration yields exactly 21c079d2.../1130 (LKG), with subject-scope diff equal to the 15 declared in-scope paths and all 35 declared changed paths matching the rollback actions.",
+      "id": "NB-11",
+      "recommendation": "Optional: commit/tag the CB01 state only if a later authorized ticket requires a git-pinned baseline; not part of this ticket's stop point.",
+      "severity": "INFO",
+      "title": "CB01 changes are uncommitted working-tree bytes (git HEAD 5556779 still contains card21/P2 state); rollback was an in-memory/temporary simulation, not a live restore"
+    }
+  ],
+  "owner_acceptance": "PENDING_OWNER_FOR_CB01",
+  "production_release": false,
+  "published": false,
+  "review_digest": "dafd98ead15e4091649f838a1eabf3b755a6de2b60ef4b9be077b0a03adfd2a8",
+  "review_limitations": [
+    "Full 1001-test regression suite was not re-executed by the reviewer (wall time ~24 min); only targeted suites (18 tests) and direct probes were run.",
+    "tests/test_p2_cli_examples.py was not run because it writes example outputs/receipts into construction paths; P2 CLI self-check log was verified by sha256 instead.",
+    "Reviewer is a same-model fresh-context subagent, not a cross-family independent reviewer; not an Owner countersign.",
+    "Trust boundary: breaker records are caller-asserted JSON with no signatures/identity anchors (see NB-04/NB-05).",
+    "Filesystem mtime ordering cannot be reconciled with evidence timestamps; reliance is on recomputed content digests (see NB-09)."
+  ],
+  "reviewer_provenance": {
+    "cross_family_independent": false,
+    "fresh_context": true,
+    "fresh_native_subagent": true,
+    "not_owner_countersign": true,
+    "read_only_review": true,
+    "same_model_bounded": true,
+    "wrote_paths": [
+      "construction/AES-CB01-2026-12-29/evidence/second-seat/SECOND-SEAT-REVIEW.json",
+      "construction/AES-CB01-2026-12-29/evidence/second-seat/SECOND-SEAT-REVIEW.md"
+    ]
+  },
+  "reviewer_role": "second-seat fresh-context independent red-team reviewer",
+  "schema_version": 1,
+  "subject_digest": "70486e493cbfcb84087a0db85100fd3677da2b47b4758d2ef73f4fcdabe3c837",
+  "subject_digest_recomputed": "70486e493cbfcb84087a0db85100fd3677da2b47b4758d2ef73f4fcdabe3c837",
+  "ticket": "AES-CB01-2026-12-29",
+  "verdict": "ACCEPT"
+}

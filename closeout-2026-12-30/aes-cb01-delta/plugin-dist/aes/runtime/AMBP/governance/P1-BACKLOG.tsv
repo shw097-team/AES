@@ -1,0 +1,48 @@
+id	source	priority	stage	risk_grade	status	residual_status	evidence_ref	ledger_entry	trigger_condition	deadline_absolute	title
+AE-P1-01	P1-P2-CLASSIFICATION	P1	實作/驗收/跨階段	S	DISPOSITIONED_P1	NONE	source/AUDIT/AES工程收斂與鏈路優化_CKRS鑑定_2026-12-26.md:98				Wave 1：證據失效傳播＋收據複用＋兩段式 gate
+AE-P1-02	P1-P2-CLASSIFICATION	P1	實作/驗收	S	DISPOSITIONED_P1	NONE	source/AUDIT/AES工程收斂與鏈路優化_CKRS鑑定_2026-12-26.md:99				Wave 2：打地鼠四件套（封閉生成/同族熔斷/嚴重度地板/fuzz）
+AE-P1-03	P1-P2-CLASSIFICATION	P1	AMBP/實作/驗收	S	DISPOSITIONED_P1	NONE	source/AES_P0_工程收斂與自主閉環施工方案.md:115-121				P1 分項 subject DAG／受保護 verifier 重算影響／分項簽收
+AE-P1-04	P1-P2-CLASSIFICATION	P1	實作/驗收	S	DISPOSITIONED_P1	NONE	OWNER-SUPPLEMENT-FINAL.md:53-54；source/AES_P0_工程收斂與自主閉環施工方案.md:86-88				signing ACL 與 reviewer/guardian 整鏈保護硬化
+AE-P1-05	P1-P2-CLASSIFICATION	P1	實作/營運	S	DISPOSITIONED_P1	NONE	source/AES_P0_工程收斂與自主閉環施工方案.md:131-139				跨 run/subagent/retry 的 BudgetLedger 前置 reserve/charge
+AE-P1-06	P1-P2-CLASSIFICATION	P1	編制 AMBP	S	DISPOSITIONED_P1	NONE	Muse prompt P1 ruling；source/AES_P0_工程收斂與自主閉環施工方案.md:160-164				AMBP r23 編制（提案；待 Owner 授權才可施工）
+AE-P2-01	P1-P2-CLASSIFICATION	P2	實作/營運	S（claim/gate 子項）；M（雜務/報表）	DISPOSITIONED_P1	NONE	source/AUDIT/AES工程收斂與鏈路優化_CKRS鑑定_2026-12-26.md:100				Wave 3：雜務 lane、宣稱由 gate 產生、登記冊對帳
+AE-P2-02	P1-P2-CLASSIFICATION	P2	研究/編制/實作	S	DISPOSITIONED_P1	NONE	source/AUDIT/AES工程收斂與鏈路優化_CKRS鑑定_2026-12-26.md:101				B 線驗證票後模型鏈裁決＋AES Tuned 包
+AE-P2-03	P1-P2-CLASSIFICATION	P2	研究/實作	S（connector/ACL/ledger/verification）；M（文件/示例）	DISPOSITIONED_P1	NONE	source/AUDIT/AES工程收斂與鏈路優化_CKRS鑑定_2026-12-26.md:102				工具/證據/上下文三鏈：U1 通道與證據來源整合
+AE-P2-04	P1-P2-CLASSIFICATION	P2	實作	M（lane slicing）；L（非載入示例 doc）	DISPOSITIONED_P1	NONE	source/AUDIT/AES工程收斂與鏈路優化_CKRS鑑定_2026-12-26.md:102				工具/證據/上下文三鏈：lane 切片與範例文件
+CLASS-R-01	P1-P2-CLASSIFICATION	任何 P1/P2	S	发布	PATCHED_BASELINE_CARD21	BASELINE_PATCH_APPLIED	V3-05; policy pack ODD / DC-RELEASE-PUBLIC;CARD21-B-LEDGER-2026-12-29/policy-patch/POLICY-PATCH-RECEIPT.json		next subject change or baseline patch review	2027-01-15	發布／對外動作（含 public repo branch/main/tag/package/deploy/share/pay/data upload）
+R-01	P0-CLOSEOUT-RESIDUAL	P1	P1-disposition	假完成級（Owner 2026-12-28 定案）	FIXED_VERIFIED	NOT_RESIDUAL_OR_FIXED	evidence/p1-pev3/P0-6-RECLASSIFICATION.json;tests/test_pev3_*;AES-CKRS near-template test		next-release	2027-01-15	嚴密度（R2 raw REJECT）
+R-02	P0-CLOSEOUT-RESIDUAL	P1	P1-disposition	機制	SUPERSEDED_GUARDIAN_PIPELINE_RETIRED_TIMER_NOT_REPAIRED	NOT_RESIDUAL_OR_FIXED	AMBP/governance/EXTERNAL-REVIEW-PIPELINE-V3.md;evidence/p1-pev3/R-02-R-03-DISPOSITION.json		next external review or S signing	2027-01-15	機制（外審 timeout）
+R-03	P0-CLOSEOUT-RESIDUAL	P1	P1-disposition	閘門	SUPERSEDED_BY_V3_ACCEPTANCE_SPLIT_HISTORICAL_RED_PRESERVED	NOT_RESIDUAL_OR_FIXED	evidence/p1-pev3/R-02-R-03-DISPOSITION.json;construction/AES-P0-RCA-2026-12-27-01/round3/VALIDATE-REQUIRE-REVIEW-RESULT.json		next closure gate use	2027-01-15	閘門（validate 紅）
+R-04	P0-CLOSEOUT-RESIDUAL	P1	P1-disposition	信任根/身分	OWNER_BOUNDARY_CLAIM_CEILING_TEST_ENV_ONLY	NOT_RESIDUAL_OR_FIXED	evidence/p1-pev3/R-04..R-14-DISPOSITION.tsv;AMBP/r23/bootstrap/mandatory.json		any host-trust/external claim	2027-01-15	嚴密度（P0-1 attestation）
+R-05	P0-CLOSEOUT-RESIDUAL	P1	P1-disposition	信任根/閘門	FIXED_VERIFIED_IN_P1_FREEZE_PROTOCOL	NOT_RESIDUAL_OR_FIXED	src/aes/r23/trust_root_slice.py;tests/test_pev3_trust_root.py;evidence/p1-pev3/P1-FREEZE-BEFORE-REVIEW.json		next review subject change	2027-01-15	嚴密度（F-01 freeze binding）
+R-06	P0-CLOSEOUT-RESIDUAL	P1	P1-disposition	信任根/閘門	FIXED_PROTOCOL_IN_P1_PENDING_ONE_UAC_DEPLOY_FOR_S_SIGNING	ACCEPTED_UNTIL	src/aes/r23/trust_root_slice.py;tests/test_pev3_trust_root.py;evidence/p1-pev3/TRUST-ROOT-SLICE.json	R-P1-05	before S-grade thin signing enabled	2027-01-15	嚴密度（F-02 TOCTOU）
+R-07	P0-CLOSEOUT-RESIDUAL	P1	P1-disposition	信任根/證據	FIXED_VERIFIED	NOT_RESIDUAL_OR_FIXED	src/aes/r23/trust_root_slice.py;tests/test_pev3_trust_root.py		next package build	2027-01-15	嚴密度（F-04 pyc）
+R-08	P0-CLOSEOUT-RESIDUAL	P1	P1-disposition	Oracle/測試/證據機制	FIXED_MECHANISM_IN_P1_REAL_OS_ATTEMPT_NOT_MARKER	NOT_RESIDUAL_OR_FIXED	src/aes/r23/trust_root_slice.py;tests/test_pev3_v3_selfcheck.py		any OS-audit grade proof claim	2027-01-15	嚴密度（F-06 write probe）
+R-09	P0-CLOSEOUT-RESIDUAL	P1	P1-disposition	身分/使用邊界	OWNER_BOUNDARY_USAGE_CEILING_NOT_RESIDUAL	NOT_RESIDUAL_OR_FIXED	evidence/p1-pev3/R-04..R-14-DISPOSITION.tsv;construction/AES-P0-RCA-2026-12-27-01/freeze/*		持續；Owner 人控	2027-01-15	使用天花板 Main 屬 Administrators
+R-10	P0-CLOSEOUT-RESIDUAL	P1	P1-disposition	外部/主機	OWNER_BOUNDARY_EVENT_TRIGGERED_NEW_MACHINE_OR_EXTERNAL_CLAIM	NOT_RESIDUAL_OR_FIXED	AMBP/r23/bootstrap/mandatory.json;src/aes/r23/run_facade.py		clean-machine install or external claim	2027-01-15	外部/主機（HOST_ATTESTATION/CLEAN_MACHINE/HOST_NOT_ENFORCEABLE）
+R-11	P0-CLOSEOUT-RESIDUAL	P1	P1-disposition	預算/政策	FIXED_VERIFIED	NOT_RESIDUAL_OR_FIXED	evidence/p1-pev3/BUDGET-CALIBRATION.json;core/policies/aes-owner-policy-pack.v1.0.p1-budget-calibration.json;tests/test_pev3_budget_calibration.py		next budget calibration review	2027-01-15	預算校準 caps null
+R-12	P0-CLOSEOUT-RESIDUAL	P1	P1-disposition	閘門/CLI	FIXED_VERIFIED	NOT_RESIDUAL_OR_FIXED	src/aes/cli.py;tests/test_pev3_v3_selfcheck.py::test_cli_nonclosure_surfaces_explicitly_marked		next CLI surface change	2027-01-15	CLI 表面 non-closure
+R-13	P0-CLOSEOUT-RESIDUAL	P1	P1-disposition	證據	FIXED_VERIFIED	NOT_RESIDUAL_OR_FIXED	evidence/p1-pev3/P0-4-CHAIN-RUN/;evidence/p1-pev3/P0-4-CHAIN-RUN-MANIFEST.json		next external audit	2027-01-15	P0-4 自包含（AES 只有摘要）
+R-14	P0-CLOSEOUT-RESIDUAL	P1	P1-disposition	證據/外部	PARTIAL_FIXED_REMAINDER_OWNER_BOUNDARY_EVENT_TRIGGERED	NOT_RESIDUAL_OR_FIXED	tests/test_pev3_v3_selfcheck.py;AMBP/r23/bootstrap/mandatory.json		external NRTV trust root or external qualification claim	2027-01-15	其他 honest limit（marker fallback/NRTV trust root/部分 CLI）
+R-P1-01	P1-RESIDUAL	P1	P1-disposition	M	ACCEPTED_UNTIL	ACCEPTED_UNTIL	AMBP/governance/RESIDUAL-LEDGER.jsonl				AMBP r23 independent spec verifier is fresh-context local subagent (not separate OS principal)
+R-P1-02	P1-RESIDUAL	P1	P1-disposition	BLOCKER	OWNER_NO_DO_FINAL_ORCA_V5_NOT_OPENED	NOT_RESIDUAL_OWNER_DECISION	AMBP/governance/RESIDUAL-LEDGER.jsonl;AES/evidence/p2/CARD21-ORCA-R-P1-02-DISPOSITION.json	NO_LEDGER_ENTRY_OWNER_NO_DO	reopen only if Owner explicitly authorizes opening Orca	2027-01-15	Seat-2 V5 Orca live apply/worker-start pending Owner opening Orca (static 51/51 pass)
+R-P1-03	P1-RESIDUAL	P1	P1-disposition	M	ACCEPTED_UNTIL	ACCEPTED_UNTIL	AMBP/governance/RESIDUAL-LEDGER.jsonl				Orca dispatch unavailable; P1 delta review uses direct Claude Code read-only harness via OpenCode Go (unsigned cross-harness)
+R-P1-04	P1-RESIDUAL	P1	P1-disposition	L	ACCEPTED_UNTIL	ACCEPTED_UNTIL	AMBP/governance/RESIDUAL-LEDGER.jsonl				StoryForge public repo shw097-team/StoryForge is Owner-authorized public reference (2026-12-18); trademark/LICENSE cleanup before commercialization; StoryForge not constructed; external actions release-gated
+R-P1-05	P1-RESIDUAL	P1	P1-disposition	M	ACCEPTED_UNTIL	ACCEPTED_UNTIL	AMBP/governance/RESIDUAL-LEDGER.jsonl				Consolidated single-UAC trust-root package preverified but not elevated in P1 (thin signing frozen standby)
+ST-A	P1-P2-CLASSIFICATION	依所屬專案（P1/P2）	編制 AMBP	S（任何 committed AMBP/ORACLE/政策/驗收）；M（非承諾草稿）	DISPOSITIONED_P1	NONE	independent-derivation.md §3; PA full-scope				其他專案／編制 AMBP 階段
+ST-I	P1-P2-CLASSIFICATION	依所屬專案（P1/P2）	實作	S（保護面/驗證機制/不可逆/外部/跨信任）；M（一般可逆功能）；L（純非載入 docs）	DISPOSITIONED_P1	NONE	independent-derivation.md §3; AES effects_v2/policy_gate				其他專案／實作階段
+ST-R	P1-P2-CLASSIFICATION	依所屬專案（P1/P2）	研究	M；翻轉決策/高風險/對外/驗收依據→S；純 lookup→L	DISPOSITIONED_P1	NONE	independent-derivation.md §3; CKRS research skill				其他專案／研究階段（依實際決策影響）
+ST-V	P1-P2-CLASSIFICATION	依所屬專案（P1/P2）	驗收	S（terminal acceptance/claim/release）；M（施工內圈局部重測）；L（非權威文件檢查）	DISPOSITIONED_P1	NONE	independent-derivation.md §3; AES r23 validator/review gate				其他專案／驗收階段
+T-01	P1-P2-CLASSIFICATION	S（若啟用）	轉換/整合	S	DISPOSITIONED_P1	NONE	Muse prompt；AES_Owner政策包研究:47,57-59				四轉換點：OPA enforce
+T-02	P1-P2-CLASSIFICATION	S（若啟用）	轉換/整合	S	DISPOSITIONED_P1	NONE	Muse prompt；AES_Owner政策包研究:47-57				四轉換點：Cedar runtime
+T-03	P1-P2-CLASSIFICATION	M（facts-only）／S（decision authority）	轉換/整合	S if used for decision; M facts-only	DISPOSITIONED_P1	NONE	Muse prompt；CKRS capabilities aikd_runtime				四轉換點：AIKD 供判定
+T-04	P1-P2-CLASSIFICATION	任何專案	轉換/整合	S	DISPOSITIONED_P1	NONE	Muse prompt；policy/authority boundary				四轉換點：Hermes 寫政策／外宿主寫入
+T-05	P1-P2-CLASSIFICATION	P2（若啟用）	實作/整合	M（只讀人機適配、不觸 S）；S（改治理/凭證/驗證）	DISPOSITIONED_P1	NONE	Muse prompt；AES host abstraction				Hermes/其他 host 適配器（不含寫政策）
+WP-PEV3-01	WP-PEV3	P1	P1	S	DONE_TEST_ENV_ONLY	NONE	tests/test_pev3_* / AMBP/governance				v3 條款落盤、受保護分類表生成器與 fail-up 路由
+WP-PEV3-02	WP-PEV3	P1	P1	S	DONE_TEST_ENV_ONLY	NONE	tests/test_pev3_* / AMBP/governance				四階段反儀式、原意保真、CV 分欄與 terminal 完整驗收
+WP-PEV3-03	WP-PEV3	P1	P1	S	DONE_TEST_ENV_ONLY	NONE	tests/test_pev3_* / AMBP/governance				真實 effect facts、全域殘餘帳與事件驅動 preflight
+WP-PEV3-04	WP-PEV3	P1	P1	S	DONE_TEST_ENV_ONLY	NONE	tests/test_pev3_* / AMBP/governance				發布門 objective facts、private/public leak 與 StoryForge POST_BOUNDARY
+WP-PEV3-05	WP-PEV3	P1	P1	S	DONE_TEST_ENV_ONLY	NONE	tests/test_pev3_* / AMBP/governance				technical_pass／owner_acceptance 分離與八欄 consequence card
+WP-PEV3-06	WP-PEV3	P2	P1	S（AIKD facts-only 可 M）	DONE_TEST_ENV_ONLY	NONE	tests/test_pev3_* / AMBP/governance				降級雙 countersign、不可操控抽查與四轉換點守則
+WP-PEV3-07	WP-PEV3	P2	P1	M（改共用受保護件即 S）	DONE_TEST_ENV_ONLY	NONE	tests/test_pev3_* / AMBP/governance				既有 runtime 端到端回歸、P1/P2 三軸讀回與 manifest
+WP-PEV3-08	WP-PEV3	P1（AMBP 編制）	P1	S	DONE_TEST_ENV_ONLY	NONE	tests/test_pev3_* / AMBP/governance				AMBP r23 編制（條件式）

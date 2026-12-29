@@ -1,0 +1,599 @@
+# OWNER-APPROVED-LIMITED-001 (re-applied after the rollback drill, 2026-10-26)
+
+# OWNER-APPROVED-LIMITED-001 (2026-10-26): single logical provider = existing loopback router.
+# Official ChatGPT requests transit 127.0.0.1:10102 and are forwarded to chatgpt.com with the
+# original Authorization. Revert with switch_route_official.cmd.
+
+# Route: OpenCode Go (switch back with switch_route_official.cmd)
+# Route: OpenCode Go (switch back with switch_route_official.cmd)
+# Route: OpenCode Go (switch back with switch_route_official.cmd)
+# Route: OpenCode Go (switch back with switch_route_official.cmd)
+# Route: OpenCode Go (switch back with switch_route_official.cmd)
+# ROUTE-REPAIR 2026-10-26T10:26+0800 by Hermes (owner-authorised P0 restore).
+# Root-level third-party overrides were REMOVED so the official OpenAI provider uses its
+# built-in route. They had hijacked official traffic to a dead local adapter:
+#   ws://127.0.0.1:10102/v1/responses -> os error 10061, "retrying sampling request (5/5)"
+# Pre-change copy + sha256 manifest (user-only ACL):
+#   C:\Users\user\AppData\Local\CodexRouteRepair\cases\20261026-102550
+# Removed keys (audit only):
+#   openai_base_url   = "http://127.0.0.1:10102/v1"
+#   model_catalog_json= "...\.codex\desktop-model-router\catalog.json"
+#   model             = "opencode-go/deepseek-v4.1-flash"
+# (The router itself is untouched and still holds its own isolated config/catalog.)
+
+# FACTORY RESTORED 2026-10-10T13:19+0800 by Hermes, on owner instruction ("先把本地桌面版
+# GPT 應用程式的模型供應路由恢復成原廠設置"). Three injected keys were removed from the
+# effective file (kept here as a comment for audit; a pre-restore copy is on disk):
+#   openai_base_url = "http://127.0.0.1:10102/v1"              <- local adapter, injected
+#   model_catalog_json = "...\\.codex\\desktop-model-catalog.json" <- adapter's custom catalogue, injected
+#   model = "opencode-go/deepseek-v4.1-flash"                  <- non-OpenAI default model, injected
+# Pre-restore backup: C:\Users\user\.codex\config.toml.bak-factory-restore-20261010T131939
+# The governed EXECUTE/VERIFY lane is NOT affected: it runs with its own
+# CODEX_HOME=C:\Users\user\AppData\Local\HG-KSEOS\codex-hermes (separate config.toml).
+
+model_reasoning_effort = "high"
+
+service_tier = "default"
+
+model = "deepseek-v4.1-flash"
+
+# ROUTE-RESTORE 2026-11-07T00:20+0800 by Hermes (owner-confirmed plan A).
+# Re-applies the 2026-10-26 dual-provider picker: native OpenAI models + the two
+# OpenCode Go models, via the existing loopback router on 127.0.0.1:10102.
+# The router forwards official requests to chatgpt.com with the original Authorization
+# (direct-passthrough) and routes the two Go slugs to openai-chat on opencode.ai.
+# Rollback: C:/Projects/Agent_Workspace/GPT_Dual_Routing_Audit/switch_route_official.cmd
+# Backup:   C:/Projects/Agent_Workspace/GPT_Route_Restore_20261107/backup/config.toml.bak-20261107T001656
+model_provider = "opencode-go"
+approval_policy = "on-request"
+approvals_reviewer = "auto_review"
+sandbox_mode = "workspace-write"
+model_catalog_json = "C:\\Projects\\Agent_Workspace\\CMITP_Workspace\\CMITP\\config\\models.json"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+notify = [ "C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1218.6710.0_x64__2p2nqsd0c76g0\\app\\resources\\cua_node\\bin\\node_modules\\@oai\\sky\\bin\\windows\\codex-computer-use.exe", "turn-ended" ]
+
+[marketplaces.openai-bundled]
+source_type = "local"
+source = '\\?\C:\Users\user\.codex\.tmp\bundled-marketplaces\openai-bundled'
+
+[marketplaces.openai-primary-runtime]
+source_type = "local"
+source = '\\?\C:\Users\user\.cache\codex-runtimes\codex-primary-runtime\plugins\openai-primary-runtime'
+
+[marketplaces.pi-oaea-local]
+source_type = "local"
+source = '\\?\C:\Users\user\Documents\Codex\2026-12-03\pi-oaea-codex-main-agent-c\work\PI-OAEA_Workspace\PI-OAEA'
+
+[marketplaces.aes-fullstack-v112-20261226]
+source_type = "local"
+source = '\\?\C:\Projects\Agent_Workspace\AES_Workspace\codex-local-plugins\fullstack-v112-20261226'
+
+[plugins."visualize@openai-bundled"]
+
+enabled = true
+
+[plugins."documents@openai-primary-runtime"]
+
+enabled = true
+
+[plugins."pdf@openai-primary-runtime"]
+
+enabled = true
+
+[plugins."spreadsheets@openai-primary-runtime"]
+
+enabled = true
+
+[plugins."presentations@openai-primary-runtime"]
+
+enabled = true
+
+[plugins."template-creator@openai-primary-runtime"]
+
+enabled = true
+
+[plugins."google-calendar@openai-curated"]
+
+enabled = true
+
+[plugins."slack@openai-curated"]
+
+enabled = true
+
+[plugins."computer-use@openai-bundled"]
+
+enabled = true
+
+[plugins."chrome@openai-bundled"]
+
+enabled = true
+
+[plugins."browser@openai-bundled"]
+
+enabled = true
+
+[plugins."codex-app-tools@openai-bundled"]
+enabled = true
+
+[plugins."unified-computer-use@openai-bundled"]
+enabled = true
+
+[plugins."requirements-and-design@pi-oaea-local"]
+enabled = true
+
+[plugins."requirements-and-design-review@pi-oaea-local"]
+enabled = true
+
+[plugins."implementation-planning@pi-oaea-local"]
+enabled = true
+
+[plugins."implementation-readiness-review@pi-oaea-local"]
+enabled = true
+
+[plugins."plan@openai-bundled"]
+enabled = true
+
+[plugins."aes@aes-fullstack-v112-20261226"]
+enabled = true
+
+[plugins."ckrs@aes-fullstack-v112-20261226"]
+enabled = true
+
+[plugins."pa-ases-blueprint-compiler@aes-fullstack-v112-20261226"]
+enabled = true
+
+[plugins."pa-ases-fde-stack@aes-fullstack-v112-20261226"]
+enabled = true
+
+[features]
+# G4 REPAIR 2026-10-27: apps/connectors tool schemas inflated the Go-model baseline
+# from ~9.6k to ~71.7k tokens of a 128k window, forcing premature compaction.
+apps = false
+
+js_repl = false
+
+[mcp_servers.node_repl]
+args = []
+command = 'C:\Program Files\WindowsApps\OpenAI.Codex_26.1218.6710.0_x64__2p2nqsd0c76g0\app\resources\cua_node\bin\node_repl.exe'
+env_vars = ["BROWSER_USE_ACCESS_EXECUTOR_ID", "BROWSER_USE_ACCESS_PIPE_PATH", "BROWSER_USE_ACCESS_VERIFYING_IDENTITY", "CODEX_WINDOWS_REGISTERED_CORE"]
+startup_timeout_sec = 120
+
+[mcp_servers.node_repl.env]
+NODE_REPL_NATIVE_PIPE_CONNECT_TIMEOUT_MS = "1000"
+NODE_REPL_NODE_MODULE_DIRS = 'C:\Program Files\WindowsApps\OpenAI.Codex_26.1218.6710.0_x64__2p2nqsd0c76g0\app\resources\cua_node\bin\node_modules'
+NODE_REPL_NODE_PATH = 'C:\Program Files\WindowsApps\OpenAI.Codex_26.1218.6710.0_x64__2p2nqsd0c76g0\app\resources\cua_node\bin\node.exe'
+NODE_REPL_TRUSTED_CODE_PATHS = 'C:\Users\user\.codex;C:\Program Files\WindowsApps\OpenAI.Codex_26.1218.6710.0_x64__2p2nqsd0c76g0\app\resources\cua_node\bin\node_modules'
+CODEX_HOME = 'C:\Users\user\.codex'
+BROWSER_USE_AVAILABLE_BACKENDS = "chrome,iab,mcpapps"
+BROWSER_USE_TINYSKY_ENABLED = "1"
+NODE_REPL_INSTRUCTIONS_USE_CASE_BROWSER = ""
+NODE_REPL_INSTRUCTIONS_USE_CASE_CHROME = ""
+BROWSER_USE_CODEX_APP_BUILD_FLAVOR = "prod"
+BROWSER_USE_CODEX_APP_VERSION = "26.1218.51550"
+NODE_REPL_TRUSTED_SERVICES = '{"browser":"C:/Users/user/.codex/plugins/cache/openai-bundled/browser/26.1218.51550/scripts/browser-service.mjs","sky":"@oai/sky/service"}'
+SKY_CUA_NATIVE_PIPE = "1"
+SKY_CUA_NATIVE_PIPE_DIRECTORY = '\\.\pipe\codex-computer-use-779aede1-11b4-4fa8-ba16-a416846f37ac'
+CODEX_CLI_PATH = 'C:\Program Files\WindowsApps\OpenAI.Codex_26.1218.6710.0_x64__2p2nqsd0c76g0\app\resources\codex.exe'
+NODE_REPL_UNTRUSTED_ENV_ALLOWLIST = "CODEX_WINDOWS_REGISTERED_CORE"
+NODE_REPL_LAZY_TRUSTED_WORKER = "0"
+NODE_REPL_INSTRUCTIONS_USE_CASE_COMPUTER_USE = ""
+
+[windows]
+
+sandbox = "elevated"
+
+[desktop]
+
+conversationDetailMode = "STEPS_COMMANDS"
+
+ambient-suggestions-enabled = true
+
+sansFontSize = 16
+appearanceDiffMarkerStyle = "color"
+reduced-motion-preference = "on"
+migratedFollowUpQueueToSteer = true
+localeOverride = "zh-TW"
+accessibilityHighContrast = true
+
+[desktop.appearanceDarkChromeTheme]
+accent = "#6cd750"
+contrast = 60
+ink = "#ffffff"
+opaqueWindows = false
+surface = "#151212"
+
+[desktop.appearanceDarkChromeTheme.fonts]
+
+[desktop.appearanceDarkChromeTheme.semanticColors]
+diffAdded = "#40c977"
+diffRemoved = "#fa423e"
+skill = "#ad7bf9"
+
+[desktop.appearanceLightChromeTheme]
+accent = "#339cff"
+contrast = 45
+ink = "#3e8b00"
+opaqueWindows = false
+surface = "#ffffff"
+
+[desktop.appearanceLightChromeTheme.fonts]
+
+[desktop.appearanceLightChromeTheme.semanticColors]
+diffAdded = "#00a240"
+diffRemoved = "#ba2623"
+skill = "#924ff7"
+
+[projects.'c:\projects\撠平?銵?瑼agentic ai engineering stack_?? - 銴ˊ']
+
+trust_level = "trusted"
+
+[projects.'c:\users\user\documents\codex\2026-07-13\google-drive-plugin-google-drive-openai']
+
+trust_level = "trusted"
+
+[projects.'c:\users\user\documents\codex\2026-07-13\google-drive-plugin-google-drive-openai-2']
+
+trust_level = "trusted"
+
+[projects.'c:\users\user\documents\codex\2026-07-14\google-drive-plugin-google-drive-openai']
+
+trust_level = "trusted"
+
+[projects.'c:\users\user\documents\codex\2026-07-22\new-chat']
+
+trust_level = "trusted"
+
+[projects.'c:\users\user\documents\codex\2026-07-22\new-chat-2']
+
+trust_level = "trusted"
+
+[projects.'c:\users\user\.codex\.chatgpt-projects\g-p-6a5986ae56b48191bfa3f1c78ad311c5']
+
+trust_level = "trusted"
+
+[projects.'c:\users\user\documents\codex\2026-07-22\new-chat-3']
+
+trust_level = "trusted"
+
+[projects.'c:\users\user\documents\codex\2026-07-22\new-chat-4']
+
+trust_level = "trusted"
+
+[projects.'c:\users\user\documents\codex\2026-07-22\new-chat-5']
+
+trust_level = "trusted"
+
+[projects.'c:\users\user\documents\codex\2026-07-22\new-chat-6']
+
+trust_level = "trusted"
+
+[projects.'c:\users\user\documents\codex\2026-07-22\hlpe-prework-gate-pack-gpt-work']
+
+trust_level = "trusted"
+
+[projects.'c:\users\user\documents\codex']
+
+trust_level = "trusted"
+
+[projects.'c:\users\user\onedrive\documents\hlpe']
+
+trust_level = "trusted"
+
+[projects.'c:\users\user\.codex\.chatgpt-projects\g-p-6a5df799f420819185dbbbac8b62decb']
+
+trust_level = "trusted"
+
+[projects.'c:\projects\agent_workspace\hg-kseos']
+
+trust_level = "trusted"
+
+[projects.'c:\users\user\appdata\local\temp\hgk-e12-apl05-t96t7t06\worktree']
+
+trust_level = "trusted"
+
+[projects.'c:\users\user\appdata\local\temp\hgk-e12-apl05-6y4m6gaa\worktree']
+
+trust_level = "trusted"
+
+[projects.'c:\users\user\appdata\local\temp\hgk-e12-apl05-al2q8xth\worktree']
+
+trust_level = "trusted"
+
+[projects.'c:\users\user\appdata\local\temp\hgk-e12-apl05-77mo4jvl\worktree']
+
+trust_level = "trusted"
+
+[projects.'c:\users\user\appdata\local\temp\hgk-e12-apl05-0jyintkq\worktree']
+
+trust_level = "trusted"
+
+[projects.'c:\users\user\appdata\local\temp\hgk-hermes-v020-qual\fixtures\wq-001']
+
+trust_level = "trusted"
+
+[projects.'c:\users\user\appdata\local\temp\hgk-hermes-v020-qual\fixtures\wq-002']
+
+trust_level = "trusted"
+
+[projects.'c:\users\user\appdata\local\temp\hgk-nm-qual\canonical-route-fixture']
+
+trust_level = "trusted"
+
+[projects.'c:\users\user\appdata\local\temp\hgk-nm-qual\openspec-fixture']
+
+trust_level = "trusted"
+
+[projects.'c:\projects\agent_workspace\sqs-thc\撖虫??瑁?\worktrees\ts-ref-02']
+
+trust_level = "trusted"
+
+[projects.'c:\projects\agent_workspace\sqs-thc\撖虫??瑁?\worktrees\ts-ref-03']
+
+trust_level = "trusted"
+
+[projects.'c:\projects\agent_workspace\sqs-thc\撖虫??瑁?\worktrees\ts-ref-04']
+
+trust_level = "trusted"
+
+[projects.'c:\projects\agent_workspace\sqs-thc\撖虫??瑁?\worktrees\ts-ref-05']
+
+trust_level = "trusted"
+
+[projects.'c:\projects\agent_workspace\sqs-thc\撖虫??瑁?\worktrees\ts-ref-06']
+
+trust_level = "trusted"
+
+[projects.'c:\projects\agent_workspace\sqs-thc']
+
+trust_level = "trusted"
+
+[projects.'c:\users\user\.codex\.chatgpt-projects\g-p-6a760d7c58048191bcefd3c857fb30df']
+
+trust_level = "trusted"
+
+[projects.'c:\users\user\.codex\.chatgpt-projects\g-p-6a942a3744a88191bba8498a13910aec']
+trust_level = "trusted"
+
+[projects.'c:\users\user\documents\codex\2026-09-10\new-chat']
+trust_level = "trusted"
+
+[projects.'c:\projects\agent_workspace\pipd']
+trust_level = "trusted"
+
+[projects.'c:\users\user\appdata\local\packages\openai.codex_2p2nqsd0c76g0\localcache\local\hermes\cache\scratch\pipd-accept']
+trust_level = "trusted"
+
+[projects.'c:\v3']
+trust_level = "trusted"
+
+[projects.'c:\w8v3delta\repo']
+trust_level = "trusted"
+
+[projects.'c:\users\user\appdata\local\packages\openai.codex_2p2nqsd0c76g0\localcache\local\hermes\cache\scratch\r5-ao-fresh\ao_out']
+trust_level = "trusted"
+
+[projects.'c:\users\user\appdata\local\packages\openai.codex_2p2nqsd0c76g0\localcache\local\hermes\cache\scratch\r5-ao-fresh\probe']
+trust_level = "trusted"
+
+[projects.'c:\users\user\appdata\local\packages\openai.codex_2p2nqsd0c76g0\localcache\local\hermes\cache\scratch\r5-ao-fresh\verify_exec']
+trust_level = "trusted"
+
+[projects.'c:\projects\agent_workspace\pipd\worktrees\s4post-a-verify']
+trust_level = "trusted"
+
+[projects.'c:\projects\agent_workspace\pipd\worktrees\s4post-a-verify-decl']
+trust_level = "trusted"
+
+[projects.'c:\projects\agent_workspace\pipd\worktrees\s4post-far-verify-decl']
+trust_level = "trusted"
+
+[projects.'c:\projects\agent_workspace\pipd\worktrees\s4post-r3-verify-decl']
+trust_level = "trusted"
+
+[projects.'c:\projects\agent_workspace\pipd\worktrees\s4post-r3-verify-r2']
+trust_level = "trusted"
+
+[projects.'c:\wg\repo']
+trust_level = "trusted"
+
+[projects.'c:\wg\queue']
+trust_level = "trusted"
+
+[projects.'c:\projects\agent_workspace\fhs\hg-kseos']
+trust_level = "trusted"
+
+[projects.'C:\Projects\Agent_Workspace\知識庫\SQS']
+trust_level = "trusted"
+
+[projects.'c:\projects\agent_workspace\fhs-5_workspace']
+trust_level = "trusted"
+
+[projects.'C:\Projects\Agent_Workspace\PA-ASES_Workspace']
+trust_level = "trusted"
+
+[projects.'C:\Projects\Agent_Workspace\PA-ASES_ES_Workspace']
+trust_level = "trusted"
+
+[projects.'C:\Users\user\Downloads\【2】SWNF GENIE\CODEX研究']
+trust_level = "trusted"
+
+[projects.'C:\Projects\Agent_Workspace\HY-LTK_Workspace']
+trust_level = "trusted"
+
+[projects.'C:\Projects\Agent_Workspace\CKRS_Workspace']
+trust_level = "trusted"
+
+[projects.'C:\Projects\Agent_Workspace\AES_Workspace']
+trust_level = "trusted"
+
+[projects.'C:\Projects\Agent_Workspace\CNPGP_Workspace']
+trust_level = "trusted"
+
+[projects.'C:\Projects\Agent_Workspace\口牙爭霸_Workspace']
+trust_level = "trusted"
+
+[projects.'C:\Projects\Agent_Workspace\APGGE_Workspace']
+trust_level = "trusted"
+
+[projects.'C:\Projects\Agent_Workspace\E12 & SUNF-VNMCE']
+trust_level = "trusted"
+
+[projects.'C:\Projects\Agent_Workspace\E12 & SUNF-VNMCE_Workspace']
+trust_level = "trusted"
+
+[shell_environment_policy.set]
+
+NODE_REPL_TRUSTED_BROWSER_CLIENT_SHA256S = "8e172ec9f458f2e636fc69a1b8c68c217f6bb8d10c41f70a05a0878b73863701"
+
+
+# === GPT_Dual_Routing_Audit 2026-10-26: additive NATIVE provider definition ===
+# Adds OpenCode Go as a second model provider. It does NOT change the active/default
+# provider: the root `model_provider` key is deliberately left unset, so new chats keep
+# using the built-in official OpenAI route, and official traffic NEVER passes through
+# OpenCode or any local adapter.
+# The bearer secret is NOT stored here: it stays in
+#   C:\Projects\Agent_Workspace\API KEY\shw00097_OPENCODEGO_KEY.txt
+# and is injected into the app's PROCESS environment by
+#   launch_chatgpt_opencode_go.cmd  (process-scoped only; no setx, no machine/user env).
+[model_providers.opencode_go]
+name = "OpenCode Go"
+base_url = "https://opencode.ai/zen/go/v1"
+env_key = "OPENCODE_GO_API_KEY"
+wire_api = "responses"
+requires_openai_auth = false
+
+[model_providers.desktop_router]
+name = "Desktop Model Router"
+base_url = "http://127.0.0.1:10102/v1"
+wire_api = "responses"
+requires_openai_auth = true
+supports_websockets = false
+
+[computer_use.windows.always_allowed_app_ids]
+"hermes.exe" = true
+"wscript.exe" = true
+"explorer.exe" = true
+
+[hooks.state]
+
+[hooks.state.'C:\Users\user\.codex\hooks.json:session_start:0:0']
+enabled = true
+trusted_hash = "sha256:f87b519c023b7a919c6427d7c478bc35bd2420610fb6bb9715b9e92f31ba3a96"
+
+[hooks.state.'C:/Users/user/.codex/hooks.json:session_start:0:0']
+enabled = true
+trusted_hash = "sha256:f87b519c023b7a919c6427d7c478bc35bd2420610fb6bb9715b9e92f31ba3a96"
+
+[hooks.state.'C:\Users\user\.codex\hooks.json:user_prompt_submit:0:0']
+enabled = true
+trusted_hash = "sha256:e9e4682cb207fceec7b81b81e82e32dd7e48e5e481c307265981ae29ac54dca2"
+
+[hooks.state.'C:/Users/user/.codex/hooks.json:user_prompt_submit:0:0']
+enabled = true
+trusted_hash = "sha256:e9e4682cb207fceec7b81b81e82e32dd7e48e5e481c307265981ae29ac54dca2"
+
+[hooks.state.'C:\Users\user\.codex\hooks.json:pre_tool_use:0:0']
+enabled = true
+trusted_hash = "sha256:97da69c26a317f01e95c6aefd1dd7fcf3288ab57a6746ce95e1f7dd15aaf5372"
+
+[hooks.state.'C:/Users/user/.codex/hooks.json:pre_tool_use:0:0']
+enabled = true
+trusted_hash = "sha256:97da69c26a317f01e95c6aefd1dd7fcf3288ab57a6746ce95e1f7dd15aaf5372"
+
+[hooks.state.'C:\Users\user\.codex\hooks.json:permission_request:0:0']
+enabled = true
+trusted_hash = "sha256:85d481d27cabbbb86104ca8d7ac5f473f8e73525ae11ba7f10481a06dd34bb91"
+
+[hooks.state.'C:/Users/user/.codex/hooks.json:permission_request:0:0']
+enabled = true
+trusted_hash = "sha256:85d481d27cabbbb86104ca8d7ac5f473f8e73525ae11ba7f10481a06dd34bb91"
+
+[hooks.state.'C:\Users\user\.codex\hooks.json:post_tool_use:0:0']
+enabled = true
+trusted_hash = "sha256:e707cc635e89529826bf95f23115b2c7863b4fe8a3043e93cf5169db3e613402"
+
+[hooks.state.'C:/Users/user/.codex/hooks.json:post_tool_use:0:0']
+enabled = true
+trusted_hash = "sha256:e707cc635e89529826bf95f23115b2c7863b4fe8a3043e93cf5169db3e613402"
+
+[hooks.state.'C:\Users\user\.codex\hooks.json:subagent_start:0:0']
+enabled = true
+trusted_hash = "sha256:93ccc7da56ae175a75703242c680c5d17bc69670a89442d1cbcabf6d960b69b8"
+
+[hooks.state.'C:/Users/user/.codex/hooks.json:subagent_start:0:0']
+enabled = true
+trusted_hash = "sha256:93ccc7da56ae175a75703242c680c5d17bc69670a89442d1cbcabf6d960b69b8"
+
+[hooks.state.'C:\Users\user\.codex\hooks.json:subagent_stop:0:0']
+enabled = true
+trusted_hash = "sha256:8dc310c4adc343300c1b2f29cd63836c605bd7dcd9ff80f6f429338ba88df18f"
+
+[hooks.state.'C:/Users/user/.codex/hooks.json:subagent_stop:0:0']
+enabled = true
+trusted_hash = "sha256:8dc310c4adc343300c1b2f29cd63836c605bd7dcd9ff80f6f429338ba88df18f"
+
+[hooks.state.'C:\Users\user\.codex\hooks.json:stop:0:0']
+enabled = true
+trusted_hash = "sha256:23a9d00830c93ea8dcfcbdda8ba263358dee31d5a6964967491ab7778cb59898"
+
+[hooks.state.'C:/Users/user/.codex/hooks.json:stop:0:0']
+enabled = true
+trusted_hash = "sha256:23a9d00830c93ea8dcfcbdda8ba263358dee31d5a6964967491ab7778cb59898"
+
+[hooks.state.'C:\Users\user\.codex\hooks.json:interrupt:0:0']
+enabled = true
+trusted_hash = "sha256:9b1a4e7fe82c9efa370821c3249b8b96d7b5d64535bbcf5e5c77478974a2049f"
+
+[hooks.state.'C:/Users/user/.codex/hooks.json:interrupt:0:0']
+enabled = true
+trusted_hash = "sha256:9b1a4e7fe82c9efa370821c3249b8b96d7b5d64535bbcf5e5c77478974a2049f"
+
+[projects."C:\\Users\\user\\orca\\projects\\Home"]
+trust_level = "trusted"
+
+[projects.'C:\Projects\Agent_Workspace\SQS-THC_Workspace']
+trust_level = "trusted"
+
+[projects.'C:\Projects\Agent_Workspace\CMITP_Workspace']
+trust_level = "trusted"
+
+# >>> CMITP-MANAGED v0.1.0 BEGIN (managed by cmitp.ps1; do not edit) >>>
+[model_providers.opencode-go]
+name = "OpenCode Go Official Direct"
+base_url = "https://opencode.ai/inference/go/openai/v1"
+env_key = "OPENCODE_API_KEY"
+wire_api = "responses"
+
+[profiles.cmitp-direct]
+model = "deepseek-v4.1-flash"
+model_provider = "opencode-go"
+model_catalog_json = "C:\\Projects\\Agent_Workspace\\CMITP_Workspace\\CMITP\\config\\models.json"
+model_reasoning_effort = "high"
+
+[tui]
+screen_reader_detection_done = true
+# <<< CMITP-MANAGED v0.1.0 END <<<
+
+[projects."C:\\Projects\\Agent_Workspace\\E12 & SUNF-VNMCE_Workspace\\SWNF_Workspace\\TRACK1-DAEMON-SHADOW-2026-12-29\\segment2\\mvp\\work"]
+trust_level = "trusted"

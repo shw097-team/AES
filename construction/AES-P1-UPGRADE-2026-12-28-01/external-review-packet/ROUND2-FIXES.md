@@ -1,0 +1,19 @@
+# Round 2 Targeted Re-Review — Fixes for Round 1 Findings
+
+Round 1 external review returned REJECT with blocking F1-F5 and major/minor F6-F11. The maker has now applied fixes in code/src/aes/r23 (and code/ckrs unchanged):
+
+- F1 release gate: `release_gate_pev3.py` now requires Ed25519 signature on Owner grants (`make_owner_grant(..., private_key_pem)` drafts are unsigned by default) verified against a pinned `owner_public_key_pem`; readback helpers no longer set verified=true and require Ed25519 signature verified against pinned `readback_public_key_pem`; no pinned key -> `*_NO_PINNED_TRUST_KEY_FAIL_CLOSED`; published only with verified signature.
+- F2 Owner acceptance: `consequence_card.py` adds `make_owner_decision_receipt` (Owner-side signing helper) and `verify_owner_decision_receipt`; `apply_owner_decision` requires a signed receipt matching decision/owner_ref/card_digest/subject_digest and a pinned Owner public key; `derive_acceptance_state` treats unverified ACCEPTED/REJECTED as PENDING unless signature verifies; `write_acceptance_receipt` requires signed receipt.
+- F3 S-level residual: `residual_ledger.accept` requires a signed Owner decision receipt verified against public keys pre-pinned in preauth `acceptor_public_keys.S` and matching consequence-card digest/subject; L/M acceptors require Ed25519-signed decision receipt verified against preauth `acceptor_public_keys[level]` (no arbitrary principal strings).
+- F4 countersign: `touch_surface.validate_downgrade` fails closed without a pinned trust root (`COUNTERSIGN_TRUST_ROOT_REQUIRED_FAIL_CLOSED`), requires Ed25519 signature verified against `signer_public_keys` keyed by public PEM, and rejects duplicate public-key fingerprints across signers; unkeyed `make_countersign` removed; `sign_countersign` requires private key PEM.
+- F5 Gate V: any required FAIL adds `V_REQUIRED_FAILURES_PRESENT`; technical_pass with failed results adds `V_TECHNICAL_PASS_CONTRADICTS_FAILED_RESULTS`; ready_for_owner_acceptance/derived acceptance require zero failed.
+- F6 classify_changes: without base_ref, caller changed_paths are untrusted and every entry fails up to S/FULL with `CALLER_SUPPLIED_CHANGED_PATHS_UNTRUSTED_NO_BASE_REF`.
+- F7 Gate R: raw_sources is mandatory for quote verification; each non-unavailable source must have raw content whose sha256 matches raw_sha256; quote must appear in raw.
+- F8 Gate A: `validate_package` no longer fabricates a fresh-read-only verifier; calls `gate_a_ambp(require_independent_verifier=False)` for structural checks only, and Gate A pass requires a verifier receipt with Ed25519 signature verified against pinned `verifier_public_key_pem` (self-computed digest alone fails; no pinned key fails closed). Our real package remains PENDING_INDEPENDENT_SPEC_VERIFIER (residual R-P1-01).
+- F9 residual preflight: `preflight_if_present` with absent ledger returns ok=false, errors=[RESIDUAL_LEDGER_MISSING_FAIL_CLOSED], blocked_scopes=[GLOBAL].
+- F10 budget: verification_passes caps now derived from DEFECT-TREND rows=6 and reopen events=6 => single=ceil(6/2)=3, cumulative=6+6=12; meta records observed values/rules; all 8 values derived; workers mirrored.
+- F11 backlog: classification item R-01 renamed CLASS-R-01 to remove duplicate id with P0 residual R-01.
+
+Also NEG-OWN-01 fixture expected code corrected to CARD_DIGEST_MISMATCH and test node updated.
+
+Please re-check ONLY these six files: code/src/aes/r23/signing.py, release_gate_pev3.py, consequence_card.py, residual_ledger.py, touch_surface.py, four_gates.py, ambp_r23.py, budget_calibration.py. Confirm whether F1-F11 are genuinely fixed or identify any remaining blocking/major path to forge Owner acceptance/grant/readback/countersign/S-residual, bypass Gate V fail count, trust caller diff, or skip raw source verification. Return ONLY JSON: {"decision":"PASS"|"REJECT","summary":"...","findings":[...],"required_actions":[...]}. You are read-only.

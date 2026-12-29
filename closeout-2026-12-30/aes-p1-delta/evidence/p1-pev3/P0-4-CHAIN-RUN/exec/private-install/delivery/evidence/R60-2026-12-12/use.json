@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "kind": "R60_CODEX_REAL_USE",
+  "formal": false,
+  "project": "note-index v2 (existing small project, unfamiliar increment)",
+  "blueprint": {
+    "skill": "blueprint-compile",
+    "base": "full sources.json (U01-U05)",
+    "revision": "note-index-r4",
+    "bundle_digest": "a24afb849cf1100c223d7c564dc28f1368941d29890f38a205288c8dbf6e6d3d",
+    "content_digest": "9afcf402b3a71d8f5f3e4dbdb4b4224ddfe2e96becf187e0f150eee893ebb1ee",
+    "source_refs": [
+      "U05"
+    ],
+    "affected_cases": [
+      "T03"
+    ]
+  },
+  "execute": {
+    "skill": "fde-execute",
+    "status": "COMPLETE",
+    "tasks": {
+      "D01": "APPLIED",
+      "D02": "APPLIED",
+      "D03": "APPLIED",
+      "D04": "APPLIED",
+      "D05": "APPLIED"
+    }
+  },
+  "assure": {
+    "skill": "fde-assure",
+    "project_tests": "7 passed",
+    "evidence": "exec-v4/artifacts/D04-tests.json"
+  },
+  "deliver": {
+    "skill": "fde-deliver",
+    "dist_digest": "db3e9e16a29c38dbf76d9b629e5c1de0e53366e599078a0faf962f1d43755004",
+    "version": "0.2.1",
+    "file_count": 4,
+    "source_commit": "0fa9b686955daeb921ec646666d755d557142ef5",
+    "readback_all_ok": true,
+    "lkg_version": "0.1.0",
+    "lkg_dist_digest": "fb468856fbb7033f123cac92b239d25332bf04967cfacc99f5c7d56f7bab6587",
+    "rollback_restored": "0.1.0",
+    "rollback_verify_ok": true,
+    "reinstall_verify_ok": true,
+    "old_cli_rejects_new_flag_exit": 2,
+    "bad_limit_exit": 2,
+    "commands": [
+      "deliver build --root product --out dist-v4 --source-commit 0fa9b686955daeb921ec646666d755d557142ef5",
+      "deliver install --dist dist-v4 --dest install",
+      "deliver verify --dest install",
+      "note_index query --index index-v4.json --sort title --limit 2",
+      "note_index query --index index-v4.json --limit 0"
+    ]
+  },
+  "consumption": {
+    "loader_paths": {
+      "fde-execute": "<codex-home>\\.codex\\skills\\pa-ases-fde-stack\\core\\skills\\fde-execute\\SKILL.md",
+      "fde-assure": "<codex-home>\\.codex\\skills\\pa-ases-fde-stack\\core\\skills\\fde-assure\\SKILL.md",
+      "fde-deliver": "<codex-home>\\.codex\\skills\\pa-ases-fde-stack\\core\\skills\\fde-deliver\\SKILL.md",
+      "blueprint-compile": "<codex-home>\\.codex\\skills\\pa-ases-blueprint-compiler\\core\\skills\\blueprint-compile\\SKILL.md"
+    },
+    "installed_equals_repo": true,
+    "commands_matched": [
+      "python -m pa_ases revise",
+      "python -m pa_ases execute",
+      "python -m pa_ases deliver build",
+      "python -m pa_ases deliver install",
+      "python -m pa_ases deliver verify",
+      "python -m pa_ases deliver rollback"
+    ],
+    "note": "mechanical commands ran with PA-ASES_PRIVATE/src (installed 0.1.0 product), not the repo CLI"
+  },
+  "limits": [
+    "synthetic note fixtures",
+    "single Codex host",
+    "TEST_ENV_ONLY",
+    "no formal qualification or promotion"
+  ],
+  "recovery": {
+    "rollback": {
+      "restored_version": "0.1.0",
+      "dist_digest": "fb468856fbb7033f123cac92b239d25332bf04967cfacc99f5c7d56f7bab6587",
+      "kept_failed": "<evidence>\\install.failed-1797053647",
+      "at": "2026-12-12T13:34:07+0800",
+      "readback_ok": true
+    },
+    "rollback_verify": {
+      "ok": true,
+      "problem": null,
+      "version": "0.1.0",
+      "bad": [],
+      "file_count": 4
+    },
+    "old_cli_sort_exit": 2,
+    "reinstall_exit": 0,
+    "final_verify": {
+      "ok": true,
+      "problem": null,
+      "version": "0.2.1",
+      "bad": [],
+      "file_count": 4
+    },
+    "final_version": "0.2.1",
+    "note": "rollback/reinstall after the DAG as an explicit recovery check; final v4 0.2.1, LKG v1 0.1.0",
+    "lkg_rebase": "The earlier R60 LKG was v1 0.2.0/core r2. For a monotonic, core-consistent baseline it was replaced by a fresh v1 0.1.0/core r1 build (source_commit null because the v1 product has no git repo). The v4 install is 0.2.1/core r1 and rollback to that 0.1.0 LKG was verified."
+  },
+  "plugin_consumption": {
+    "loader": "pa-ases-local plugin cache (r6)",
+    "skills": {
+      "pa-ases-fde-stack:fde-execute": "<codex-home>\\.codex\\plugins\\cache\\pa-ases-local\\pa-ases-fde-stack\\0.1.0\\skills\\fde-execute\\SKILL.md",
+      "pa-ases-fde-stack:fde-assure": "<codex-home>\\.codex\\plugins\\cache\\pa-ases-local\\pa-ases-fde-stack\\0.1.0\\skills\\fde-assure\\SKILL.md",
+      "pa-ases-fde-stack:fde-deliver": "<codex-home>\\.codex\\plugins\\cache\\pa-ases-local\\pa-ases-fde-stack\\0.1.0\\skills\\fde-deliver\\SKILL.md",
+      "pa-ases-blueprint-compiler:blueprint-compile": "<codex-home>\\.codex\\plugins\\cache\\pa-ases-local\\pa-ases-blueprint-compiler\\0.3.4\\skills\\blueprint-compile\\SKILL.md"
+    },
+    "installed_equals_repo": true,
+    "prompt_input": "<evidence>\\prompt-input.json",
+    "clarification": "commands ran with the PA-ASES stack 0.1.0 in PA-ASES_PRIVATE; the note-index product under test is 0.2.1"
+  }
+}

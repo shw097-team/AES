@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "kind": "AES_CB01_INSTALL_DISPOSITION",
+  "generated_at_utc": "2026-12-29T15:12:10Z",
+  "ticket": "AES-CB01-2026-12-29",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "workspace_pin": {
+    "build_revision": "p2-20261229-cb01",
+    "file_count": 911,
+    "plugin_tree_sha256": "5f601f94cebe6c37e74df7481aff36a1cf9cad8112701ff0a72e4f5ddb518dd6",
+    "release_zip": "release/aes-1.1.2-p2-20261229-cb01-plugin.zip",
+    "zip_sha256": "77036bef70549846a2c599da952fec54b3cf3a3d8ee50ead978992011e621119"
+  },
+  "installed_refresh_executed": false,
+  "installed_refresh_status": "NOT_RUN_IN_THIS_TICKET",
+  "codex_cache_aes": {
+    "path": "C:\\Users\\user\\.codex\\plugins\\cache\\aes-fullstack-v112-20261226\\aes\\1.1.2",
+    "exists": true,
+    "file_count": 901,
+    "tree_sha256": "99b3255015e1de47f113c4da814b4fefbdad720c64a69305f021732ea980c74f",
+    "version": "1.1.2",
+    "build_revision": "p2-20261229",
+    "matches_workspace_pin": false
+  },
+  "seat2_stable_mount": {
+    "path": "fleet/seat2-claude-code/mount/aes-stable-1.1.2/aes",
+    "exists": true,
+    "file_count": 901,
+    "tree_sha256": "99b3255015e1de47f113c4da814b4fefbdad720c64a69305f021732ea980c74f",
+    "version": "1.1.2",
+    "build_revision": "p2-20261229",
+    "matches_workspace_pin": false
+  },
+  "vm_muse": {
+    "status": "UNREACHABLE_UNVERIFIED",
+    "version": null,
+    "build_revision": null,
+    "reason": "no authorized remote channel/readback in this private local run"
+  },
+  "parity_claimed": false,
+  "drift_disclosed": true,
+  "disposition": {
+    "schema_version": 1,
+    "kind": "AES_P2_THREE_SITE_VERSION_DISPOSITION",
+    "sites": {
+      "pc_workspace": {
+        "version": "1.1.2",
+        "build_revision": "p2-20261229-cb01",
+        "source": "core/p2-delivery-pin.json"
+      },
+      "seat2_stable_mount": {
+        "version": "1.1.2",
+        "build_revision": "p2-20261229",
+        "source": "fleet/seat2-claude-code/mount/aes-stable-1.1.2/aes/plugin.json"
+      },
+      "vm_muse": {
+        "status": "UNREACHABLE_UNVERIFIED",
+        "version": null,
+        "build_revision": null,
+        "reason": "no authorized remote channel/readback in this private local run"
+      }
+    },
+    "all_three_same_version": false,
+    "parity_claimed": false,
+    "drift": [
+      {
+        "site": "seat2_stable_mount",
+        "observed": {
+          "version": "1.1.2",
+          "build_revision": "p2-20261229",
+          "source": "fleet/seat2-claude-code/mount/aes-stable-1.1.2/aes/plugin.json"
+        },
+        "expected_pc": {
+          "version": "1.1.2",
+          "build_revision": "p2-20261229-cb01"
+        },
+        "disposition": "DRIFT_RECORDED_NOT_SILENTLY_UPDATED",
+        "action": "owner-authorized mount refresh required before claiming parity"
+      },
+      {
+        "site": "vm_muse",
+        "observed": {
+          "status": "UNREACHABLE_UNVERIFIED",
+          "version": null,
+          "build_revision": null,
+          "reason": "no authorized remote channel/readback in this private local run"
+        },
+        "expected_pc": {
+          "version": "1.1.2",
+          "build_revision": "p2-20261229-cb01"
+        },
+        "disposition": "UNVERIFIED_REMOTE_SITE",
+        "action": "event-driven recheck when an authorized remote channel exists"
+      }
+    ],
+    "disposition": "LOCAL_AND_SEAT2_PINNED_REMOTE_UNVERIFIED_NO_PARITY_CLAIM",
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "host_authenticity_verified": false,
+    "receipt_digest": "0ad5690368e3c41c6e52843d3e6bcb30d6b4a7aa7abb4ee5832f28f81a3b3788"
+  },
+  "note": "No installed cache/mount was refreshed by this ticket. Workspace build is p2-20261229-cb01; observed installed copies remain at their prior build revisions and are explicitly disclosed as drift.",
+  "receipt_digest": "53cb46171e0fb755b67b4d992c9bf291e8237b059279117cb94f663d6b0227a8"
+}

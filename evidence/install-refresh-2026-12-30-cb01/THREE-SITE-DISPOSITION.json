@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "kind": "AES_INSTALL_REFRESH_CB01_THREE_SITE_VERSION_DISPOSITION",
+  "ticket": "AES-INSTALL-REFRESH-2026-12-30-CB01",
+  "created_at_utc": "2026-12-29T17:04:16Z",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "sites": {
+    "pc_workspace_sealed": {
+      "version": "1.1.2",
+      "build_revision": "p2-20261229-cb01",
+      "source": "AES/core/p2-delivery-pin.json",
+      "plugin_tree_sha256": "5f601f94cebe6c37e74df7481aff36a1cf9cad8112701ff0a72e4f5ddb518dd6",
+      "zip_sha256": "77036bef70549846a2c599da952fec54b3cf3a3d8ee50ead978992011e621119",
+      "file_count": 911,
+      "registration": "SEALED_WORKSPACE_CB01"
+    },
+    "codex_plugin_cache": {
+      "version": "1.1.2",
+      "build_revision": "p2-20261229-cb01",
+      "source": "C:\\Users\\user\\.codex\\plugins\\cache\\aes-fullstack-v112-20261226\\aes\\1.1.2\\plugin.json",
+      "files": 911,
+      "tree_digest_files": "5f601f94cebe6c37e74df7481aff36a1cf9cad8112701ff0a72e4f5ddb518dd6",
+      "previous_observed": {
+        "build_revision": "p2-20261229",
+        "files": 901,
+        "tree_digest_files": "99b3255015e1de47f113c4da814b4fefbdad720c64a69305f021732ea980c74f"
+      },
+      "registration": "REFRESHED_TO_CB01",
+      "verify_ref": "evidence/install-refresh-2026-12-30-cb01/CACHE-FINGERPRINT-VERIFY.json"
+    },
+    "seat2_stable_mount": {
+      "version": "1.1.2",
+      "build_revision": "p2-20261229-cb01",
+      "source": "fleet/seat2-claude-code/mount/aes-stable-1.1.2/aes/plugin.json",
+      "files": 911,
+      "tree_digest_files": "5f601f94cebe6c37e74df7481aff36a1cf9cad8112701ff0a72e4f5ddb518dd6",
+      "previous_observed": {
+        "build_revision": "p2-20261229",
+        "files": 901,
+        "tree_digest_files": "99b3255015e1de47f113c4da814b4fefbdad720c64a69305f021732ea980c74f"
+      },
+      "registration": "REFRESHED_TO_CB01",
+      "mount_receipt_ref": "fleet/seat2-claude-code/receipts/MOUNT-RECEIPT.json",
+      "verify_ref": "evidence/install-refresh-2026-12-30-cb01/SEAT2-MOUNT-REFRESH.json"
+    },
+    "vm_muse": {
+      "version": null,
+      "build_revision": null,
+      "status": "UNREACHABLE_UNVERIFIED",
+      "reason": "no authorized remote channel/readback in this private local run",
+      "registration": "SEPARATELY_LISTED_GAP_UNREACHABLE_UNVERIFIED_NO_PARITY_CLAIM"
+    }
+  },
+  "drift": [
+    {
+      "site": "vm_muse",
+      "observed": {
+        "status": "UNREACHABLE_UNVERIFIED",
+        "version": null,
+        "build_revision": null,
+        "reason": "no authorized remote channel/readback in this private local run"
+      },
+      "expected_pc": {
+        "version": "1.1.2",
+        "build_revision": "p2-20261229-cb01"
+      },
+      "disposition": "UNVERIFIED_REMOTE_SITE",
+      "action": "event-driven recheck when an authorized remote channel exists"
+    }
+  ],
+  "all_three_same_version": false,
+  "parity_claimed": false,
+  "disposition": "PC_CACHE_AND_SEAT2_PINNED_CB01_REMOTE_UNVERIFIED_NO_PARITY_CLAIM",
+  "registry_update": "codex_plugin_cache and seat2_stable_mount dispositions changed from p2-20261229 to p2-20261229-cb01 (REFRESHED_TO_CB01); vm_muse remains separately listed as UNREACHABLE_UNVERIFIED with no parity claim",
+  "receipt_digest": "6c6206f59a0d6c136c57b920560be284e7d40e4cfad167ee61967d2663600722"
+}

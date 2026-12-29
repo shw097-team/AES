@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "kind": "JQ_5D",
+  "note": "R25 snapshot refreshed to the delivery run. OVE remains measured but pending independent adjudication; the five-dimension conjunction is still NOT_PASS. J1-J4 of the verifier are true; J5 is pending.",
+  "snapshot": {
+    "trust_root": "fb7c1a6c18c3cd5935067404e375d32cc0eecdbd",
+    "formal_run": "48135657381",
+    "candidate": "9cdf10a0ad7705671bf6417bafaf0e89b22a71e2",
+    "scope": "product-r25-delivery",
+    "main": "4652d8dd7031fcf6ce9c62fa814868107aa91444",
+    "exact_set": 226,
+    "denominator": 291,
+    "remaining": 65,
+    "updated_at": "2026-12-09T12:30:00+08:00",
+    "previous_runs": [
+      "48101949380",
+      "48105580467",
+      "48127261693"
+    ]
+  },
+  "dimensions": {
+    "OVE": {
+      "name": "Value / outcome evidence",
+      "definition": "Matched A/B (and C when needed) trials on the same fixture, model, oracle, permissions, environment and limits, recording the twelve AMBP comparison metrics; small smoke samples are NOT_MEASURED.",
+      "evidence": [
+        "evidence/o2d-v1/report.json: 9 runs (A/B-core/B-qualified x3), 12 metrics, verdict MEASURED",
+        "evidence/o2d-v1/registry.json: frozen protocol digest 5d5eebb…",
+        "evidence/O2D-REPORT-R23.json / O2D-SUMMARY-R23.md"
+      ],
+      "missing": [
+        "independent adjudication of the measured O2D/OVE data by a Maker-external party"
+      ],
+      "verdict": "MEASURED_PENDING_INDEPENDENT"
+    },
+    "RCV": {
+      "name": "Requirements conformance",
+      "definition": "Every applicable REQ/AC is executed against the frozen exact set with the frozen expected text, raw re-adjudication and zero unresolved blocking findings.",
+      "evidence": [
+        "protected run 47958454241: 226/291 formal, 228/228 checks",
+        "trace_integrity 6/6 (291 unique, links/phases resolve, expected == frozen table)",
+        "protected run 48101949380: 226/291, product_subject PASS",
+        "protected run 48135657381 (delivery): 226/291 ACCEPTED, product_subject required/ok/required_checks_ok true"
+      ],
+      "missing": [
+        "65 cases not executed or awaiting independent adjudication (226/291 formal)"
+      ],
+      "verdict": "PARTIAL"
+    },
+    "IAQA": {
+      "name": "Architecture / implementation quality",
+      "definition": "Trusted verifier with mutation negatives; no dual controller; required skills trigger; independently reviewed architecture and implementation.",
+      "evidence": [
+        "8 metamorphic negatives (oracle/known-good/manifest co-tamper, fixtures, freeze, cases, exact set, spec)",
+        "expected_matches_frozen (trusted oracle == frozen table == baseline expected)",
+        "admission/controller/skill checks inside the harness",
+        "protected run 48101949380: 8 metamorphic negatives, trace_integrity, product_subject",
+        "protected run 48135657381: 8 metamorphic negatives all rejected, control accepted"
+      ],
+      "missing": [
+        "independent architecture and implementation review (PB-G02 / G-INTENT)",
+        "first-hand per-host surface parity"
+      ],
+      "verdict": "PARTIAL"
+    },
+    "GACA": {
+      "name": "Governance / authorization compliance",
+      "definition": "Controlled promotion with change request, fast-forward only, ruleset restored, authoritative readback, and a genuinely independent admin identity.",
+      "evidence": [
+        "CR + manifest digests, ruleset disable->push->restore->readback on every promotion",
+        "ADMIN-BYPASS-PROBE: direct push and force push rejected (GH013)",
+        "AUDIT-PROMOTION-PRIVILEGE.json (findings F1-F6)",
+        "BINDINGS-R18.json: 18 binding checks PASS (candidate/oracle/verifier/env/grant/run/raw/exact set/merge SHA)",
+        "protected run 48101949380: trusted workflow + attestation job success",
+        "live main ruleset 28904758 requires a pull request; bypass_actors empty; no required_status_checks rule configured"
+      ],
+      "missing": [
+        "separate admin identity (Maker and admin are the same account shw097)",
+        "environment reviewers / required approval on the promotion workflow"
+      ],
+      "verdict": "PARTIAL"
+    },
+    "EIFS": {
+      "name": "Evidence integrity / freshness / sufficiency",
+      "definition": "Per-run raw evidence, digests, manifest and receipt binding; fresh at decision time; sufficient to re-adjudicate without trusting the producer.",
+      "evidence": [
+        "RESULT-MANIFEST + protected-receipt + PROMOTION-RECEIPT per promotion",
+        "attested result job success on the protected run",
+        "CALIBRATION-*-LOCAL records with runner re-adjudication",
+        "RESULT-MANIFEST, protected-receipt and artifact digests for run 48101949380",
+        "delivery artifacts: candidate-result d4fedf8e, attested-result 2745bb41, product-subject a7f5f476"
+      ],
+      "missing": [
+        "independent re-adjudication of the raw set by a party other than Maker"
+      ],
+      "verdict": "PARTIAL"
+    }
+  },
+  "conjunction": "NOT_PASS",
+  "conjunction_rule": "PASS only when all five dimensions are PASS at the same trust-root",
+  "refresh": {
+    "kind": "SNAPSHOT_REFRESH_NOT_READJUDICATION",
+    "verdicts_changed": false,
+    "why": "the JQ packet should reference the subject that is actually being delivered"
+  }
+}

@@ -1,0 +1,46 @@
+--- .github/workflows/qualification.yml
++++ .github/workflows/qualification.yml
+@@ -22,7 +22,7 @@
+ permissions:
+   contents: read
+ concurrency:
+-  group: qualification-${{ github.workflow }}-${{ github.ref }}-${{ github.run_id }}
++  group: qualification-${{ github.workflow }}-${{ github.ref }}
+   cancel-in-progress: false
+ jobs:
+   product-subject:
+@@ -141,7 +141,7 @@
+           AMBP_TRUST_CONTEXT: github-hosted-protected-ref
+         run: |
+           set -eu
+-          python -B b2/runner/protected_qualify.py --candidate candidate --receipt protected-receipt.json --result-manifest RESULT-MANIFEST.json
++          python3 -B b2/runner/protected_qualify.py --candidate candidate --receipt protected-receipt.json --result-manifest RESULT-MANIFEST.json
+       - name: Hash the bound results
+         id: hash
+         run: |
+@@ -211,7 +211,7 @@
+   publish-qualified-check:
+     name: publish pa-ase/qualified
+     needs: [product-subject, evaluate, attest]
+-    if: needs.evaluate.outputs.verdict == 'PASS'
++    if: needs.evaluate.outputs.verdict == 'PASS' && github.ref == 'refs/heads/trust-root'
+     runs-on: ubuntu-latest
+     permissions:
+       contents: read
+@@ -239,7 +239,16 @@
+           subject = os.environ["SUBJECT"]
+           manifest_sha = os.environ["MANIFEST"]
+           scope = os.environ["SCOPE"] or "public-candidate"
++          import re
++          if not re.match(r"^[A-Za-z0-9._-]{1,64}$", scope):
++              raise SystemExit("invalid scope")
+           doc = json.load(open("result/RESULT-MANIFEST.json"))
++          if doc.get("candidate_sha") != subject:
++              raise SystemExit("manifest candidate_sha != subject")
++          if doc.get("scope") != scope:
++              raise SystemExit("manifest scope mismatch")
++          if str(doc.get("run_id")) != os.environ["RUN_ID"] or str(doc.get("run_attempt")) != os.environ["ATTEMPT"]:
++              raise SystemExit("manifest run binding mismatch")
+           cases = len((doc.get("product_subject") or {}).get("case_details") or {})
+           ext = {"repo": repo, "subject": subject, "scope": scope,
+                  "run": int(os.environ["RUN_ID"]), "attempt": int(os.environ["ATTEMPT"]),

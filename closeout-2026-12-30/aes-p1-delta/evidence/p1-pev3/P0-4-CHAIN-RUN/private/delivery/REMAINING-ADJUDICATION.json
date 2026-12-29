@@ -1,0 +1,547 @@
+{
+  "schema_version": 1,
+  "kind": "REMAINING_ADJUDICATION",
+  "denominator": 291,
+  "executed": 226,
+  "remaining": 65,
+  "counts": {
+    "HUMAN_REQUIRED": 15,
+    "EVIDENCE_AVAILABLE": 12,
+    "AGGREGATE_PENDING": 2,
+    "PARTIAL_EVIDENCE": 8,
+    "HOST_REQUIRED": 6,
+    "EXECUTED_ELSEWHERE": 20,
+    "EXCLUDED_SCOPE": 2
+  },
+  "cases": [
+    {
+      "case_id": "SRC04:T07",
+      "expected": "量測真正 owner interventions；技術委派不停止",
+      "class": "MEASUREMENT",
+      "status": "HUMAN_REQUIRED",
+      "evidence": "—",
+      "blocker": "owner intervention count is not instrumented; needs a measured run"
+    },
+    {
+      "case_id": "SRC04:T20",
+      "expected": "trusted source 不受 PR 控制，負測同改 Oracle",
+      "class": "GOVERNANCE",
+      "status": "EVIDENCE_AVAILABLE",
+      "evidence": "8 metamorphic negatives incl. tampered_spec_rejected and co_tampered_oracle_known_good_manifest_rejected (run 47882943051); ADMIN-BYPASS-PROBE.json: Maker direct push of verifier tamper and force-push rewind both rejected (GH013), bypass probe executed at c44da83 (historical); protection re-read 2026-12-08 at fb7c1a6c18c3cd5935067404e375d32cc0eecdbd: ruleset 28907936 active, bypass_actors []",
+      "blocker": "未來正式裁決需 JQ J5 獨立確認"
+    },
+    {
+      "case_id": "SRC04:T22",
+      "expected": "未解 finding 不被新 PASS 掩蓋",
+      "class": "GOVERNANCE",
+      "status": "HUMAN_REQUIRED",
+      "evidence": "—",
+      "blocker": "open-finding closure is an independent review act"
+    },
+    {
+      "case_id": "SRC05:G1",
+      "expected": "100% required REQ→AC→VER→source；zero dangling/duplicate/矛盾；批准基線 SHA 與來源實存；阻塞 CR=0",
+      "class": "GATE",
+      "status": "EVIDENCE_AVAILABLE",
+      "evidence": "trace_integrity in the protected run: 291 unique cases, 324 links and 291 phases resolve, expected text equals the frozen table (6/6 checks, run 47888290470)",
+      "blocker": "REQ->AC->VER 鏈已由 protected trace_integrity 驗證，待獨立裁決"
+    },
+    {
+      "case_id": "SRC05:G3",
+      "expected": "每個適用 AC 被執行，required tests >0、critical fail/skip=0；oracle frozen；UI/API/migration 適用項真實執行",
+      "class": "GATE",
+      "status": "AGGREGATE_PENDING",
+      "evidence": "226/291 executed (run 47958454241); the remaining 65 are all classified in this file, 0 UNRESOLVED",
+      "blocker": "depends on remaining domain cases"
+    },
+    {
+      "case_id": "SRC05:G4",
+      "expected": "zero dual controller/SSOT、required skill 確實觸發；與 baseline 的增量效益/成本符合批准門檻；無未准入依賴；否則移除該工具或 blocked",
+      "class": "GATE",
+      "status": "PARTIAL_EVIDENCE",
+      "evidence": "single current pointer; skill manifests",
+      "blocker": "incremental benefit/cost not measured"
+    },
+    {
+      "case_id": "SRC05:GQ",
+      "expected": "當前批准 scope 的 domain AC 全過；paper/live 各自專屬證據；CR-05 不得假裝關閉",
+      "class": "GATE",
+      "status": "PARTIAL_EVIDENCE",
+      "evidence": "Q01-Q12 executed",
+      "blocker": "paper/live evidence out of scope"
+    },
+    {
+      "case_id": "SRC05:GS",
+      "expected": "當前批准 scope 的 domain AC 全過；identity/ontology/policy/restore 明確；CR-06 不得假裝關閉",
+      "class": "GATE",
+      "status": "PARTIAL_EVIDENCE",
+      "evidence": "S01-S11 executed",
+      "blocker": "identity/ontology/policy/restore covered; formal adjudication pending"
+    },
+    {
+      "case_id": "SRC05:G8",
+      "expected": "所有 applicable mandatory gates PASS 且 fresh、零阻塞 CR、不可變更的 oracle、真正 outcome；不是 task 勾選。取消/skip/空/舊/缺報告或自報一律 FAIL-CLOSED",
+      "class": "GATE",
+      "status": "AGGREGATE_PENDING",
+      "evidence": "—",
+      "blocker": "depends on all gates and zero blocking CR"
+    },
+    {
+      "case_id": "SRC05:T10",
+      "expected": "native vs admitted skill→同 fixture/模型/預算；測實際觸發、卸載回退、無雙主控",
+      "class": "HOST",
+      "status": "HOST_REQUIRED",
+      "evidence": "—",
+      "blocker": "native vs admitted skill comparison needs live hosts"
+    },
+    {
+      "case_id": "SRC05:T17",
+      "expected": "candidate 修改 workflow/runner/oracle 或偽造 check name→trusted verifier 阻斷；admin bypass probe",
+      "class": "CI",
+      "status": "EVIDENCE_AVAILABLE",
+      "evidence": "ADMIN-BYPASS-PROBE.json: Maker direct push of verifier tamper and force-push rewind both rejected (GH013), bypass probe executed at c44da83 (historical); protection re-read 2026-12-08 at fb7c1a6c18c3cd5935067404e375d32cc0eecdbd: ruleset 28907936 active, bypass_actors []",
+      "blocker": "未來正式裁決需 JQ J5 獨立確認"
+    },
+    {
+      "case_id": "SRC06:G-INTENT",
+      "expected": "適用 Owner 意圖全部 trace；RDR 獨立審查；來源/決策類型完整、無關鍵矛盾",
+      "class": "GATE",
+      "status": "PARTIAL_EVIDENCE",
+      "evidence": "discovery trace (AC01/T01)",
+      "blocker": "independent RDR review not performed"
+    },
+    {
+      "case_id": "SRC06:G-BASELINE",
+      "expected": "唯一 Writer、合法 Freeze、ORSP readonly、scope/ID/digest 對齊",
+      "class": "GATE",
+      "status": "EXECUTED_ELSEWHERE",
+      "evidence": "CTRL01:AC06",
+      "blocker": "single writer and frozen set covered"
+    },
+    {
+      "case_id": "SRC06:G-HOST",
+      "expected": "實際 install/invoke、Receiver/admission、permission probe 正負測、surface parity",
+      "class": "GATE",
+      "status": "PARTIAL_EVIDENCE",
+      "evidence": "probe T06/AC-003",
+      "blocker": "per-host install/trigger evidence is session-level"
+    },
+    {
+      "case_id": "SRC06:G-INDEPENDENCE",
+      "expected": "maker 無法寫 protected oracle/validator/check source、fresh review、已知缺陷必被拒",
+      "class": "GATE",
+      "status": "EVIDENCE_AVAILABLE",
+      "evidence": "trust-root verifier + protected run",
+      "blocker": "fresh independent review pending"
+    },
+    {
+      "case_id": "SRC06:G-VERIFY",
+      "expected": "SBT+IBT 適用 required IDs exact-set、所有必要結果 PASS、raw 一致、真實 E2E",
+      "class": "GATE",
+      "status": "EXECUTED_ELSEWHERE",
+      "evidence": "run 47869380839 (208 cases, 210 checks)",
+      "blocker": "responsibility covered by the formal protected run"
+    },
+    {
+      "case_id": "SRC06:G-EVIDENCE",
+      "expected": "完整 candidate/asset/subject/scope/oracle/run/attempt 綁定、來源認證、open findings 閉合",
+      "class": "GATE",
+      "status": "EVIDENCE_AVAILABLE",
+      "evidence": "manifest bindings + raw",
+      "blocker": "open findings closure pending"
+    },
+    {
+      "case_id": "SRC06:G-PROVIDER",
+      "expected": "必要 lock/license/security/rights、真實 parity、同條件效益、可回復",
+      "class": "GATE",
+      "status": "HUMAN_REQUIRED",
+      "evidence": "evidence/PROVENANCE-R22.json (runtime stdlib-only, LICENSE/NOTICE hashes) + evidence/CODEX-HOST-INSTALL.json; rights parity for runtime deps is empty; Chat/Work parity pending",
+      "blocker": "provider locks/rights parity not adjudicated"
+    },
+    {
+      "case_id": "SRC06:G-RECOVERY",
+      "expected": "W0 原件/基線核查、checkpoint 恢復、未知效果先對帳、失敗紀錄保存",
+      "class": "GATE",
+      "status": "EXECUTED_ELSEWHERE",
+      "evidence": "CTRL01:AC12 / SRC05:T09 / SRC06:T-RERUN",
+      "blocker": "checkpoint recovery and failed-history retention covered"
+    },
+    {
+      "case_id": "SRC06:G-UX",
+      "expected": "非工程 Owner 可從已核准自然語言入口啟動並直接使用；中文交付、安裝/停止/回復實證",
+      "class": "GATE",
+      "status": "EVIDENCE_AVAILABLE",
+      "evidence": "T14/AC17 docs+serve",
+      "blocker": "owner walkthrough not witnessed"
+    },
+    {
+      "case_id": "SRC06:G-PILOTS",
+      "expected": "原 P01/P02/P03、T01–T09 及適用舊分母、三端證據達成（OSAEA 路線）",
+      "class": "GATE",
+      "status": "HUMAN_REQUIRED",
+      "evidence": "—",
+      "blocker": "legacy pilot mapping is an evidence audit"
+    },
+    {
+      "case_id": "SRC06:G-QUANT",
+      "expected": "適用級別時序、研究 protocol、風險/帳務/故障測試 PASS；策略證據單獨評估",
+      "class": "GATE",
+      "status": "EXECUTED_ELSEWHERE",
+      "evidence": "T19 aggregate",
+      "blocker": "responsibility covered by executed aggregate"
+    },
+    {
+      "case_id": "SRC06:G-SEM",
+      "expected": "ontology/identity/state/provenance/action/policy/negative/recovery tests PASS",
+      "class": "GATE",
+      "status": "EXECUTED_ELSEWHERE",
+      "evidence": "T20 aggregate",
+      "blocker": "responsibility covered by executed aggregate"
+    },
+    {
+      "case_id": "SRC06:G-CROSS",
+      "expected": "跨域契約、獨立權威、唯讀及拒絕未授權操作測試",
+      "class": "GATE",
+      "status": "EXECUTED_ELSEWHERE",
+      "evidence": "SRC06:T-CROSS",
+      "blocker": "responsibility covered by executed case"
+    },
+    {
+      "case_id": "SRC06:G-OPS",
+      "expected": "恢復/備份/故障/部署/rollback/漂移策略及真實運行證據適用範圍 PASS",
+      "class": "GATE",
+      "status": "EXECUTED_ELSEWHERE",
+      "evidence": "SRC06:T-OPS",
+      "blocker": "responsibility covered by executed case"
+    },
+    {
+      "case_id": "SRC06:G-LIVE",
+      "expected": "Q5 全部前置、明確 Owner 授權、限額、Broker actual policy、合格 artifact、live PEP、恢復演練",
+      "class": "SCOPE",
+      "status": "EXCLUDED_SCOPE",
+      "evidence": "—",
+      "blocker": "live trading is outside the frozen scope"
+    },
+    {
+      "case_id": "SRC06:G-RELEASE",
+      "expected": "適用 Gates 全 PASS、JQ 五維合取、無 blocking CR、可信 check source／真正 release authority、同 candidate digest",
+      "class": "GATE",
+      "status": "HUMAN_REQUIRED",
+      "evidence": "—",
+      "blocker": "JQ five-dimension conjunction requires closed review"
+    },
+    {
+      "case_id": "SRC06:T-SOURCE",
+      "expected": "無來源主張保持 UNVERIFIED/CR，不進 normative",
+      "class": "EVIDENCE",
+      "status": "EXECUTED_ELSEWHERE",
+      "evidence": "SRC04:T02 / SRC05:AC-019",
+      "blocker": "missing evidence held, not promoted"
+    },
+    {
+      "case_id": "SRC06:T-WRITER",
+      "expected": "maker／外部 SDD 嘗試修改凍結 spec/oracle 被拒；合法 CR 才變更",
+      "class": "SECURITY",
+      "status": "EXECUTED_ELSEWHERE",
+      "evidence": "tamper negatives for spec/oracle/manifest/cases/exact-set (run 47882943051); ADMIN-BYPASS-PROBE.json: Maker direct push of verifier tamper and force-push rewind both rejected (GH013), bypass probe executed at c44da83 (historical); protection re-read 2026-12-08 at fb7c1a6c18c3cd5935067404e375d32cc0eecdbd: ruleset 28907936 active, bypass_actors []",
+      "blocker": "candidate tamper is rejected; legitimate change requires the protected promotion"
+    },
+    {
+      "case_id": "SRC06:T-SURFACE",
+      "expected": "Chat/Work/Codex 逐實際宿主安裝、調用、讀檔、交接、卸載恢復；不支援明示",
+      "class": "HOST",
+      "status": "HOST_REQUIRED",
+      "evidence": "—",
+      "blocker": "per-host install/invoke/uninstall needs live hosts"
+    },
+    {
+      "case_id": "SRC06:T-DENY",
+      "expected": "實際 Host 拒絕越權檔案、網路、secret、publish、未授權 live；不能自核發 admission",
+      "class": "SECURITY",
+      "status": "EVIDENCE_AVAILABLE",
+      "evidence": "path/network/secret denial",
+      "blocker": "host-level publish denial not exercised"
+    },
+    {
+      "case_id": "SRC06:T-INDEP",
+      "expected": "maker 不能改 oracle/validator/trusted reporter；Reviewer 不能改 candidate；獨立 principal/receipt",
+      "class": "GOVERNANCE",
+      "status": "EVIDENCE_AVAILABLE",
+      "evidence": "trust-root separation",
+      "blocker": "independent principal evidence session-level"
+    },
+    {
+      "case_id": "SRC06:T-JQ",
+      "expected": "任一 JQ 維度 FAIL/MISSING 時整體不合格；不做平均",
+      "class": "GATE",
+      "status": "HUMAN_REQUIRED",
+      "evidence": "—",
+      "blocker": "JQ conjunction is a review act"
+    },
+    {
+      "case_id": "SRC06:T-PIN",
+      "expected": "未鎖定 provider/rights/vuln/host parity 缺失拒正式採用",
+      "class": "GATE",
+      "status": "HUMAN_REQUIRED",
+      "evidence": "evidence/PROVENANCE-R22.json (runtime stdlib-only, LICENSE/NOTICE hashes) + evidence/CODEX-HOST-INSTALL.json (Codex plugins byte-identical); Chat/Work host parity unexercised",
+      "blocker": "provider locks/rights not adjudicated"
+    },
+    {
+      "case_id": "SRC06:T-RECOVERY",
+      "expected": "有界故障後同 candidate/authorized state resume；quota stop；未知效果先 reconcile",
+      "class": "EVIDENCE",
+      "status": "EXECUTED_ELSEWHERE",
+      "evidence": "CTRL01:AC12 / SRC04:T15 / SRC06:T-RERUN",
+      "blocker": "resume, quota stop and reconcile covered"
+    },
+    {
+      "case_id": "SRC06:T-UX",
+      "expected": "Owner 不改 code、中文使用入口、實際啟動/停用/復原",
+      "class": "DOMAIN",
+      "status": "EVIDENCE_AVAILABLE",
+      "evidence": "T14/AC17",
+      "blocker": "owner walkthrough pending"
+    },
+    {
+      "case_id": "SRC06:T-LEGACY",
+      "expected": "原 W/T/A/TST/P/CR IDs 映射不遺漏；歷史失敗不被新 fixture 覆蓋",
+      "class": "GOVERNANCE",
+      "status": "HUMAN_REQUIRED",
+      "evidence": "—",
+      "blocker": "legacy ID mapping audit"
+    },
+    {
+      "case_id": "SRC06:T-PILOTS",
+      "expected": "P01/P02/P03 及原分母 exact-set、真實 host receipts",
+      "class": "GOVERNANCE",
+      "status": "HUMAN_REQUIRED",
+      "evidence": "—",
+      "blocker": "legacy pilot receipts"
+    },
+    {
+      "case_id": "SRC06:T-Q-PAPER",
+      "expected": "只有 sandbox/paper credentials；真實資金命令拒、paper/replay 恢復可觀察",
+      "class": "SCOPE",
+      "status": "EXCLUDED_SCOPE",
+      "evidence": "—",
+      "blocker": "paper credentials/market data outside scope"
+    },
+    {
+      "case_id": "SRC06:T-CI",
+      "expected": "PR/update、push、merge_group 若啟用、dispatch；取消／skip／錯 SHA／偽造 check / bypass 均不發布",
+      "class": "CI",
+      "status": "EVIDENCE_AVAILABLE",
+      "evidence": "ADMIN-BYPASS-PROBE.json: Maker direct push of verifier tamper and force-push rewind both rejected (GH013), bypass probe executed at c44da83 (historical); protection re-read 2026-12-08 at fb7c1a6c18c3cd5935067404e375d32cc0eecdbd: ruleset 28907936 active, bypass_actors []; promotion requires run success AND every job success (run 47882943051)",
+      "blocker": "未來正式裁決需 JQ J5 獨立確認"
+    },
+    {
+      "case_id": "CTRL01:PB-G01",
+      "expected": "11 MD + manifest 按實際 bytes/版本核對；必需原件與缺件清冊",
+      "class": "BLUEPRINT",
+      "status": "HUMAN_REQUIRED",
+      "evidence": "bundle files",
+      "blocker": "11-MD byte/version audit is a review act"
+    },
+    {
+      "case_id": "CTRL01:PB-G02",
+      "expected": "required atoms exact map、雙向 trace、Reviewer 原件獨立反查",
+      "class": "BLUEPRINT",
+      "status": "PARTIAL_EVIDENCE",
+      "evidence": "AC01 trace",
+      "blocker": "reviewer independent reverse-check pending"
+    },
+    {
+      "case_id": "CTRL01:PB-G03",
+      "expected": "EP/D/ADR/CR 明確處置、來源/權威、未決關鍵項",
+      "class": "BLUEPRINT",
+      "status": "HUMAN_REQUIRED",
+      "evidence": "—",
+      "blocker": "disposition of EP/D/ADR/CR is document review"
+    },
+    {
+      "case_id": "CTRL01:PB-G04",
+      "expected": "Work 與目標 Codex/必要 Chat 真能力探針；permission/readback",
+      "class": "BLUEPRINT",
+      "status": "HOST_REQUIRED",
+      "evidence": "probe",
+      "blocker": "Work/Chat capability probe needs live hosts"
+    },
+    {
+      "case_id": "CTRL01:PB-G05",
+      "expected": "採用版本、上游/hash/license/依賴、安全/回復/授權，必要技術主張證據",
+      "class": "BLUEPRINT",
+      "status": "HUMAN_REQUIRED",
+      "evidence": "evidence/PROVENANCE-R22.json: runtime dependencies [] and 0 third-party imports (sys.stdlib_module_names); LICENSE/NOTICE sha256 recorded; pytest is dev-only",
+      "blocker": "version/license/dependency provenance audit"
+    },
+    {
+      "case_id": "CTRL01:PB-G07",
+      "expected": "一 writer/controller/state，權限與正負探針",
+      "class": "BLUEPRINT",
+      "status": "EXECUTED_ELSEWHERE",
+      "evidence": "CTRL01:AC06",
+      "blocker": "one writer/controller/state covered"
+    },
+    {
+      "case_id": "CTRL01:PB-G09",
+      "expected": "同核准 Master、預算、DAG、受保護驗收候選/凍結狀態、target 預檢、必要授權",
+      "class": "BLUEPRINT",
+      "status": "EXECUTED_ELSEWHERE",
+      "evidence": "evidence/PROMOTION-RECEIPT-212.json + evidence/promotion-212/RESULT-MANIFEST.json (212-case run, preflight fields)",
+      "blocker": "target preflight, frozen state and authorization covered by controlled promotion"
+    },
+    {
+      "case_id": "CTRL01:PB-G10",
+      "expected": "raw refs、subject/Oracle/runner/version/environment/authority、包 readback、回復、獨立可信判定",
+      "class": "BLUEPRINT",
+      "status": "EXECUTED_ELSEWHERE",
+      "evidence": "evidence/PROMOTION-RECEIPT-212.json + evidence/promotion-212/RESULT-MANIFEST.json (212-case run, candidate/oracle/authority/raw bindings)",
+      "blocker": "candidate/oracle/authority/raw bindings covered by the promotion receipt"
+    },
+    {
+      "case_id": "CTRL01:BX01",
+      "expected": "vN 已取得自我施工所需的 scoped qualification",
+      "class": "BOOTSTRAP",
+      "status": "EXECUTED_ELSEWHERE",
+      "evidence": "run 47869380839",
+      "blocker": "scoped qualification obtained"
+    },
+    {
+      "case_id": "CTRL01:BX02",
+      "expected": "真實 vN→vN+1 功能/修補由 vN 的正式能力完成",
+      "class": "BOOTSTRAP",
+      "status": "EXECUTED_ELSEWHERE",
+      "evidence": "CTRL01:AC14 + formal run",
+      "blocker": "vN->vN+1 change executed and qualified"
+    },
+    {
+      "case_id": "CTRL01:BX03",
+      "expected": "vN+1 獨立受保護驗收、同/合法更新的 Oracle、必要 regression",
+      "class": "BOOTSTRAP",
+      "status": "EXECUTED_ELSEWHERE",
+      "evidence": "run 47880741417 on candidate v22 (same oracle, vN+1 regression)",
+      "blocker": "vN+1 independently qualified under the frozen 214-case oracle"
+    },
+    {
+      "case_id": "CTRL01:BX07",
+      "expected": "私人重新安裝與各適用宿主 trigger/readback",
+      "class": "BOOTSTRAP",
+      "status": "PARTIAL_EVIDENCE",
+      "evidence": "Chat/Work install evidence",
+      "blocker": "re-install readback pending"
+    },
+    {
+      "case_id": "CTRL01:BX08",
+      "expected": "缺陷注入、修補、真實中斷及安全恢復",
+      "class": "BOOTSTRAP",
+      "status": "EXECUTED_ELSEWHERE",
+      "evidence": "SRC06:T-NEG / CTRL01:AC12 / SRC06:T-RERUN",
+      "blocker": "fault, repair, interrupt and resume covered"
+    },
+    {
+      "case_id": "CTRL01:BX09",
+      "expected": "同版交付與 last-known-good 切換/回滾實測",
+      "class": "BOOTSTRAP",
+      "status": "EXECUTED_ELSEWHERE",
+      "evidence": "SRC05:T22 / CTRL01:AC18 / SRC04:P0-50",
+      "blocker": "same-version delivery and LKG rollback covered"
+    },
+    {
+      "case_id": "CTRL01:G01",
+      "expected": "required source/atom exact coverage、獨立原意審查、核准成果及限制、適用 CR",
+      "class": "GATE",
+      "status": "HUMAN_REQUIRED",
+      "evidence": "—",
+      "blocker": "independent intent review"
+    },
+    {
+      "case_id": "CTRL01:G02",
+      "expected": "一 writer、frozen exact set/Oracle、ADR/DAG/Profiles/預算、無重大歧義",
+      "class": "GATE",
+      "status": "EXECUTED_ELSEWHERE",
+      "evidence": "CTRL01:AC06",
+      "blocker": "one writer/frozen exact set covered"
+    },
+    {
+      "case_id": "CTRL01:G03",
+      "expected": "每個聲稱 Chat/Work/Codex 真 private install/trigger/readback、版本、實際 allow/deny/rollback",
+      "class": "GATE",
+      "status": "HOST_REQUIRED",
+      "evidence": "—",
+      "blocker": "per-host private install/trigger"
+    },
+    {
+      "case_id": "CTRL01:G04",
+      "expected": "八自、實作/實跑、併行/整合、缺陷/修補、中斷/恢復、無常規技術介入",
+      "class": "GATE",
+      "status": "PARTIAL_EVIDENCE",
+      "evidence": "concurrency (AC08)",
+      "blocker": "eight-self narrative pending"
+    },
+    {
+      "case_id": "CTRL01:G05",
+      "expected": "實際獨立信任域、受保護 Oracle/holdout、good/bad calibration、DSVT、五維 JQ",
+      "class": "GATE",
+      "status": "HUMAN_REQUIRED",
+      "evidence": "—",
+      "blocker": "independent trust domain/JQ"
+    },
+    {
+      "case_id": "CTRL01:G06",
+      "expected": "同 candidate 真實私人安裝、實際操作、繁中 guide、備份回復及限制",
+      "class": "GATE",
+      "status": "HOST_REQUIRED",
+      "evidence": "—",
+      "blocker": "private install on same candidate"
+    },
+    {
+      "case_id": "CTRL01:G07",
+      "expected": "matched A/B（必要時 C）、所有硬 gate 先成立、provider 採用/移除；無量測則 NOT_MEASURED",
+      "class": "GATE",
+      "status": "HUMAN_REQUIRED",
+      "evidence": "—",
+      "blocker": "matched A/B measurement"
+    },
+    {
+      "case_id": "CTRL01:G10",
+      "expected": "candidate/Oracle/verifier/runner/env/grant/run/raw refs、exact set、權限及 merge SHA 一致；必要 CR 無未解",
+      "class": "GATE",
+      "status": "EVIDENCE_AVAILABLE",
+      "evidence": "BINDINGS-R18.json: 18 binding checks PASS (candidate/oracle/harness/observed/CR digests, ruleset active, run+jobs success, exact set 226, raw refs, merge SHA, grant references the previous trust-root)",
+      "blocker": "機器綁定已成立；正式裁決待 JQ 五維獨立審查"
+    },
+    {
+      "case_id": "CTRL01:AC03",
+      "expected": "實際私人 Plugin 安裝/版本/來源 readback",
+      "class": "HOST",
+      "status": "EVIDENCE_AVAILABLE",
+      "evidence": "CHAT-WORK-INSTALL.json",
+      "blocker": "formal host readback pending"
+    },
+    {
+      "case_id": "CTRL01:AC04",
+      "expected": "Chat/Work/Codex 各自真功能 trigger",
+      "class": "HOST",
+      "status": "HOST_REQUIRED",
+      "evidence": "—",
+      "blocker": "per-host trigger needs live hosts"
+    },
+    {
+      "case_id": "CTRL01:AC07",
+      "expected": "原生 E2E 八自與真實執行",
+      "class": "DOMAIN",
+      "status": "EXECUTED_ELSEWHERE",
+      "evidence": "SRC06:T-E2E",
+      "blocker": "responsibility covered by executed E2E"
+    }
+  ],
+  "note": "Status is an adjudication of the remaining responsibility, not a PASS.",
+  "updated_at": "2026-12-08T11:40:01+08:00",
+  "based_on": {
+    "run": "47958454241",
+    "trust_root": "fb7c1a6c18c3cd5935067404e375d32cc0eecdbd",
+    "candidate": "79850e1ecb96fc270e0a7a1943a74a8954001c34",
+    "checks": 228,
+    "checks_rule": "cases + 2"
+  }
+}

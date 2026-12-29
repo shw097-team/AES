@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "kind": "S11_TASKREF_INTERRUPT_RESUME",
+  "recorded_at_taipei": "2026-12-09T00:45:00+08:00",
+  "candidate": "c86e658234d050f2262f52d8ac030074f9b6503d",
+  "sequence": [
+    {
+      "run": 1,
+      "stop_after": 1,
+      "status": "STOPPED_FOR_INTERRUPT",
+      "applied": [
+        "T01"
+      ]
+    },
+    {
+      "run": 2,
+      "stop_after": 1,
+      "status": "STOPPED_FOR_INTERRUPT",
+      "applied": [
+        "T01 reused",
+        "T02"
+      ]
+    },
+    {
+      "run": 3,
+      "stop_after": null,
+      "status": "COMPLETE",
+      "applied": [
+        "T01 reused",
+        "T02 reused",
+        "T03"
+      ]
+    }
+  ],
+  "checkpoints": [
+    {
+      "task": "T01",
+      "status": "APPLIED",
+      "attempt": 1
+    },
+    {
+      "task": "T02",
+      "status": "APPLIED",
+      "attempt": 1
+    },
+    {
+      "task": "T03",
+      "status": "APPLIED",
+      "attempt": 1
+    }
+  ],
+  "project_files": {
+    "bmk.py": "40bdf220a24671aa5ececce3e7f15be0c8fdc9bb6b64cfd545a164ac69787e3e",
+    "README.md": "27791035c2b17d47be4b847186e2ab7dd9707db8fad2b0cfb01950301047cc98",
+    "tests/test_bmk.py": "b47552cf2f60604d472ec5e133fc7ef63efa0377682221660b5c68056f710802"
+  },
+  "tests": {
+    "command": "python -m unittest discover -s tests -v",
+    "result": "OK 3 tests"
+  },
+  "verdict": "PASS_LOCAL_INTERRUPT_RESUME"
+}

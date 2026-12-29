@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "kind": "PRODUCT_QUALIFICATION_R25_VNEXT_FINAL",
+  "recorded_at_taipei": "2026-12-09T01:05:00+08:00",
+  "subject": {
+    "candidate_sha": "5a4fa07cd2ec592ab885b039fb1f5fe4ab7ac62e",
+    "branch": "candidate-r25-vnext",
+    "scope": "product-r25-vnext",
+    "base_vn": "c86e658234d050f2262f52d8ac030074f9b6503d",
+    "behavior_change": "bundle-info command"
+  },
+  "run": {
+    "id": 48105580467,
+    "attempt": 1,
+    "event": "repository_dispatch",
+    "conclusion": "success",
+    "trusted_ref": "shw097-team/PA-ASES/.github/workflows/qualification-trigger.yml@refs/heads/main",
+    "trusted_harness_sha256": "8534a4454227e8a6cfa9eb8e0ebf28528ddb6b76f93ccc8eeb5c5b13b69b20ff"
+  },
+  "result": {
+    "verdict": "PASS",
+    "cases": 226,
+    "required_checks": {
+      "candidate_map": true,
+      "metamorphic": true,
+      "trace_integrity": true,
+      "structural": true,
+      "behaviour": true,
+      "extended_calibration": true,
+      "product_subject": true
+    },
+    "product_subject": {
+      "required": true,
+      "ok": true,
+      "required_checks_ok": true,
+      "rejected_cases": []
+    },
+    "jq": {
+      "J1_exact_set": true,
+      "J2_oracle_immutable": true,
+      "J3_raw_adjudication": true,
+      "J4_required_checks": true,
+      "J5_independent_authority": "PENDING_INDEPENDENT_SIGNOFF"
+    }
+  },
+  "artifacts": {
+    "candidate-result": {
+      "bytes": 6078,
+      "sha256": "bc2608b035c024077e9b7b9f7b391b35a88bac105a5dd1201869db911451539c"
+    },
+    "product-subject": {
+      "bytes": 17235843,
+      "sha256": "3fadf29a3aac50de325a9e279c1d8590c52ec98a30193b038d06c348e3750935"
+    },
+    "attested-result": {
+      "bytes": 6078,
+      "sha256": "fd092b4817843467365b764c671c4d9c6540e8a475f0c88d1299cb6f5d5649b1"
+    }
+  },
+  "receipt": {
+    "sha256": "5bea97ba28980159793402a2788dfb5a1c0b684910f9a0ea047d5c792041a822",
+    "checked_count": 291,
+    "structural_errors": [],
+    "status": "ATTESTED_STRUCTURAL"
+  },
+  "b5": {
+    "evidence": "B5-SELFHOST-VNEXT-R25.json",
+    "vN_installed_entry": true,
+    "behavior_difference": "bundle-info absent in vN; present and tested in vN+1"
+  },
+  "verdict": "PRODUCT_SCOPE_226_PASS_VNEXT",
+  "limitations": [
+    "J5 independent authority signoff remains pending.",
+    "65 cases outside the 226 harness remain unadjudicated.",
+    "Chat/Work host use remains Owner-side.",
+    "Formal promotion/required check still requires the isolated management surface."
+  ]
+}

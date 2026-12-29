@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "kind": "CARD21_SECOND_SEAT_REVIEW_RESULT",
+  "ticket": "CARD21-B-LEDGER-2026-12-29",
+  "checker": "Zeno",
+  "checker_agent_id": "01a2c1f9-c12e-7401-a33e-a15fd63f5200",
+  "fresh_context": true,
+  "same_model_bounded": true,
+  "read_only": true,
+  "ok": true,
+  "blocking": [],
+  "errors": [],
+  "five_conditions": {
+    "no_fake_completion": {
+      "met": true,
+      "evidence": "DELTA-REVALIDATION-RECEIPT.json ok=true, blocking=0, subject_digest=21c079d2ea6a9ddeb6c5e5017e04cff9bce44311fe7dcc8576c618af904ae990, negative_matrix_ok=true, mutation_red=true; baseline_patch_gate.py independently enforces current-subject recompute, delta SHA, owner authorization SHA, protected paths and changed-path scope; BASELINE-PATCH-GATE-RECEIPT.json records allowed=true/verdict=ALLOW, errors=[], changed_paths_count=67, plan_sha256=b7f5fa5ce7e8467086c7cd35672c5cf929b16a03da27b4293805c1dbfc5766b1, delta_sha256=120ddde8f5b37ba6199247ff4bab5aa1f720b7f44da372cf5b273af20e865a97 and owner_authorization_sha256=30bb70e619d28f73b55e2621646179f8e6d8732730cfe0bafeedf486211c549d, all matching on-disk hashes inspected.",
+      "blocker": null
+    },
+    "functional_green": {
+      "met": true,
+      "evidence": "PYTEST-FULL-ROUND3.log has 989 PASSED, 5 SKIPPED, 0 FAILED, matches FULL-PYTEST-SUMMARY.json and exit file 0; 15F TSV records 15/15 PASS_FINAL_FULL_RUN_ROUND3; negative matrix has 48 rows, 27 policy_engine.evaluate and 21 release_gate_pev3.evaluate_release_action, 42 grid, 6 special, 2 forgery, all ok=true; mutation logs show 3/3 RED then GREEN and current source hashes match restored hashes; install smoke and installed-fingerprint receipts report tree 2a81e6d6c58611ac4d8a5f2a3b39c2e68827dee5049abec16335cab72e96ccad, 907 files, ZIP SHA cd2530ea5cf30fa5fc407648d63eccc40846b706b409f665eda2f628293fb3ac.",
+      "blocker": null
+    },
+    "traceable_rollbackable": {
+      "met": true,
+      "evidence": "ROLLBACK-MANIFEST-FULL.json, ROLLBACK-SNAPSHOT.json, restore_rollback.py and verification/RESTORE-ROLLBACK-DRYRUN.json show 67/67 AES changed paths plus 6 outside-AES restore actions, 73 checked, ok=true, errors=[], manifest_sha256=05d3a71128d6b27fd6e34652fbeef2b67a20fd32ba60c170f79d02c2701342e0 matching disk, and temp-tree simulation reproducing start subject 34feeb09f03c9338ed221baa619ba7d44f4f0b9c9847892450fb4b195ee4afb1 with 1118 files. Gate, delta, rollback and status bindings are traceable by SHA.",
+      "blocker": null
+    },
+    "residuals_honest": {
+      "met": true,
+      "evidence": "211-EXACT-COMPARE-INTERNAL.json and SECOND-SEAT-211-EXACT-COMPARE.json both report 211/211 IDs equal, zero missing/extra, 9 rule-backed migrations, 2 doubt residuals outside 211, and verified references; queue carriers and sign-in match residual 61, owner_true_gate 7, maker 67, fleet_handoff 3, non_entry 76, doubt 2; residual ledger has 64 hash-chained events ending 5b59e32e49a0c8f424cdb1bd5bb2a627f553c63ce5333433aed5eeb2cabb05f7 with validation ok and open/closure states disclosed; watcher real post-patch evidence marks T11/T12 invalidated and not reusable with no push or UAC claim.",
+      "blocker": null
+    },
+    "claims_within_ceiling": {
+      "met": true,
+      "evidence": "Receipts consistently carry claim_ceiling=TEST_ENV_ONLY and host_authenticity_verified=false; public_release=false and no parity claim; installed cache drift is disclosed rather than hidden; three-site disposition is LOCAL_AND_SEAT2_PINNED_REMOTE_UNVERIFIED_NO_PARITY_CLAIM; watcher/task evidence claims no push, UAC, public release or Owner signature.",
+      "blocker": null
+    }
+  },
+  "overall_met": true,
+  "limitations_nonblocking": [
+    "Same-model bounded review, not independent model-family verification.",
+    "verification/15F-BASELINE-MAP.json retains PENDING_FINAL_FULL_RUN dispositions while 15F-BASELINE-MAP.tsv and FULL-PYTEST-SUMMARY.json record all 15 PASS_FINAL_FULL_RUN_ROUND3.",
+    "verification/ROLLBACK-SIMULATION.json is a superseded pre-amendment receipt; final RESTORE-ROLLBACK-DRYRUN.json binds the current manifest hash 05d3a711....",
+    "Pre-final absence of verification/SECOND-SEAT-REVIEW-RESULT.json and in-progress Z21 tasks was treated as expected per instruction, not blocking.",
+    "shared_receipt line count and a fresh live byte recheck of cleanup/census artifacts were not independently reopened before the stop instruction; no contradiction appeared in inspected evidence."
+  ],
+  "subject_observed": "21c079d2ea6a9ddeb6c5e5017e04cff9bce44311fe7dcc8576c618af904ae990",
+  "start_subject_simulation_observed": "34feeb09f03c9338ed221baa619ba7d44f4f0b9c9847892450fb4b195ee4afb1 (1118 files)",
+  "gate_verdict_observed": "ALLOW",
+  "gate_changed_paths_count": 67,
+  "rollback_coverage_observed": "67/67 AES changed paths plus 6 outside-AES restore actions (73/73 total); simulation reproduces start subject 34feeb09.../1118",
+  "current_status_standing_status_observed": "T11_T12_INVALIDATED_BY_SUBJECT_CHANGE_NOT_REUSABLE",
+  "current_status_subject_matches": true,
+  "current_status_handoff_sha_matches": true,
+  "shared_receipt_line_count_observed": null,
+  "checker_note": "Fresh-context same-model bounded, read-only Round-2 review; no files modified and no --confirm run. Inspected gate, delta, rollback, status, watcher, ledger, queue, pytest, mutation, negative-matrix, 211-compare and install receipts plus relevant helper code. Round-1 blockers 1-3 are fixed on inspected evidence; item 4 is expected pre-final state per instruction.",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}

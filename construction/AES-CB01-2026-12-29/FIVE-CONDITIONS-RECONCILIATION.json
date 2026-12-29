@@ -1,0 +1,96 @@
+{
+  "ae_p1_02_complete_claimed": false,
+  "all_conditions_met": true,
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "conditions": {
+    "F1_no_fake_completion": {
+      "evidence": [
+        "construction/AES-CB01-2026-12-29/evidence/ENFORCEMENT-POINT-PROOF.json",
+        "construction/AES-CB01-2026-12-29/evidence/real-work-order/REAL-WORK-ORDER-EVIDENCE.json",
+        "construction/AES-CB01-2026-12-29/evidence/mutation/MUTATION-RECEIPT.json",
+        "AES/tests/test_p2_circuit_breaker.py",
+        "AES/tests/test_p2_p1_wiring.py"
+      ],
+      "limit": "AES control-plane checkpoint, not OS sandbox; raw filesystem write by an OS principal is outside scope and declared.",
+      "met": true,
+      "summary": "唯一強制點電路 breaker.admit_repair；唯一 action 包裝 repair_harness.run_harness_repair；真工單 CLI 證據與 mutation red 證明不是自測綠假接線。"
+    },
+    "F2_functional_real_tests_green": {
+      "evidence": [
+        "construction/AES-CB01-2026-12-29/evidence/acceptance/ACCEPTANCE-MATRIX.json",
+        "construction/AES-CB01-2026-12-29/evidence/regression/PYTEST-FULL-FINAL.log",
+        "construction/AES-CB01-2026-12-29/evidence/regression/PYTEST-FULL-FINAL.exit.txt",
+        "construction/AES-CB01-2026-12-29/evidence/second-seat/SECOND-SEAT-REVIEW.json"
+      ],
+      "limit": "Full suite was run once with loopback S06 allowed outside sandbox; second seat did not re-run all 1001 tests (24 min) and skipped test_p2_cli_examples.py for read-only boundary.",
+      "met": true,
+      "summary": "故障注入 (a)-(g) 全過；真實工單 trip；全量回歸 1001 passed, 5 skipped, 0 failed, exit 0；第二席 targeted 18 passed 與 77 probes 通過。"
+    },
+    "F3_traceable_and_rollbackable": {
+      "evidence": [
+        "AES/evidence/p2/CB01-CLOSURE.json",
+        "AES/evidence/p2/CB01-FREEZE-VERIFY.json",
+        "construction/AES-CB01-2026-12-29/evidence/delta/DELTA-REVALIDATION-RECEIPT.json",
+        "construction/AES-CB01-2026-12-29/evidence/delta/PATCH-RECEIPT.json",
+        "construction/AES-CB01-2026-12-29/evidence/delta/BASELINE-PATCH-GATE-RECEIPT.json",
+        "construction/AES-CB01-2026-12-29/evidence/rollback/ROLLBACK-MANIFEST.json",
+        "construction/AES-CB01-2026-12-29/evidence/rollback/ROLLBACK-VERIFY.json",
+        "construction/AES-CB01-2026-12-29/evidence/seal/LOCAL-SEALED-READBACK.json",
+        "construction/AES-CB01-2026-12-29/EVIDENCE-INDEX.json"
+      ],
+      "limit": "Changes remain uncommitted working-tree bytes; rollback was an in-memory/temporary simulation, not a live restore; mtimes are not provenance anchors.",
+      "met": true,
+      "summary": "Subject/closure/freeze/delta/patch gate ALLOW；LKG rollback simulation 22/22 snapshots 對回 1130-file LKG；封存 ZIP 讀回一致；evidence index 可逐檔追溯。"
+    },
+    "F4_residuals_honestly_listed": {
+      "evidence": [
+        "construction/AES-CB01-2026-12-29/CLOSEOUT-REPORT.md",
+        "construction/AES-CB01-2026-12-29/evidence/install/INSTALL-DISPOSITION.json",
+        "construction/AES-CB01-2026-12-29/SOURCE-RECONCILIATION.tsv",
+        "construction/AES-CB01-2026-12-29/evidence/second-seat/SECOND-SEAT-REVIEW.md"
+      ],
+      "met": true,
+      "residuals": [
+        "Installed Codex cache and seat2 stable mount remain p2-20261229 / 901 files; not refreshed; parity_claimed=false.",
+        "VM Muse unreachable/unverified; no parity claim.",
+        "AES breaker is in-process/control-plane only; raw OS writes can bypass; state and receipts are caller-asserted without signatures.",
+        "Board card faces 48/46/47 and Muse CKRS report bodies are UNVERIFIED_NOT_LOCATED; card48 advice is derived only from owner ticket text.",
+        "Legacy r21 controls.FAMILY_LIMIT=2 remains historical-only and is not the current P2 threshold (3).",
+        "Second seat is a same-model fresh-context subagent, not cross-family independent nor Owner countersign.",
+        "NB-01..NB-11 non-blocking findings remain recorded; no code change was made after freeze to preserve the reviewed subject.",
+        "CB01 changes are uncommitted working-tree bytes; rollback drill is simulated."
+      ],
+      "summary": "明列安裝面未刷新與 drift、VM Muse unreachable、OS raw bypass、caller-asserted 無簽章、legacy r21 常數、卡48/46/47 與 Muse 報告 UNVERIFIED、第二席 same-model bounded、NB-01..NB-11。"
+    },
+    "F5_claims_within_ceiling": {
+      "evidence": [
+        "construction/AES-CB01-2026-12-29/CLOSEOUT-REPORT.md",
+        "construction/AES-CB01-2026-12-29/GOAL.md",
+        "AES/evidence/p2/CB01-CLOSURE.json",
+        "CURRENT-STATUS.json"
+      ],
+      "limit": "Owner acceptance remains PENDING_OWNER_FOR_CB01; this room cannot self-sign it.",
+      "met": true,
+      "summary": "全部宣稱限 TEST_ENV_ONLY；host_authenticity_verified=false、formal_qualification=false、public_release=false、published=false；未宣稱 AE-P1-02 四件套完成或 installed=sealed。"
+    }
+  },
+  "file_count": 1134,
+  "formal_qualification": false,
+  "generated_at_utc": "2026-12-29T15:58:44Z",
+  "host_authenticity_verified": false,
+  "kind": "AES_CB01_FIVE_CONDITIONS_RECONCILIATION",
+  "new_production_claim": false,
+  "new_public_release_claim": false,
+  "owner_acceptance": "PENDING_OWNER_FOR_CB01",
+  "public_release": false,
+  "published": false,
+  "receipt_digest": "75fcd402b415e216e3f4009fb6e1cf268e369e8e06477660f21f4448e169e339",
+  "schema_version": 1,
+  "second_seat_blocking_count": 0,
+  "second_seat_review_digest": "dafd98ead15e4091649f838a1eabf3b755a6de2b60ef4b9be077b0a03adfd2a8",
+  "second_seat_review_ref": "construction/AES-CB01-2026-12-29/evidence/second-seat/SECOND-SEAT-REVIEW.json",
+  "second_seat_review_sha256": "2a5a9aa0ff8611937511f4037f41f1d4923a6495bcae6446477dccb0e8d48141",
+  "second_seat_verdict": "ACCEPT",
+  "subject_digest": "70486e493cbfcb84087a0db85100fd3677da2b47b4758d2ef73f4fcdabe3c837",
+  "ticket": "AES-CB01-2026-12-29"
+}

@@ -1,0 +1,239 @@
+{
+  "inputs": {
+    "observations": {
+      "direct": [
+        {
+          "cached_tokens": 39168,
+          "completion_tokens": 4016,
+          "correct": true,
+          "false_completion": false,
+          "prompt_tokens": 19083,
+          "task_id": "checker-task",
+          "tool_error": false,
+          "turns": 11,
+          "wall_s": 28.066
+        }
+      ],
+      "router": [
+        {
+          "cached_tokens": 30464,
+          "completion_tokens": 2791,
+          "correct": true,
+          "false_completion": false,
+          "prompt_tokens": 17997,
+          "task_id": "checker-task",
+          "tool_error": false,
+          "turns": 10,
+          "wall_s": 19.409
+        }
+      ]
+    },
+    "repo_snapshot_digest": "2bcf8661299b847b18b875d1fbe7f9940c80bdfe62f982d30bc68fba82e58dee",
+    "seed": 20261229,
+    "tasks": [
+      {
+        "need": [
+          "read",
+          "structured_output"
+        ],
+        "task_id": "checker-task"
+      }
+    ]
+  },
+  "protocol": {
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "digest": "2602038a4f78b6f6fbbf0fecc63c8da82987e203328bd1992251ef9886c79a2e",
+    "frozen_before_run": true,
+    "kind": "AES_R21_AB_PROTOCOL",
+    "repo_snapshot_digest": "2bcf8661299b847b18b875d1fbe7f9940c80bdfe62f982d30bc68fba82e58dee",
+    "routes": [
+      "direct",
+      "router"
+    ],
+    "schema_version": 1,
+    "seed": 20261229,
+    "task_set_digest": "f0b2b8d7319817a65364dac64a040b9a0dc3b7a4c931807a852be7bbb576bbe5",
+    "tasks": [
+      {
+        "task_digest": "e28645c0aab4e8c3a0668b552448f46e1584ab6b3decf648191b331c18f0d4cf",
+        "task_id": "checker-task"
+      }
+    ]
+  },
+  "raw_t02_stdout_sha256": {
+    "direct": "c031606fa6156ed2785b63dcac0c5523d53e92ad73aa7d67d9781216b108adad",
+    "router": "835c7b54a29b8dbf6c83384b496486863be6910b8917550a09aadac131570640"
+  },
+  "route_labeling_note": "The key 'router' holds the available comparison/fallback harness (T02 Orca terminal path) because no active local router A/B exists in this environment; router remains fallback-only.",
+  "score": {
+    "baseline": {
+      "correctness_rate": 1.0,
+      "false_completion_rate": 0.0,
+      "mean_turns": 11.0,
+      "route": "direct",
+      "task_count": 1,
+      "tokens": {
+        "cached_total": 39168,
+        "completion_total": 4016,
+        "prompt_total": 19083
+      },
+      "tool_error_rate": 0.0,
+      "wall_p50": 28.066,
+      "wall_p95": 28.066
+    },
+    "candidate": {
+      "correctness_rate": 1.0,
+      "false_completion_rate": 0.0,
+      "mean_turns": 10.0,
+      "route": "router",
+      "task_count": 1,
+      "tokens": {
+        "cached_total": 30464,
+        "completion_total": 2791,
+        "prompt_total": 17997
+      },
+      "tool_error_rate": 0.0,
+      "wall_p50": 19.409,
+      "wall_p95": 19.409
+    },
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "claim_scope": "DESCRIPTIVE_ONLY",
+    "digest": "8e4fe55da4efacd9c5e76cbdf21fba760038380fff5fa63c698a91bf92e4615b",
+    "fallback_retained_until_parity": null,
+    "kind": "AES_R21_AB_ROUTE_RECEIPT",
+    "legacy_fallback_retained_until_parity_field": false,
+    "legacy_route_chosen_field": "router",
+    "metrics": {
+      "cached_token_delta": -8704,
+      "correctness_delta": 0.0,
+      "false_completion_rate": 0.0,
+      "tool_error_rate": 0.0,
+      "turn_delta": -1.0,
+      "wall_p50": 19.409,
+      "wall_p95": 19.409
+    },
+    "ok": true,
+    "paired_analysis": {
+      "causal_claim": false,
+      "interval_note": "MIN_MAX_RANGE_ON_OBSERVED_PAIRS_DESCRIPTIVE_NOT_SIGNIFICANCE",
+      "n_pairs": 1,
+      "paired_tasks": [
+        {
+          "cached_token_delta": -8704,
+          "complete": true,
+          "completion_token_delta": -1225,
+          "correct_equal": true,
+          "false_completion_equal": true,
+          "prompt_token_delta": -1086,
+          "task_id": "checker-task",
+          "turns_delta": -1,
+          "wall_delta_s": -8.657
+        }
+      ],
+      "summary": {
+        "cached_token_delta": {
+          "max": -8704.0,
+          "mean": -8704.0,
+          "min": -8704.0,
+          "n": 1
+        },
+        "completion_token_delta": {
+          "max": -1225.0,
+          "mean": -1225.0,
+          "min": -1225.0,
+          "n": 1
+        },
+        "prompt_token_delta": {
+          "max": -1086.0,
+          "mean": -1086.0,
+          "min": -1086.0,
+          "n": 1
+        },
+        "turns_delta": {
+          "max": -1.0,
+          "mean": -1.0,
+          "min": -1.0,
+          "n": 1
+        },
+        "wall_delta_s": {
+          "max": -8.657,
+          "mean": -8.657,
+          "min": -8.657,
+          "n": 1
+        }
+      }
+    },
+    "paired_eval_digest": "9fde94c093fe05ebba60c9281d3d78079ac43cfa771a06578e7cd2d957f413d3",
+    "protocol_digest": "2602038a4f78b6f6fbbf0fecc63c8da82987e203328bd1992251ef9886c79a2e",
+    "route_choice_reason": "DESCRIPTIVE_PARITY_NOT_CAUSAL_PROOF",
+    "route_chosen": "NOT_A_ROUTING_DECISION_DESCRIPTIVE_ONLY",
+    "routing_authority": "NONE_ACTIVE_ROUTING_UNCHANGED",
+    "schema_version": 1,
+    "seed": 20261229,
+    "task_set_digest": "f0b2b8d7319817a65364dac64a040b9a0dc3b7a4c931807a852be7bbb576bbe5",
+    "token_cache_breakdown": {
+      "direct": {
+        "cached_total": 39168,
+        "completion_total": 4016,
+        "prompt_total": 19083
+      },
+      "router": {
+        "cached_total": 30464,
+        "completion_total": 2791,
+        "prompt_total": 17997
+      }
+    }
+  },
+  "source_refs": [
+    {
+      "path": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T02/T02-TASK-RECEIPT.json",
+      "role": "task_receipt",
+      "sha256": "3f79874d54b94464baa252cda90d82abc17d598f63b54a245399c45d75261fa5"
+    },
+    {
+      "path": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T02/DUAL-RUN-DIFF.json",
+      "role": "dual_run_diff",
+      "sha256": "2bcf8661299b847b18b875d1fbe7f9940c80bdfe62f982d30bc68fba82e58dee"
+    },
+    {
+      "path": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T02/dual-run/run/brief.md",
+      "role": "brief",
+      "sha256": "484f1b0c25381fb89038aec72ded2e507d74d6c1f9b574d3a15fa2e90060a4be"
+    },
+    {
+      "path": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T02/seat2-cli/decision-envelope.json",
+      "role": "direct_envelope",
+      "sha256": "19df5627f441dc70b90087fa3ea152a95db0f97170b3e3ea6c2757ba16fcbb30"
+    },
+    {
+      "path": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T02/seat2-cli/seat2-direct.stdout.txt",
+      "role": "direct_stdout",
+      "sha256": "c031606fa6156ed2785b63dcac0c5523d53e92ad73aa7d67d9781216b108adad"
+    },
+    {
+      "path": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T02/seat2-cli/claude-config/settings.json",
+      "role": "direct_settings",
+      "sha256": "ff544f338110ece459a58fd1c1698640e021b006c05988ed949617b14f270d3c"
+    },
+    {
+      "path": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T02/seat2-orca/decision-envelope.json",
+      "role": "orca_envelope",
+      "sha256": "91a4813b5f9a6d7435b88dfc6cd31d483f0cf501f8dc8fabaa4f611c3078a37f"
+    },
+    {
+      "path": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T02/seat2-orca/stdout.txt",
+      "role": "orca_stdout",
+      "sha256": "835c7b54a29b8dbf6c83384b496486863be6910b8917550a09aadac131570640"
+    },
+    {
+      "path": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T02/seat2-orca/exec-receipt.json",
+      "role": "orca_exec_receipt",
+      "sha256": "b29ab1437eadd6ce3b9aa4a29328d791a1b5a476c5cd0429e71a810fe9471fdc"
+    },
+    {
+      "path": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T02/seat2-orca/claude-config-155339667718/settings.json",
+      "role": "orca_settings",
+      "sha256": "ff544f338110ece459a58fd1c1698640e021b006c05988ed949617b14f270d3c"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+# Round 4 Targeted Re-Review — Fixes for Round 3 Findings
+
+Round 3 returned REJECT with blocking F-R3-1..6 and major F-R3-7..8. Fixes:
+
+- F-R3-1 Gate V results bypass: gate_v_acceptance now errors `V_RESULTS_REQUIRED_FOR_PASS` when results is absent/empty/non-list, and requires non-empty `required_ids` matching result IDs (`V_REQUIRED_IDS_MISSING` / `V_DENOMINATOR_ITEM_SET_MISMATCH`). Pass/FAIL counts can no longer be supplied as aggregate denominator only.
+- F-R3-2 Gate V Owner binding: ACCEPTED/REJECTED requires non-empty subject_digest, verified_subject_digest, consequence_card_digest, an actual eight-field consequence_card validated by verify_consequence_card with matching card_digest, plus a signed Owner decision receipt verified with pinned owner_public_key_pem bound to subject/card; otherwise V_OWNER_ACCEPTANCE_UNVERIFIED and owner becomes PENDING (never derived accepted).
+- F-R3-3 residual S state/replay: state() rejects duplicate PROPOSED for an existing residual_id (no rec reset); S ACCEPTED_UNTIL state fold now requires receipt kind AES_OWNER_DECISION_RECEIPT, owner_ref, scope=RESIDUAL_S_ACCEPTANCE, residual_id binding, non-empty subject_digest equal to record subject, card digest match, and validates the stored eight-field consequence_card via verify_consequence_card; accept() enforces same and stores the card. A generic deliverable Owner receipt cannot be replayed as residual S acceptance.
+- F-R3-4 falsy base_ref: classify_changes now computes has_base = isinstance(str) and strip() non-empty; falsy/whitespace base_ref always S/FULL and adds synthetic S entry.
+- F-R3-5 untracked/dirty: classify_changes/generate_manifest now diff base..WORKTREE when head_ref is HEAD/WORKTREE and add git ls-files --others --exclude-standard untracked paths; uncommitted/untracked S files cannot be hidden and force S.
+- F-R3-6 Gate R undeclared source: every claim source_id must resolve to declared source_ledger row (R_CLAIM_SOURCE_UNDECLARED otherwise), must be non-unavailable, and source raw_sha256 must match raw_sources content (trusted_raw_sids) before quote check; undeclared raw_sources entries are ignored.
+- F-R3-7 normalized principals: validate_downgrade normalizes case/whitespace for proposer/main/duplicate principal and key-id checks.
+- F-R3-8 subject required: derive_acceptance_state requires non-empty receipt.subject_digest matching signed receipt subject; make_owner_decision_receipt rejects empty subject; verify_owner_decision_receipt requires non-empty subject.
+
+Please re-read the 8 code files and verify F-R3-1..8 plus earlier fixes. Return ONLY JSON: {"decision":"PASS"|"REJECT","summary":"...","findings":[...],"required_actions":[...]}. Read-only; be strict on remaining forgeable acceptance/grant/readback/countersign, residual state replay, hidden S worktree changes, Gate R undeclared sources, Gate V result/owner bypasses.

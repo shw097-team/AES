@@ -1,0 +1,58 @@
+{
+  "accepted_roles_by_level": {
+    "L": [
+      "policy_gate",
+      "preauth_verifier"
+    ],
+    "M": [
+      "independent_verifier",
+      "guardian"
+    ],
+    "S": [
+      "owner"
+    ]
+  },
+  "acceptor_public_keys": {
+    "L": [
+      "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAnVFWiTHiPGzCSwV4P2hl21vUSf9scG4EX33RXJQ2tRo=\n-----END PUBLIC KEY-----\n"
+    ],
+    "M": [
+      "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAW+K3Lk5cfj/iZthRN1E+GDt6dnqL/4RTkxlzVubY7zM=\n-----END PUBLIC KEY-----\n"
+    ],
+    "S": []
+  },
+  "authority": "PRIVATE-ENOUGH-STANDARD-v3 V3-04 + Owner P1 instruction 2026-12-28",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "effective": true,
+  "forbidden_classes": [
+    "critical",
+    "p0",
+    "blocking",
+    "fake_completion",
+    "fail_open",
+    "identity",
+    "ledger",
+    "trust_root",
+    "unverified_rollback_s",
+    "required_feature_missing",
+    "unauthorized_egress",
+    "credential_privacy",
+    "unknown_no_deadline"
+  ],
+  "host_authenticity_verified": false,
+  "kind": "AES_RESIDUAL_PREAUTH",
+  "max_days_by_level": {
+    "L": 180,
+    "M": 90,
+    "S": 30
+  },
+  "max_impact_quantity_by_level": {
+    "L": 100,
+    "M": 25,
+    "S": 0
+  },
+  "notes": "Preauthorized independent acceptor roles only; proposer != acceptor; no same key/alias/session; no daemon; expired or triggered entries reopen at the next existing gate entry.",
+  "preauth_policy_digest": "f7d8b78561d0aa83064b528123c2b46d0cc9932a772d61e33c14918120bdf087",
+  "reopen_mode": "EVENT_DRIVEN_ONLY",
+  "schema_version": 1
+}

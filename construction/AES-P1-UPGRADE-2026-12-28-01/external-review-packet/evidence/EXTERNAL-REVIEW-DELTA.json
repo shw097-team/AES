@@ -1,0 +1,370 @@
+{
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "consolidated_status": "EXTERNAL_REVIEW_FINAL_VERDICT_IS_REJECT_FIXES_APPLIED_LOCALLY_PENDING_RE_REVIEW",
+  "created_at": "2026-12-28T15:49:46Z",
+  "host_authenticity_verified": false,
+  "kind": "AES_P1_EXTERNAL_REVIEW_DELTA",
+  "label": "未簽章外審/異 harness 複核",
+  "latest_verdict_round": 5,
+  "no_verdict_rounds": [
+    4
+  ],
+  "raw_stderr_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND3.stderr.txt",
+  "raw_stderr_sha256": "7471c08922db2b44769849207a27723185bcaaedff99801cbbbba118e46127c3",
+  "raw_stdout_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND3.stdout.json",
+  "raw_stdout_sha256": "1b3abb2d552450f858b4ace94a98755f8c3bcf38acbd299cba59a87729d6db5c",
+  "remediation_note": "Round-1..4 findings were remediated locally with regression tests (tests/test_pev3_*.py, 87 passed, see TEST-RESULT-SUMMARY.json). A later external round that returned no verdict is recorded as NO_VERDICT (max_turns), never as PASS. This record does not claim an independent PASS; the last actual external verdict remains REJECT until a later external round returns PASS.",
+  "reviewer": {
+    "canonical_model": "deepseek/deepseek-v4.1-flash-1214",
+    "harness": "Claude Code 2.1.314",
+    "isolated_read_only": true,
+    "model": "deepseek-v4.1-flash",
+    "owner_authorized": true,
+    "provider": "OpenCode Go anthropic endpoint",
+    "tools": [
+      "Read"
+    ]
+  },
+  "rounds": [
+    {
+      "decision": "REJECT",
+      "duration_ms": 214492,
+      "exit_code": 0,
+      "findings_summary": [
+        {
+          "id": "F1",
+          "severity": "blocking",
+          "title": "Release gate 'Owner grant' and 'signed readback' are forgeable: make_owner_grant constructs an accepted grant from public fields with a self"
+        },
+        {
+          "id": "F2",
+          "severity": "blocking",
+          "title": "Consequence-card Owner acceptance is self-asserted: apply_owner_decision accepts any owner_ref beginning 'owner:' and any self-validating ca"
+        },
+        {
+          "id": "F3",
+          "severity": "blocking",
+          "title": "S-level residual acceptance can be forged: accept() gates S-level on caller-supplied owner_explicit, consequence_card_digest, and owner_deci"
+        },
+        {
+          "id": "F4",
+          "severity": "blocking",
+          "title": "Dual independent countersign downgrade is bypassable: _countersign_digest is an unkeyed SHA-256 over public payload fields and make_counters"
+        },
+        {
+          "id": "F5",
+          "severity": "blocking",
+          "title": "Gate V can return ok=true/PASS_TEST_ENV_ONLY and ready_for_owner_acceptance=true while required acceptance results include FAIL: the failed "
+        },
+        {
+          "id": "F6",
+          "severity": "major",
+          "title": "classify_changes trusts a caller-supplied changed_paths list when base_ref is omitted (the default), so a fake or truncated diff yields entr"
+        },
+        {
+          "id": "F7",
+          "severity": "major",
+          "title": "Gate R quote verification is optional: raw_sources defaults to None and raw_sha256 is only checked for presence, not recomputed, so a self-a"
+        },
+        {
+          "id": "F8",
+          "severity": "major",
+          "title": "Gate A's independent-verifier and maker/checker requirements are self-declared booleans in the authored doc; validate_package even mutates t"
+        },
+        {
+          "id": "F9",
+          "severity": "major",
+          "title": "residual preflight_if_present returns ok=true when the ledger file is absent, so pointing AES_RESIDUAL_LEDGER at a missing path removes all "
+        },
+        {
+          "id": "F10",
+          "severity": "minor",
+          "title": "Budget calibration overstates derivation: verification_passes single_max=3 and cumulative_max=9 are hard-coded as an unchanged P0 floor rath"
+        },
+        {
+          "id": "F11",
+          "severity": "minor",
+          "title": "The single-authority P1 backlog contains two different items with id 'R-01' (release-action classification and P0-CLOSEOUT strictness/dispos"
+        }
+      ],
+      "is_error": false,
+      "num_turns": 117,
+      "raw_stderr_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA.stderr.txt",
+      "raw_stderr_sha256": "7471c08922db2b44769849207a27723185bcaaedff99801cbbbba118e46127c3",
+      "raw_stdout_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA.stdout.json",
+      "raw_stdout_sha256": "66e84eee80976b06e4d6c7953d142a52bb6ec5c05dbb9e9911f8b732f9e41d7c",
+      "round": 1,
+      "subtype": "success",
+      "terminal_reason": "completed",
+      "total_cost_usd": 2.1893469999999997
+    },
+    {
+      "decision": "REJECT",
+      "duration_ms": 193303,
+      "exit_code": 0,
+      "findings_summary": [
+        {
+          "id": "F3-B1",
+          "severity": "blocking",
+          "title": "S-residual acceptance is enforced only inside accept(). ResidualLedger._append accepts any event and payload, and state() folds an ACCEPTED_"
+        },
+        {
+          "id": "F2/F5-B1",
+          "severity": "blocking",
+          "title": "gate_v_acceptance trusts the plain string owner_acceptance == 'ACCEPTED' (and doc.private_deliverable_accepted) without requiring or verifyi"
+        },
+        {
+          "id": "F1-B1",
+          "severity": "blocking",
+          "title": "validate_owner_grant only checks that subject_digest is non-empty; evaluate_release_action never compares it with target_commit, target_ref,"
+        },
+        {
+          "id": "F1-B2",
+          "severity": "blocking",
+          "title": "objective_facts_from_state accepts a caller-supplied visibility_receipt whenever its self-asserted verified flag is true; there is no signat"
+        },
+        {
+          "id": "F6-B1",
+          "severity": "blocking",
+          "title": "Without base_ref, only non-empty changed_paths entries are forced to S. If changed_paths is empty or omitted, entries is empty, max_grade be"
+        },
+        {
+          "id": "F7-B1",
+          "severity": "blocking",
+          "title": "A source row with status SKIPPED/unavailable is exempted from raw_sha256 and raw-content hash checks, but nothing prevents claims from citin"
+        },
+        {
+          "id": "F3-M1",
+          "severity": "major",
+          "title": "load_preauth checks only a self-computed preauth_policy_digest, not an Owner signature or externally pinned digest; accept trusts any caller"
+        },
+        {
+          "id": "F4-m1",
+          "severity": "minor",
+          "title": "__all__ still exports make_countersign although that function was removed. Wildcard imports (from ...touch_surface import *) will raise Attr"
+        }
+      ],
+      "is_error": false,
+      "num_turns": 13,
+      "raw_stderr_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND2.stderr.txt",
+      "raw_stderr_sha256": "7471c08922db2b44769849207a27723185bcaaedff99801cbbbba118e46127c3",
+      "raw_stdout_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND2.stdout.json",
+      "raw_stdout_sha256": "111b95c34d402cf25297808e5068ed11ab317e7e37d8c8e21ee517da2ff0ceac",
+      "round": 2,
+      "subtype": "success",
+      "terminal_reason": "completed",
+      "total_cost_usd": 1.129318
+    },
+    {
+      "decision": "REJECT",
+      "duration_ms": 165105,
+      "exit_code": 0,
+      "findings_summary": [
+        {
+          "id": "F-R3-1",
+          "severity": "blocking",
+          "title": "Gate V fail-count bypass when results is absent, empty, or non-list"
+        },
+        {
+          "id": "F-R3-2",
+          "severity": "blocking",
+          "title": "Gate V Owner acceptance subject/card binding is optional and can be skipped by omitting fields"
+        },
+        {
+          "id": "F-R3-3",
+          "severity": "blocking",
+          "title": "S-residual state-fold acceptance is replayable and bypasses consequence-card validation"
+        },
+        {
+          "id": "F-R3-4",
+          "severity": "blocking",
+          "title": "hidden S change: classify_changes fails open to L for base_ref=''"
+        },
+        {
+          "id": "F-R3-5",
+          "severity": "blocking",
+          "title": "hidden S change: git diff-based classification ignores untracked files and dirty worktree by default"
+        },
+        {
+          "id": "F-R3-6",
+          "severity": "blocking",
+          "title": "Gate R raw-proof bypass: claims may cite a source_id absent from source_ledger"
+        },
+        {
+          "id": "F-R3-7",
+          "severity": "major",
+          "title": "Countersign self-countersign guard is not normalized"
+        },
+        {
+          "id": "F-R3-8",
+          "severity": "major",
+          "title": "derive_acceptance_state subject binding is optional"
+        }
+      ],
+      "is_error": false,
+      "num_turns": 10,
+      "raw_stderr_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND3.stderr.txt",
+      "raw_stderr_sha256": "7471c08922db2b44769849207a27723185bcaaedff99801cbbbba118e46127c3",
+      "raw_stdout_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND3.stdout.json",
+      "raw_stdout_sha256": "1b3abb2d552450f858b4ace94a98755f8c3bcf38acbd299cba59a87729d6db5c",
+      "round": 3,
+      "subtype": "success",
+      "terminal_reason": "completed",
+      "total_cost_usd": 1.0471590000000002
+    },
+    {
+      "decision": null,
+      "duration_ms": 86578,
+      "exit_code": 1,
+      "findings_summary": [],
+      "is_error": true,
+      "num_turns": 17,
+      "raw_stderr_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND4.stderr.txt",
+      "raw_stderr_sha256": "7471c08922db2b44769849207a27723185bcaaedff99801cbbbba118e46127c3",
+      "raw_stdout_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND4.stdout.json",
+      "raw_stdout_sha256": "15f482db0d172cbc0708fbe2a017e08e74e9de8c0fdfa388f270c336ea7012a8",
+      "round": 4,
+      "subtype": "error_max_turns",
+      "terminal_reason": "max_turns",
+      "total_cost_usd": 0.486264
+    },
+    {
+      "decision": "REJECT",
+      "duration_ms": 153096,
+      "exit_code": 0,
+      "findings_summary": [
+        {
+          "id": "F-01",
+          "severity": "blocking",
+          "title": ""
+        },
+        {
+          "id": "F-02",
+          "severity": "blocking",
+          "title": ""
+        },
+        {
+          "id": "F-03",
+          "severity": "blocking",
+          "title": ""
+        },
+        {
+          "id": "F-04",
+          "severity": "blocking",
+          "title": ""
+        },
+        {
+          "id": "F-05",
+          "severity": "blocking",
+          "title": ""
+        },
+        {
+          "id": "F-06",
+          "severity": "blocking",
+          "title": ""
+        },
+        {
+          "id": "F-07",
+          "severity": "blocking",
+          "title": ""
+        },
+        {
+          "id": "F-08",
+          "severity": "major",
+          "title": ""
+        },
+        {
+          "id": "F-09",
+          "severity": "major",
+          "title": ""
+        }
+      ],
+      "is_error": false,
+      "num_turns": 18,
+      "raw_stderr_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND5.stderr.txt",
+      "raw_stderr_sha256": "7471c08922db2b44769849207a27723185bcaaedff99801cbbbba118e46127c3",
+      "raw_stdout_ref": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND5.stdout.json",
+      "raw_stdout_sha256": "82dfc6c9086df5fda2bbe6c3076fc3a8a627662f224aacc4e36781e447e80fd5",
+      "round": 5,
+      "subtype": "success",
+      "terminal_reason": "completed",
+      "total_cost_usd": 1.371021
+    }
+  ],
+  "schema_version": 1,
+  "signed": false,
+  "subject_digest": "e5d4e75cd949207d5be1f0aa04b7965b4f1b3282af0cf0d6a217f58fb16a7ae4",
+  "total_cost_usd": 6.223109,
+  "total_verdict_rounds": 4,
+  "verdict": {
+    "decision": "REJECT",
+    "findings": [
+      {
+        "detail": "Preflight only examines records whose status is ACCEPTED_UNTIL (line 561). After an expiry/trigger/scope event, the first call appends REOPENED and returns ok=false, but every subsequent call skips that record and returns ok=true with empty blocked_scopes. release_gate_r16 and run_facade only check preflight.ok, so an unresolved residual unblocks all gates after one invocation. REOPENED must remain blocking until authorized closure.",
+        "file": "code/src/aes/r23/residual_ledger.py",
+        "id": "F-01",
+        "severity": "blocking"
+      },
+      {
+        "detail": "Ledger events are unsigned and the state fold accepts CLOSED/REJECTED for any known record (lines 240-253). close() and reject() only require non-empty evidence/reason and take an unverified actor string (lines 604-622). Appending CLOSED or REJECTED suppresses an active or reopened residual. State-fold verification also omits accept-time checks such as self-accept prohibition, preauthorized role, and comparison against the current preauth policy digest.",
+        "file": "code/src/aes/r23/residual_ledger.py",
+        "id": "F-02",
+        "severity": "blocking"
+      },
+      {
+        "detail": "Gate V counts outcomes per result row and compares required_ids by sorted list, but neither list is checked for duplicate IDs (lines 693-736). Nine unique PASS rows plus a duplicated PASS row, matched by a duplicated required_ids entry, reconcile the denominator and produce PASS while a required item was never executed. Duplicate IDs must be rejected and row counts must match unique required IDs.",
+        "file": "code/src/aes/r23/four_gates.py",
+        "id": "F-03",
+        "severity": "blocking"
+      },
+      {
+        "detail": "Gate A trusts caller-provided verifier flags (lines 506-521). Gate I's S-level requirement only collects principal/key_id strings from review.signatures and never verifies a signature (lines 640-663). Gate V checks verifier.signed, key_id, nonce and two principal/key_id entries without any cryptographic verification against pinned reviewer keys or binding to the subject digest (lines 771-793). A maker can fabricate independent verification and satisfy A, I and V.",
+        "file": "code/src/aes/r23/four_gates.py",
+        "id": "F-04",
+        "severity": "blocking"
+      },
+      {
+        "detail": "verify_run_receipt never verifies owner_decision_receipt. closure_eligible is true from technical_pass plus owner_acceptance=ACCEPTED plus any truthy consequence_card_digest, and private_deliverable_accepted is trusted from the receipt file (lines 1377-1384, 1655-1673). A crafted run.json can self-assert Owner acceptance with a recomputed receipt_digest and pass run-verify; no signature, scope, subject, decision or consequence-card binding is checked.",
+        "file": "code/src/aes/r23/run_facade.py",
+        "id": "F-05",
+        "severity": "blocking"
+      },
+      {
+        "detail": "evaluate_release_gate sets release_allowed from not errors plus a non-null release_grant, while _validate_release_grant validates only unsigned fields and a local document hash (lines 109-137, 426-440). There is no Owner signature or pinned key, expiry, target_ref/target_commit binding, remote readback, or call into the r23 release gate. A caller-supplied dict and local file yields published=true, bypassing the P1 release controls.",
+        "file": "code/src/aes/release_gate_r16.py",
+        "id": "F-06",
+        "severity": "blocking"
+      },
+      {
+        "detail": "evaluate_release_action accepts caller-supplied facts and caller-supplied owner/readback public keys rather than loading a pinned trust store or requiring objective_facts_from_state (lines 168-211, 286-317, 330-445). A caller can fabricate private facts or self-sign its own grant/readback and reach ALLOW_OWNER_GRANTED_RELEASE or ALLOW_AUTO_PRIVATE_REMOTE. In addition, target_is_main_or_tag only recognizes bare main/master and refs/tags/ prefixes (lines 347-350), so a plain tag name can evade main/tag protection.",
+        "file": "code/src/aes/r23/release_gate_pev3.py",
+        "id": "F-07",
+        "severity": "blocking"
+      },
+      {
+        "detail": "verify_manifest checks only an unkeyed table digest, self-grade and optionally the current worktree digest (lines 656-677); it never recomputes entries or max_grade from base_ref..WORKTREE or validates base/head tree digests. A manifest that records the correct current worktree_digest but relabels S changes as L has a recomputable table_digest and is accepted, allowing S worktree changes to be hidden when the manifest is used as evidence.",
+        "file": "code/src/aes/r23/touch_surface.py",
+        "id": "F-08",
+        "severity": "major"
+      },
+      {
+        "detail": "apply_owner_decision defaults residual_valid to True when the receipt omits the field (`receipt.get('residual_valid', True) is True`, lines 299-301). Receipts produced by the run path contain no residual_valid field, so ACCEPT can be applied without proof that residual state is valid or unreopened. This is fail-open whenever the caller has not separately run preflight.",
+        "file": "code/src/aes/r23/consequence_card.py",
+        "id": "F-09",
+        "severity": "major"
+      }
+    ],
+    "required_actions": [
+      "Make residual preflight return ok=false and block the scope for every existing REOPENED or expired residual until an authenticated, evidence-verified closure is recorded; never unblock on the next invocation.",
+      "Authenticate residual ledger events and closure/rejection decisions, enforce legal state transitions, and repeat self-accept, preauthorized-role and preauth-digest checks during state folding.",
+      "Reject duplicate or empty IDs in Gate V and enforce a one-to-one match between result rows and unique required IDs.",
+      "Cryptographically verify A/I/V independent verifier and reviewer signatures against pinned keys and bind signed payloads to the subject and classification digests.",
+      "Make verify_run_receipt verify the signed Owner decision receipt, scope, decision, subject digest and consequence-card digest, and derive closure_eligible/private acceptance only from that verified state.",
+      "Disable or route the legacy release_gate_r16 grant path through the pinned r23 release gate; reject unsigned grants, derive main/tag status from a resolved ref, and never trust caller facts or caller-supplied trust keys.",
+      "Load Owner, visibility and readback public keys from a pinned trust store rather than accepting them as arguments, and require objective_facts_from_state in the release gate.",
+      "Make verify_manifest recompute the classification, diff, entries and tree bindings from the repository before accepting a manifest.",
+      "Remove the residual_valid default-to-true behavior and require positive proof of valid residual state before applying an Owner ACCEPT."
+    ],
+    "summary": "Round 5 fixes are only partially effective. Blocking fail-open and forgeability paths remain: reopened/expired residuals unblock gates on the next preflight; residual closure/rejection events are unauthenticated; Gate V accepts duplicate test IDs; A/I/V independent verification remains self-asserted; run-receipt verification trusts self-reported Owner acceptance; and both release-gate paths can be bypassed through unsigned grants or caller-controlled trust keys and facts."
+  }
+}

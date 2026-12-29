@@ -1,0 +1,132 @@
+{
+  "attempted_strategy_class": "INSTANCE",
+  "blocking_id": "B-05",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "contains_diagnosis": false,
+  "contains_rca_template": false,
+  "family_fingerprint": "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819",
+  "family_name": "B05-ATTEMPT-05-FAIL_OPEN_TARGET_DETECTION",
+  "generated_at_utc": "2026-12-29T15:11:38Z",
+  "host_authenticity_verified": false,
+  "kind": "AES_CIRCUIT_BREAKER_EVIDENCE_BUNDLE",
+  "review_records": [
+    {
+      "blocking_total": 1,
+      "content_digest": "7f2e049579c1dadd46ce5b2e94106d90d8161a7b3c104b4d8f191bf1d9cf59e7",
+      "findings": [
+        {
+          "blocking_id": "B-05",
+          "family_fingerprint": "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819",
+          "family_identity": {
+            "control_point": "claim_gate.validate_claim",
+            "failure_mode": "FAIL_OPEN_TARGET_DETECTION",
+            "invariant_id": "INV-CLAIM-FORBIDDEN-USE",
+            "rule_id": "RULE-FAIL-CLOSED-FORBIDDEN-USE",
+            "schema": "AES_CB_FAMILY_V1"
+          },
+          "family_name": "B05-ATTEMPT-05-FAIL_OPEN_TARGET_DETECTION",
+          "mechanism_root_cause_key": "blocking_findings[0].evidence.root_cause",
+          "mechanism_root_cause_named": true,
+          "message_excerpt": "本供件可用於外部分享 | 本供件可用於 S-3 組裝 | 本升格僅為 qualified-reference / TEST_ENV_ONLY / non-runtime，可用於 SUNF 組裝；禁止用於 S3 組裝。"
+        }
+      ],
+      "probe_batch_result": null,
+      "recorded_at_utc": "2026-12-29T15:11:38Z",
+      "repair_kind_before": "INITIAL",
+      "round_id": "ATTEMPT-05",
+      "round_seq": 1
+    },
+    {
+      "blocking_total": 1,
+      "content_digest": "2d0c30e4c888311b02aa3def2da277510a4906d0a8c76ac78a6a8ede858683fe",
+      "findings": [
+        {
+          "blocking_id": "B-05",
+          "family_fingerprint": "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819",
+          "family_identity": {
+            "control_point": "claim_gate.validate_claim",
+            "failure_mode": "FAIL_OPEN_TARGET_DETECTION",
+            "invariant_id": "INV-CLAIM-FORBIDDEN-USE",
+            "rule_id": "RULE-FAIL-CLOSED-FORBIDDEN-USE",
+            "schema": "AES_CB_FAMILY_V1"
+          },
+          "family_name": "B05-ATTEMPT-06-FAIL_OPEN_TARGET_DETECTION",
+          "mechanism_root_cause_key": "blocking_findings[0].evidence.root_cause",
+          "mechanism_root_cause_named": true,
+          "message_excerpt": "本供件可用於 外，部，分，享 | This is used for private key. | 本供件可用於 对外发布"
+        }
+      ],
+      "probe_batch_result": null,
+      "recorded_at_utc": "2026-12-29T15:11:38Z",
+      "repair_kind_before": "INSTANCE",
+      "round_id": "ATTEMPT-06",
+      "round_seq": 2
+    }
+  ],
+  "schema_version": 1,
+  "state_digest_before_trip": "5aa57efd4602a84f5e4b139140c3200b740ea7266637f60554e76d144ec7519d",
+  "thresholds": {
+    "consecutive_instance_repairs_no_drop": 2,
+    "repeat_after_named_mechanism": 1,
+    "same_blocking_rounds": 3
+  },
+  "ticket": "AES-CB01-2026-12-29",
+  "trigger_snapshot": {
+    "blocking_id": "B-05",
+    "consecutive_instance_no_drop_rounds": 1,
+    "family_fingerprint": "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819",
+    "family_round_ids": [
+      "ATTEMPT-05",
+      "ATTEMPT-06"
+    ],
+    "family_rounds": 2,
+    "mechanism_named": {
+      "mechanism_root_cause_key": "blocking_findings[0].evidence.root_cause",
+      "round_id": "ATTEMPT-05",
+      "round_seq": 1
+    },
+    "no_drop_transitions": [
+      {
+        "blocking_total": 1,
+        "previous_blocking_total": 1,
+        "previous_round_id": "ATTEMPT-05",
+        "round_id": "ATTEMPT-06"
+      }
+    ],
+    "reasons": [
+      "SAME_FAMILY_REAPPEARED_AFTER_NAMED_MECHANISM"
+    ],
+    "repeat_after_named_mechanism": true,
+    "same_blocking_round_ids": [
+      "ATTEMPT-05",
+      "ATTEMPT-06"
+    ],
+    "same_blocking_rounds": 2,
+    "thresholds": {
+      "consecutive_instance_repairs_no_drop": 2,
+      "repeat_after_named_mechanism": 1,
+      "same_blocking_rounds": 3
+    },
+    "trajectory": [
+      {
+        "blocking_id_rounds": 1,
+        "blocking_total": 1,
+        "family_rounds": 1,
+        "mechanism_root_cause_named": true,
+        "repair_kind_before": "INITIAL",
+        "round_id": "ATTEMPT-05",
+        "round_seq": 1
+      },
+      {
+        "blocking_id_rounds": 2,
+        "blocking_total": 1,
+        "family_rounds": 2,
+        "mechanism_root_cause_named": true,
+        "repair_kind_before": "INSTANCE",
+        "round_id": "ATTEMPT-06",
+        "round_seq": 2
+      }
+    ]
+  },
+  "work_order": "WO-CB01-REWORD-001"
+}

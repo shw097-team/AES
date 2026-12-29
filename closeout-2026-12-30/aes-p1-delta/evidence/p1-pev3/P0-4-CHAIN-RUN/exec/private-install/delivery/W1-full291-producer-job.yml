@@ -1,0 +1,127 @@
+# FULL 291 PRODUCER — deployment fragment (not part of any workflow yet).
+#
+# Land only from the isolated authorized management surface, after the protected
+# producer change is approved (CR-2026-12-10 §4.3).  Until it is landed,
+# nothing in this file runs; it is a candidate, not a live job.
+#
+# Required on the protected ref (refs/heads/trust-root):
+#   delivery/tools/producer_full291.py                       (this tree)
+#   qualification/product/RELEASE-POLICY.json                (dedicated App id,
+#                                                             full_prequal_cases=291,
+#                                                             full_prequal_case_set_sha256)
+#   qualification/product/PHASE-CONTRACT.json                (APPROVED 226/65)
+#   qualification/product/PHASE-CONTRACT-APPROVAL.json       (the recorded approval)
+#   qualification/product/adjudications/*.json               (the 65 records)
+#   qualification/product/observations/**                    (their bytes)
+#
+# The job fails closed while any adjudication is missing: that is the intended
+# state, not a flake.  It never publishes a check and never uses github.token
+# for identity; publishing stays with the dedicated App (OWNER-ACTION-PUBLISHER-APP.md).
+produce-full-291:
+  name: assemble the full 291-case manifest
+  needs: [evaluate, attest]
+  runs-on: ubuntu-latest
+  environment: promotion
+  permissions:
+    contents: read
+    actions: read
+  steps:
+    - name: Checkout the protected ref (tools and approvals only)
+      uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      with:
+        ref: trust-root
+        fetch-depth: 0
+    - name: Make the candidate commit reachable for tree lookup
+      run: |
+        set -eu
+        git fetch --no-tags origin '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*'
+    - name: Resolve and validate the candidate SHA
+      # The evaluate job resolves the SHA in a step but does not export it as a
+      # job output, so this job resolves the same input itself.
+      id: resolve
+      env:
+        INPUT_SHA: ${{ inputs.candidate_sha }}
+      run: |
+        set -eu
+        SHA="$INPUT_SHA"
+        if [ -z "$SHA" ]; then echo "candidate_sha is required" >&2; exit 1; fi
+        case "$SHA" in *[!0-9a-f]*) echo "invalid candidate_sha" >&2; exit 1 ;; esac
+        if [ "${#SHA}" -ne 40 ]; then echo "invalid candidate_sha length" >&2; exit 1; fi
+        if ! git cat-file -e "${SHA}^{commit}"; then echo "candidate commit not reachable" >&2; exit 1; fi
+        echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+    - name: Download the 226-case harness result
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+      with:
+        name: candidate-result
+        path: result
+    - name: Download the attested receipt
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+      with:
+        name: attested-result
+        path: attested
+    - name: Bind the attested receipt to the evaluate job
+      env:
+        EXPECTED: ${{ needs.evaluate.outputs.receipt_sha256 }}
+      run: |
+        set -eu
+        GOT=$(sha256sum attested/protected-receipt.json | cut -d' ' -f1)
+        if [ "$GOT" != "$EXPECTED" ]; then
+          echo "receipt digest mismatch between jobs" >&2
+          exit 1
+        fi
+    - name: Bind the harness manifest to the evaluate job
+      env:
+        EXPECTED: ${{ needs.evaluate.outputs.manifest_sha256 }}
+      run: |
+        set -eu
+        M=$(sha256sum result/RESULT-MANIFEST.json | cut -d' ' -f1)
+        if [ "$M" != "$EXPECTED" ]; then
+          echo "harness manifest digest mismatch between jobs" >&2
+          exit 1
+        fi
+    - name: Assemble the manifest from both attested inputs
+      env:
+        SUBJECT: ${{ steps.resolve.outputs.sha }}
+        RUN_ID: ${{ github.run_id }}
+        ATTEMPT: ${{ github.run_attempt }}
+        PAASES_PROTECTED_PRODUCER: "1"
+      run: |
+        set -eu
+        SCOPE=$(python3 -c 'import json;print(json.load(open("qualification/product/RELEASE-POLICY.json"))["full_prequal_scope"])')
+        TREE=$(git rev-parse "${SUBJECT}^{tree}")
+        python3 delivery/tools/producer_full291.py assemble \
+          --cases acceptance/cases.tsv \
+          --harness-manifest result/RESULT-MANIFEST.json \
+          --harness-receipt attested/protected-receipt.json \
+          --phase-contract qualification/product/PHASE-CONTRACT.json \
+          --contract-approval qualification/product/PHASE-CONTRACT-APPROVAL.json \
+          --policy qualification/product/RELEASE-POLICY.json \
+          --adjudications qualification/product/adjudications \
+          --observation-root qualification/product/observations \
+          --subject "$SUBJECT" --tree "$TREE" --scope "$SCOPE" \
+          --run "$RUN_ID" --attempt "$ATTEMPT" \
+          --out "$RUNNER_TEMP/RESULT-MANIFEST-291.json"
+    - name: Re-derive the exact set independently before uploading
+      run: |
+        set -eu
+        python3 - <<'PY'
+        import hashlib, json
+        import os
+        manifest = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "RESULT-MANIFEST-291.json"), encoding="utf-8"))
+        approval = json.load(open("qualification/product/PHASE-CONTRACT-APPROVAL.json", encoding="utf-8"))
+        if manifest["verdict"] != "PASS":
+            raise SystemExit("producer refused: %s" % [p["code"] for p in manifest["problems"]])
+        ids = sorted(manifest["product_subject"]["case_details"])
+        text = json.dumps(ids, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        got = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        if len(ids) != approval["case_count"] or got != approval["case_set_sha256"]:
+            raise SystemExit("case set is not the frozen denominator")
+        print("cases", len(ids), "digest", got)
+        PY
+    - name: Upload the 291 manifest for the gate and publisher
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      with:
+        name: result-manifest-291
+        path: ${{ runner.temp }}/RESULT-MANIFEST-291.json
+        retention-days: 90
+        if-no-files-found: error

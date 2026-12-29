@@ -1,0 +1,16 @@
+task_id	depends_on	write_scope	grade	status	expected
+T00		AES/evidence/p2;construction/AES-P2-UPGRADE-2026-12-29-01	S	DONE	P1 AE-P1-01..06 與 P2 全範圍逐項對帳；缺口入 must-pass
+T01	T00	AES/src/aes/p2;AES/tests/test_p2_wave0.py;AES/evidence/p2	S	DONE	entry truth 單一指標、baseline 五欄、validator 唯讀負測
+T02	T00	AES/src/aes/p2;AES/tests/test_p2_wave3.py;AES/evidence/p2	S	DONE	chore 不升版本；手寫 claim 未宣稱；finding exact compare FAIL（round3 R3-M1 修正中）
+T03	T00	AES/src/aes/p2;AES/tests/test_p2_tuned.py;AES/evidence/p2	S	DONE	B 線前提核對與補驗；Tuned 包；不切 active routing（round3 R3-M2 修正中）
+T04	T00	AES/src/aes/p2;AES/tests/test_p2_u1.py;AES/evidence/p2	S	DONE	U1/bridge 標記；GET-only 安全負測；receipt/hash；metrics
+T05	T00	AES/src/aes/p2;AES/tests/test_p2_lane_cli.py;AES/evidence/p2	M/S	DONE	lane 切片、cached 重讀下降、CLI 範例錯誤碼、context 分級
+T06	T00	AES/src/aes/r23;AES/tests;AES/evidence/p2	S	IN_PROGRESS	R11-M1/M2/M3 修復負測；R-P1-01/03/05 推進；installed e2e（R3-B1 AE-P1-03 verifier 補實作中）
+T07	T00	AES/evidence/p2	S	DONE	四轉換點守則與 Wave5 排除機械驗證
+T08	T01,T02,T03,T04,T05,T06,T07	AES/src/aes/p2;AES/src/aes/cli.py;AES/evidence/p2	S	IN_PROGRESS	P2 CLI、文件、freeze subject（round3 修正後重新 freeze）
+T09	T08	AES/evidence/p2;construction/AES-P2-UPGRADE-2026-12-29-01	S	IN_PROGRESS	terminal 全量測試綠＋第二席 delta 外審 PASS/blocking=0（round1/2/3 REJECT；RCA 修補續 LOOP）
+T10	T09	AES/evidence/p2;AES/core;AES/release;construction/AES-P2-UPGRADE-2026-12-29-01	S	READY	五條件全 met、commit/tag/zip/restore/readback/closeout
+T11	T10	AES/evidence/p2;construction/AES-P2-UPGRADE-2026-12-29-01	S	READY	Owner 2026-12-29 條件式推送預授權：四前置全過才非強制推送 P1+P2 commit/tag 並遠端讀回；任一不符 HOLD
+T12	T10	AES/evidence/p2;AES/scripts;construction/AES-P2-UPGRADE-2026-12-29-01	S	READY	Owner 2026-12-29 UAC 一次提權尾段：最終 subject 重驗信任根包、封存後單次 UAC、Owner 不在場即封存續掛；提權後 admin receipt+ACL readback+負測
+T13	T06,T10	AES/AMBP/governance;AES/evidence/p2;construction/AES-P2-UPGRADE-2026-12-29-01	M	READY	Orca V5 不做；direct harness 正式化關閉／改登記 R-P1-03
+T14	T09,T10	AES/evidence/p2;construction/AES-P2-UPGRADE-2026-12-29-01	M	READY	TASKS.tsv 即時同步實物狀態；結案前帳本與實物機械對帳

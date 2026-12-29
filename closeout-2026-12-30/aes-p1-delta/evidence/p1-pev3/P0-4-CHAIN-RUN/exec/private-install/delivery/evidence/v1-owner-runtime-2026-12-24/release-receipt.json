@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "kind": "PAASESV1OwnerRuntimeReleaseReceipt",
+  "version": "2026-12-24-v1",
+  "created_at": "2026-12-24T00:00:00+00:00",
+  "owner_authorization": "AES v1.0.0 ownership RCA remediation: canonical v1 compiler/FDE capabilities landed in PA-ASES child runtime; AES thin adapters only",
+  "canonical_branch": "main",
+  "plugins": {
+    "pa-ases-blueprint-compiler": {
+      "version": "0.5.0",
+      "zip_sha256": "4fa8e6adff674cd91f176144d37e80b1f7fe0ef2ff337f7365d177e75a0e319b",
+      "zip_bytes": 8483,
+      "manifest_sha256": "004213039a1a68df797b56ccf9c3e4cd1c171dad7f45b6ce7f3c8a53a71bda16",
+      "files": 8,
+      "crlf": false,
+      "runtime_under": "src/pa_ases"
+    },
+    "pa-ases-fde-stack": {
+      "version": "0.4.0",
+      "zip_sha256": "1b744e2876bd6bd8df3c63ff34b68ea42e655493b6750c4578764511a2251ee3",
+      "zip_bytes": 10830,
+      "manifest_sha256": "bcd9bfcb7e5384cdceb3b2f6f61e1c953062449170e792c77e6c313a35f0ad95",
+      "files": 10,
+      "crlf": false,
+      "runtime_under": "src/pa_ases"
+    }
+  },
+  "runtime_sha256": {
+    "oirp_v1.py": "b579ed92c01548054b1fc57213838c1298892f6012aa3dcb3aae71cffb18ca45",
+    "compiler_v1.py": "e15ae18722c2d88f962393b7f124382adebb297c01a8bd1db8d584dba32c3ac2",
+    "sbb_v1.py": "3e0f5549fc098a090d2a265a7186669dd7afe986d1670dc8fa940035c022d368",
+    "fde_v1.py": "b7f696a569e6decb03bb88ff7f15c3b84181d8b11f1c37971b5cd2828b61ac1b",
+    "assure_v1.py": "ec76bbf82cc017e711f2bf063a8bf37f03e446031db597cbe9c229455c6a2776",
+    "delivery_v1.py": "86be3882052e02d643103bf3644b638ebc1160baf24954ea457bc7f4b59613a4",
+    "v1_common.py": "6901a2451aee8ea0720f7906b0a3555aab67292928fd1b7aedf2d446cefc68c2"
+  },
+  "release_class": "formal_release_primary_local",
+  "rollback_lkg": {
+    "pa-ases-blueprint-compiler": "0.4.0",
+    "pa-ases-fde-stack": "0.2.0"
+  },
+  "verification": {
+    "pytest": "756 passed, 1 skipped in 110.73s (0:01:50)",
+    "pytest_receipt": "delivery/evidence/v1-owner-runtime-2026-12-24/pytest-receipt.json",
+    "raw_log": "delivery/evidence/v1-owner-runtime-2026-12-24/pytest.txt"
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "optional_non_blocking": [
+    "external independent evaluation",
+    "J5/host signature",
+    "license selection"
+  ]
+}

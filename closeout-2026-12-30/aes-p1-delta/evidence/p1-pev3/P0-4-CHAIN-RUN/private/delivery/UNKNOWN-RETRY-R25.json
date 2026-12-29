@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "kind": "UNKNOWN_RETRY_R25",
+  "recorded_at_taipei": "2026-12-09T01:30:00+08:00",
+  "subject_candidate": "5a4fa07cd2ec592ab885b039fb1f5fe4ab7ac62e",
+  "test_file": "tests/test_execution_recovery.py",
+  "test_sha256": "46099df0f766869d3205c1a7f60ed3858eefbfe96e0c0813b068903fa8870c05",
+  "command": "python -m pytest -q tests/test_execution_recovery.py",
+  "result": "2 passed",
+  "observed": {
+    "unknown_checkpoint": "BLOCKED_UNKNOWN before any task call",
+    "after_reconcile_applied": "COMPLETE; only T02 executed; T01 reused",
+    "same_cause_limit_2": "DIAGNOSIS_STALE",
+    "max_attempts_1": "RETRY_EXHAUSTED"
+  },
+  "note": "Delivery-side regression test; product behavior unchanged and the qualified subject remains 5a4fa07.",
+  "verdict": "PASS_LOCAL_RECOVERY_TESTS"
+}

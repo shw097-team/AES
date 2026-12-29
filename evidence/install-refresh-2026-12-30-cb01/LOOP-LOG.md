@@ -1,0 +1,18 @@
+# LOOP-LOG｜P-T60-CB01-INSTALL-R1
+
+- Kind：JIT 編排 × HARNESS × LOOP × 動態 DAG；每輪只推進解鎖節點，出口需證據。
+
+| 輪 | 動作 | 結果 | 證據 |
+|---|---|---|---|
+| R0 | 真相層讀取：cb01 CLOSEOUT/HANDOFF/LOCAL-SEALED-READBACK；CURRENT-STATUS；卡28 收據鏈；ZIP pin 重算 | ZIP bytes=6,786,255／sha256=77036bef… MATCH；CURRENT-STATUS installed=p2-20261229/901/99b32550…；cb01_install_refresh=NOT_RUN_IN_THIS_TICKET | 本檔、SOURCE-RECONCILIATION.tsv |
+| R1 | 立案：GOAL/PLAN/TASKS/TASK-LIST/核銷表；派獨立唯讀真相層查核子代理 | 進行中 | GOAL.md、PLAN.md、TASKS.tsv、TASK-LIST.md |
+| R1b | 真相層查核子代理（Halley，唯讀）回報 | ZIP/911/tree/5f601f94…/build p2-20261229-cb01 全 MATCH；現況 cache/mount=p2 與 CURRENT-STATUS 一致；board卡48/60、Muse報告、Owner 00:20 原件皆 UNVERIFIED_NOT_LOCATED；AES git 86 項既有未 commit（CB01 working tree，HEAD 5556779…），AES-CKRS/PA clean | SOURCE-RECONCILIATION.tsv DERIV-01/02、SEALED-BASELINE-UNTOUCHED.json |
+| R2 | T01 回滾點：備份 cache/staging/mount/pins/config + plugin-list-before + 指紋 + 隔離演練 | ROLLBACK-POINT ok=true；backup_verified 全 true；pre drill ok=true（首次因路徑欄納入比較失敗 → RCA：fingerprint 含絕對路徑，改比 total_files/full_file_map_sha/full_tree；git dubious ownership → RCA：加 -c safe.directory；重跑綠） | ROLLBACK-POINT.json、plugin-list-before.json |
+| R3 | T02 staging：cb01 ZIP 解壓(剝 aes/)→驗 911/5f601f94…→swap staging aes | STAGING ok=true；canonical_tree_hash=f25037da6f689d9f10c6e639004ca4b9dd18644124dde22c52d155840e51ba31；marketplace.json 未改（dc13bf…） | STAGING-CB01-VERIFY.json |
+| R4 | T03 官方流程：codex plugin remove+add ×4（escalated）＋plugin list after＋config before/after | 8 步 CLI exit 全 0；plugin-list-after 四元件 installed+enabled=true；cache aes=911/5f601f94…/p2-20261229-cb01；其餘三元件對既有 pin 全等；config sha 前後相同 | codex-plugin-cli-receipts/**、CACHE-FINGERPRINT-VERIFY.json |
+| R5 | T04 seat2 mount：pins→cb01、mount_stable --force、adapter verify/version/doctor、build_mount_receipt | SEAT2 ok=true；mount aes=911/5f601f94…/p2-20261229-cb01；total_files=1096；MOUNT-RECEIPT STABLE_THIN_ADAPTER_MOUNT_VERIFIED ok=true；global cache drift=false | SEAT2-MOUNT-REFRESH.json、seat2/**、fleet/seat2-claude-code/receipts/MOUNT-RECEIPT.json |
+| R6 | T05 安裝面實跑：installed aes version/doctor/p2 examples；新 process codex plugin list + debug prompt-input；安裝面 repair harness 對合成工單 admit-repair | version/doctor/examples 全綠；prompt-input 四 plugin skills 標記全 true；harness=安裝樹（sha=zip member）；allow path exit0；trip path exit3 code=CIRCUIT_BREAKER_TRIPPED state=TRIPPED reasons 含 SAME_BLOCKING_ID_GE_3_ROUNDS；blocked target 不存在；cache 未變（無 pycache） | FRESH-SESSION-SMOKE.json、INSTALLED-CIRCUIT-BREAKER-TRIP.json、aes-doctor-version/**、fresh-session-smoke/** |
+| R7 | T06 回滾演練（刷新後隔離還原＋功能驗證＋保留） | ROLLBACK-RESTORE-DRILL ok=true；回滾點備份指紋仍等於 live_before；還原副本 aes version/doctor 綠；live cache/mount 仍 cb01；temp 已清 | ROLLBACK-RESTORE-DRILL.json |
+| R8 | T07 收據與狀態：INSTALL-REFRESH-RECEIPT/ACCEPTANCE/THREE-SITE/CURRENT-STATUS（含 owner acceptance 對帳）/entry-truth/sealed-untouched/raw manifest | 收據 ok=true；CURRENT-STATUS indicator_digest 重算＋verify_single_entry_truth ok=true（workspace 與 installed CLI 皆綠）；sealed baseline anchors/git 不變；first run RCA：ZIP-PIN-CHECK 用 matches_pin 非 ok 欄位 → 修檢查後重跑綠 | INSTALL-REFRESH-RECEIPT.json/.md、ACCEPTANCE.json、THREE-SITE-DISPOSITION.json、CURRENT-STATUS-VERIFY.json、SEALED-BASELINE-UNTOUCHED.json |
+| R9 | T08 第二席 fresh-context 審查（Beauvoir，獨立子代理） | verdict=ACCEPT、blocking_count=0；審查收據 sha256=392f01c24ae2924ba355e510eb30236f460643721065f093160e5606136a52a3 | second-seat/SECOND-SEAT-REVIEW.json/.md |
+| R10 | T09 收尾：最終收據綁定、CURRENT-STATUS 重綁、落盤讀回、結案報告/HANDOFF | READBACK ok=True；entry-truth ok=True；installed CLI entry-truth ok=True；收據 digest=accf6d86cea41839a6b5bccf0eeba34286127fa3f10a253b555e2f092c2b2694 sha=ca6f2f97e078b1539da256f50cf22d4adc85351db8d76c8f21fb69d6871e9d33 | READBACK-VERIFY.json、CLOSEOUT-REPORT.md、HANDOFF.md |

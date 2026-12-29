@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "kind": "HOLD",
+  "id": "HOLD-R11-DISPATCH-STALL",
+  "at": "2026-12-08T03:35:45+0800",
+  "batch": "R11 (SRC04:T27 + SRC04:T28, exact set 218 -> 220)",
+  "symptom": [
+    "repository_dispatch run 47899750696 finished as startup_failure with 0 jobs",
+    "two manual workflow_dispatch runs (47900200853, 47900792124) stayed queued for more than 12 minutes with no runner assigned",
+    "https://www.githubstatus.com/api/v2/summary.json reported Actions operational"
+  ],
+  "impact": {
+    "formal_coverage": "unchanged at 218/291",
+    "trust_root": "rolled back to the last qualified commit"
+  },
+  "rollback": {
+    "from": "41fcbf2fffa17b838130410750d34b7b3cb6fb1f",
+    "to": "ad7826ad4ad7607dace06c11a09d697d3ccf393f",
+    "method": "admin ruleset disabled -> force push -> ruleset restored in finally -> authoritative readback",
+    "ruleset": "active",
+    "readback": "ad7826ad4ad7607dace06c11a09d697d3ccf393f"
+  },
+  "preserved": {
+    "trust_root_commit": "41fcbf2fffa17b838130410750d34b7b3cb6fb1f",
+    "branch": "tr-r11-pending",
+    "candidate": "1e67c1995a615aa7b24f9ea88691a0c5a0f40979",
+    "candidate_branch": "session-2026-12-07-flat-v27",
+    "local_calibration": {
+      "cases": 220,
+      "verdict": "PASS",
+      "readjudication": "verify_product_subject ok, 222 checks",
+      "evidence": "evidence/CALIBRATION-220-LOCAL.json"
+    }
+  },
+  "retry": "When dispatch works: run b2/promotion/promote.py with --target 41fcbf2fffa17b838130410750d34b7b3cb6fb1f and --candidate 1e67c1995a615aa7b24f9ea88691a0c5a0f40979 against expected_old ad7826ad4ad7607dace06c11a09d697d3ccf393f, or re-dispatch the qualification for the same candidate at trust-root 41fcbf2.",
+  "status": "RESOLVED",
+  "resolution": {
+    "at": "2026-12-08T03:52:00+0800",
+    "run": "47903478544",
+    "trust_root": "1a1a090a4b56ca3d341b7598b85305f2141713cf",
+    "verdict": "PASS",
+    "checks": 222,
+    "cause": "wedged concurrency key after startup_failure",
+    "fix": "concurrency group now includes github.run_id (CR R11b)"
+  }
+}

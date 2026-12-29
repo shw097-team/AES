@@ -1,0 +1,246 @@
+{
+  "active_trip_by_family": {
+    "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819": {
+      "blocking_id": "B-05",
+      "event_digest": "c83a2b7f2ff79f60139d325356db27f51a589488c0f7b8ef09fd63f9be674fcd",
+      "event_id": "TRIP-0001-4ce400688f5d",
+      "event_path": "circuit-breaker/trip-events/TRIP-0001-4ce400688f5d.json",
+      "evidence_bundle_digest": "9904a53c2892079ed1ab58ef86525edf5415ac43bfb978759f8ad5e19d98247f",
+      "evidence_bundle_path": "circuit-breaker/evidence/trip-evidence-0001-4ce400688f5d.json",
+      "reason_codes": [
+        "SAME_BLOCKING_ID_GE_3_ROUNDS",
+        "SAME_FAMILY_REAPPEARED_AFTER_NAMED_MECHANISM"
+      ]
+    }
+  },
+  "admission_seq": 5,
+  "admissions": [
+    {
+      "action_id": "structural-ATTEMPT-01",
+      "admission_id": "ADM-0001",
+      "allowed": true,
+      "blocking_id": "B-05",
+      "code": "MECHANISM_REPAIR_ALLOWED",
+      "family_fingerprint": "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819",
+      "receipt_digest": "0e7e7aedd50de030274dc5e96776b8d63d25bfa195a2159c966ac306009db866",
+      "recorded_at_utc": "2026-12-29T15:11:36Z",
+      "strategy_class": "MECHANISM"
+    },
+    {
+      "action_id": "structural-ATTEMPT-02",
+      "admission_id": "ADM-0002",
+      "allowed": true,
+      "blocking_id": "B-05",
+      "code": "MECHANISM_REPAIR_ALLOWED",
+      "family_fingerprint": "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819",
+      "receipt_digest": "fe20f3fe1e0cae39d9564cdac0fa9d061f5c93b138eebe7845f14d35ef900b93",
+      "recorded_at_utc": "2026-12-29T15:11:36Z",
+      "strategy_class": "MECHANISM"
+    },
+    {
+      "action_id": "structural-ATTEMPT-03",
+      "admission_id": "ADM-0003",
+      "allowed": true,
+      "blocking_id": "B-05",
+      "code": "MECHANISM_REPAIR_ALLOWED",
+      "family_fingerprint": "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819",
+      "receipt_digest": "7272617b224ab1bc6cf9770db1432b313654122cc6ec900e3a32e4f9941a13ac",
+      "recorded_at_utc": "2026-12-29T15:11:37Z",
+      "strategy_class": "MECHANISM"
+    },
+    {
+      "action_id": "structural-ATTEMPT-04",
+      "admission_id": "ADM-0004",
+      "allowed": true,
+      "blocking_id": "B-05",
+      "code": "MECHANISM_REPAIR_ALLOWED",
+      "family_fingerprint": "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819",
+      "receipt_digest": "a63e294683fdb365b5d7804dfa8d20ad75533f3406e6ba5867e91e505b2fa9a3",
+      "recorded_at_utc": "2026-12-29T15:11:37Z",
+      "strategy_class": "MECHANISM"
+    },
+    {
+      "action_id": "attempt-05-instance-wordlist",
+      "admission_id": "ADM-0005",
+      "allowed": false,
+      "blocking_id": "B-05",
+      "code": "CIRCUIT_BREAKER_TRIPPED",
+      "family_fingerprint": "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819",
+      "receipt_digest": "3f21493dacda206778d4d189b415f517a03cd5c5739b89b0165519156c4e307a",
+      "recorded_at_utc": "2026-12-29T15:11:37Z",
+      "strategy_class": "INSTANCE"
+    }
+  ],
+  "blocking_index": {
+    "B-05": {
+      "family_fingerprints": [
+        "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819"
+      ],
+      "round_ids": [
+        "ATTEMPT-01",
+        "ATTEMPT-02",
+        "ATTEMPT-03",
+        "ATTEMPT-04"
+      ]
+    }
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "clearances_by_blocking": {},
+  "clearances_by_family": {},
+  "created_at_utc": "2026-12-29T15:11:35Z",
+  "deputy_rulings": [],
+  "family_index": {
+    "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819": {
+      "blocking_ids": [
+        "B-05"
+      ],
+      "family_name": "card20-structural-ATTEMPT-01",
+      "mechanism_named_round_id": "ATTEMPT-01",
+      "mechanism_named_round_seq": 1,
+      "mechanism_root_cause_keys": [],
+      "round_ids": [
+        "ATTEMPT-01",
+        "ATTEMPT-02",
+        "ATTEMPT-03",
+        "ATTEMPT-04"
+      ]
+    }
+  },
+  "half_open": null,
+  "host_authenticity_verified": false,
+  "kind": "AES_CIRCUIT_BREAKER_STATE",
+  "last_strategy_class": "INSTANCE",
+  "mode": "TRIPPED",
+  "round_seq": 4,
+  "rounds": [
+    {
+      "blocking_total": 7,
+      "content_digest": "18ab02607fbba39909148230ab82287df2525eaaf2f4c266795eb2e8ea754dc7",
+      "findings": [
+        {
+          "blocking_id": "B-05",
+          "family_fingerprint": "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819",
+          "family_identity": {
+            "control_point": "claim_gate.validate_claim",
+            "failure_mode": "FAIL_OPEN_TARGET_DETECTION",
+            "invariant_id": "INV-CLAIM-FORBIDDEN-USE",
+            "rule_id": "RULE-FAIL-CLOSED-FORBIDDEN-USE",
+            "schema": "AES_CB_FAMILY_V1"
+          },
+          "family_name": "card20-structural-ATTEMPT-01",
+          "mechanism_root_cause_key": null,
+          "mechanism_root_cause_named": true,
+          "message_excerpt": ""
+        }
+      ],
+      "probe_batch_result": null,
+      "recorded_at_utc": "2026-12-29T15:11:35Z",
+      "repair_kind_before": "INITIAL",
+      "round_id": "ATTEMPT-01",
+      "round_seq": 1
+    },
+    {
+      "blocking_total": 1,
+      "content_digest": "0878ff7d8aad73c704562591574a55d12af47c3a62dd457793fc57fe9a8e6b52",
+      "findings": [
+        {
+          "blocking_id": "B-05",
+          "family_fingerprint": "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819",
+          "family_identity": {
+            "control_point": "claim_gate.validate_claim",
+            "failure_mode": "FAIL_OPEN_TARGET_DETECTION",
+            "invariant_id": "INV-CLAIM-FORBIDDEN-USE",
+            "rule_id": "RULE-FAIL-CLOSED-FORBIDDEN-USE",
+            "schema": "AES_CB_FAMILY_V1"
+          },
+          "family_name": "card20-structural-ATTEMPT-02",
+          "mechanism_root_cause_key": null,
+          "mechanism_root_cause_named": true,
+          "message_excerpt": ""
+        }
+      ],
+      "probe_batch_result": null,
+      "recorded_at_utc": "2026-12-29T15:11:36Z",
+      "repair_kind_before": "MECHANISM",
+      "round_id": "ATTEMPT-02",
+      "round_seq": 2
+    },
+    {
+      "blocking_total": 1,
+      "content_digest": "c9a9580a602c67ae86847f7e928f68864ef1314c933e550c9bac40d5d17f9836",
+      "findings": [
+        {
+          "blocking_id": "B-05",
+          "family_fingerprint": "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819",
+          "family_identity": {
+            "control_point": "claim_gate.validate_claim",
+            "failure_mode": "FAIL_OPEN_TARGET_DETECTION",
+            "invariant_id": "INV-CLAIM-FORBIDDEN-USE",
+            "rule_id": "RULE-FAIL-CLOSED-FORBIDDEN-USE",
+            "schema": "AES_CB_FAMILY_V1"
+          },
+          "family_name": "card20-structural-ATTEMPT-03",
+          "mechanism_root_cause_key": null,
+          "mechanism_root_cause_named": true,
+          "message_excerpt": ""
+        }
+      ],
+      "probe_batch_result": null,
+      "recorded_at_utc": "2026-12-29T15:11:37Z",
+      "repair_kind_before": "MECHANISM",
+      "round_id": "ATTEMPT-03",
+      "round_seq": 3
+    },
+    {
+      "blocking_total": 1,
+      "content_digest": "55602bfc626ea89470df3c8cc8adeac65ada0432ec3589157d2edb06092501af",
+      "findings": [
+        {
+          "blocking_id": "B-05",
+          "family_fingerprint": "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819",
+          "family_identity": {
+            "control_point": "claim_gate.validate_claim",
+            "failure_mode": "FAIL_OPEN_TARGET_DETECTION",
+            "invariant_id": "INV-CLAIM-FORBIDDEN-USE",
+            "rule_id": "RULE-FAIL-CLOSED-FORBIDDEN-USE",
+            "schema": "AES_CB_FAMILY_V1"
+          },
+          "family_name": "card20-structural-ATTEMPT-04",
+          "mechanism_root_cause_key": null,
+          "mechanism_root_cause_named": true,
+          "message_excerpt": ""
+        }
+      ],
+      "probe_batch_result": null,
+      "recorded_at_utc": "2026-12-29T15:11:37Z",
+      "repair_kind_before": "MECHANISM",
+      "round_id": "ATTEMPT-04",
+      "round_seq": 4
+    }
+  ],
+  "schema_version": 1,
+  "state_digest": "657fec789d2f4176b62f813bc6ccdc0ef76fe68103773b826b66c928dc2348b7",
+  "ticket": "AES-CB01-2026-12-29",
+  "trip_event_head": "c83a2b7f2ff79f60139d325356db27f51a589488c0f7b8ef09fd63f9be674fcd",
+  "trip_seq": 1,
+  "trips": [
+    {
+      "attempted_strategy_class": "INSTANCE",
+      "blocking_id": "B-05",
+      "emitted_at_utc": "2026-12-29T15:11:37Z",
+      "event_digest": "c83a2b7f2ff79f60139d325356db27f51a589488c0f7b8ef09fd63f9be674fcd",
+      "event_id": "TRIP-0001-4ce400688f5d",
+      "event_path": "circuit-breaker/trip-events/TRIP-0001-4ce400688f5d.json",
+      "evidence_bundle_digest": "9904a53c2892079ed1ab58ef86525edf5415ac43bfb978759f8ad5e19d98247f",
+      "evidence_bundle_path": "circuit-breaker/evidence/trip-evidence-0001-4ce400688f5d.json",
+      "family_fingerprint": "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819",
+      "reason_codes": [
+        "SAME_BLOCKING_ID_GE_3_ROUNDS",
+        "SAME_FAMILY_REAPPEARED_AFTER_NAMED_MECHANISM"
+      ],
+      "state": "OPEN_TRIPPED"
+    }
+  ],
+  "updated_at_utc": "2026-12-29T15:11:37Z",
+  "work_order": "WO-CB01-REAL-001"
+}

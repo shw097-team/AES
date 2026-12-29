@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "kind": "AES_REPAIR_HARNESS_RESULT",
+  "ok": false,
+  "generated_at_utc": "2026-12-29T15:11:38Z",
+  "work_order_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\AES-CB01-2026-12-29\\work-orders\\WO-CB01-REWORD-001",
+  "blocking_id": "B-05",
+  "family_fingerprint": "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819",
+  "strategy_class": "INSTANCE",
+  "admission_allowed": false,
+  "action_executed": false,
+  "action_error": null,
+  "action_result": null,
+  "admission": {
+    "schema_version": 1,
+    "kind": "AES_CIRCUIT_BREAKER_ADMISSION_RECEIPT",
+    "ok": false,
+    "admission_id": "ADM-0001",
+    "work_order": "WO-CB01-REWORD-001",
+    "blocking_id": "B-05",
+    "family_fingerprint": "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819",
+    "strategy_class": "INSTANCE",
+    "allowed": false,
+    "instance_patch_allowed": false,
+    "code": "CIRCUIT_BREAKER_TRIPPED",
+    "reasons": [
+      "SAME_FAMILY_REAPPEARED_AFTER_NAMED_MECHANISM"
+    ],
+    "fail_closed": false,
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "host_authenticity_verified": false,
+    "counts": {
+      "same_blocking_rounds": 2,
+      "family_rounds": 2,
+      "repeat_after_named_mechanism": true,
+      "consecutive_instance_no_drop_rounds": 1,
+      "thresholds": {
+        "same_blocking_rounds": 3,
+        "repeat_after_named_mechanism": 1,
+        "consecutive_instance_repairs_no_drop": 2
+      }
+    },
+    "count_trajectory": [
+      {
+        "round_id": "ATTEMPT-05",
+        "round_seq": 1,
+        "blocking_total": 1,
+        "blocking_id_rounds": 1,
+        "family_rounds": 1,
+        "repair_kind_before": "INITIAL",
+        "mechanism_root_cause_named": true
+      },
+      {
+        "round_id": "ATTEMPT-06",
+        "round_seq": 2,
+        "blocking_total": 1,
+        "blocking_id_rounds": 2,
+        "family_rounds": 2,
+        "repair_kind_before": "INSTANCE",
+        "mechanism_root_cause_named": true
+      }
+    ],
+    "trip_event_id": "TRIP-0001-4ce400688f5d",
+    "trip_event_digest": "4cb2dd4426630eb6765f8f34ab938a8e7fa4b31dc4938d901858c8bb8dc52ef1",
+    "trip_event_path": "circuit-breaker/trip-events/TRIP-0001-4ce400688f5d.json",
+    "evidence_bundle_path": "circuit-breaker/evidence/trip-evidence-0001-4ce400688f5d.json",
+    "evidence_bundle_digest": "fcbf2daa867bc98ecde30a3c6a935c490c409242d0980461a2669c15a161c008",
+    "state_digest": "08a454f4fe22ea9dbbab2570ef7a74822bb283c7d6556d5c150a3d9a418903ec",
+    "state_mode": "TRIPPED",
+    "instance_repair_frozen": true,
+    "state_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\AES-CB01-2026-12-29\\work-orders\\WO-CB01-REWORD-001\\circuit-breaker\\state.json",
+    "forced_strategy_class_change": true,
+    "next_action": "GM_FREEZE_AND_DISPATCH_DEPUTY",
+    "receipt_digest": "710707896279984139d15ba1b8211ebb8e6a0dc68f0e37273ecdfab595134bfd",
+    "action_id": "attempt-06-instance",
+    "recorded_at_utc": "2026-12-29T15:11:38Z",
+    "receipt_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\AES-CB01-2026-12-29\\work-orders\\WO-CB01-REWORD-001\\circuit-breaker\\admissions\\ADM-0001.json"
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "result_digest": "e71bbbae1a80af73efea1dc678225d99ef895d595bb93e7d4635d8841f9d223a"
+}

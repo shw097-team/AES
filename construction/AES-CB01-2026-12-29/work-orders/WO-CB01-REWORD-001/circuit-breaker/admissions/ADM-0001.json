@@ -1,0 +1,64 @@
+{
+  "action_id": "attempt-06-instance",
+  "admission_id": "ADM-0001",
+  "allowed": false,
+  "blocking_id": "B-05",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "code": "CIRCUIT_BREAKER_TRIPPED",
+  "count_trajectory": [
+    {
+      "blocking_id_rounds": 1,
+      "blocking_total": 1,
+      "family_rounds": 1,
+      "mechanism_root_cause_named": true,
+      "repair_kind_before": "INITIAL",
+      "round_id": "ATTEMPT-05",
+      "round_seq": 1
+    },
+    {
+      "blocking_id_rounds": 2,
+      "blocking_total": 1,
+      "family_rounds": 2,
+      "mechanism_root_cause_named": true,
+      "repair_kind_before": "INSTANCE",
+      "round_id": "ATTEMPT-06",
+      "round_seq": 2
+    }
+  ],
+  "counts": {
+    "consecutive_instance_no_drop_rounds": 1,
+    "family_rounds": 2,
+    "repeat_after_named_mechanism": true,
+    "same_blocking_rounds": 2,
+    "thresholds": {
+      "consecutive_instance_repairs_no_drop": 2,
+      "repeat_after_named_mechanism": 1,
+      "same_blocking_rounds": 3
+    }
+  },
+  "evidence_bundle_digest": "fcbf2daa867bc98ecde30a3c6a935c490c409242d0980461a2669c15a161c008",
+  "evidence_bundle_path": "circuit-breaker/evidence/trip-evidence-0001-4ce400688f5d.json",
+  "fail_closed": false,
+  "family_fingerprint": "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819",
+  "forced_strategy_class_change": true,
+  "host_authenticity_verified": false,
+  "instance_patch_allowed": false,
+  "instance_repair_frozen": true,
+  "kind": "AES_CIRCUIT_BREAKER_ADMISSION_RECEIPT",
+  "next_action": "GM_FREEZE_AND_DISPATCH_DEPUTY",
+  "ok": false,
+  "reasons": [
+    "SAME_FAMILY_REAPPEARED_AFTER_NAMED_MECHANISM"
+  ],
+  "receipt_digest": "710707896279984139d15ba1b8211ebb8e6a0dc68f0e37273ecdfab595134bfd",
+  "recorded_at_utc": "2026-12-29T15:11:38Z",
+  "schema_version": 1,
+  "state_digest": "08a454f4fe22ea9dbbab2570ef7a74822bb283c7d6556d5c150a3d9a418903ec",
+  "state_mode": "TRIPPED",
+  "state_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\AES-CB01-2026-12-29\\work-orders\\WO-CB01-REWORD-001\\circuit-breaker\\state.json",
+  "strategy_class": "INSTANCE",
+  "trip_event_digest": "4cb2dd4426630eb6765f8f34ab938a8e7fa4b31dc4938d901858c8bb8dc52ef1",
+  "trip_event_id": "TRIP-0001-4ce400688f5d",
+  "trip_event_path": "circuit-breaker/trip-events/TRIP-0001-4ce400688f5d.json",
+  "work_order": "WO-CB01-REWORD-001"
+}

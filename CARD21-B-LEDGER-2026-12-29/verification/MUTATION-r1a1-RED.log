@@ -1,0 +1,80 @@
+.FF                                                                      [100%]
+================================== FAILURES ===================================
+___________ test_forged_provider_pin_and_capability_inputs_rejected ___________
+
+tmp_path = WindowsPath('C:/Users/user/AppData/Local/Temp/pytest-of-user/pytest-679/test_forged_provider_pin_and_c0')
+
+    def test_forged_provider_pin_and_capability_inputs_rejected(tmp_path):
+        pkg = _load(PKG_PATH)
+        forged = copy.deepcopy(pkg)
+        forged["provider_pin"].update({
+            "provider_id": "FORGED_PROVIDER",
+            "endpoint": "https://evil.invalid",
+            "model_id": "forged-model",
+            "canonical_model_id": "forged/canonical",
+            "observed_receipt_sha256": "f" * 64,
+            "provider_observed": True,
+            "source_ref": "forged/provider-source.json",
+            "source_sha256": "e" * 64,
+        })
+        forged["capability_inputs"]["model_entry"]["id"] = "forged-model"
+        forged["capability_inputs"]["model_entry"]["canonical_id"] = "forged/canonical"
+        forged["capability_inputs"]["provider_caps"] = ["text", "forged-capability"]
+        forged["capability_inputs"]["harness_caps"] = ["read"]
+        forged = _reseal(forged)
+        common = dict(
+            root=WORKSPACE, bline_root=WORKSPACE,
+            expected_subject_digest=forged["subject_digest"],
+        )
+        no_review = tuned.validate_tuned_package(
+            forged, require_independent_review=False, **common)
+        assert no_review["ok"] is False
+        for code in (
+            "PROVIDER_PIN_MISMATCH:provider_id",
+            "PROVIDER_PIN_MISMATCH:endpoint",
+            "PROVIDER_PIN_MISMATCH:model_id",
+            "PROVIDER_PIN_OBSERVED_SHA_MISMATCH",
+            "PROVIDER_PIN_MODEL_ENTRY_SHA_MISMATCH",
+            "PROVIDER_PIN_SOURCE_REF_MISMATCH",
+            "PROVIDER_PIN_SOURCE_SHA_FIELD_MISMATCH",
+            "CAPABILITY_MODEL_ENTRY_NOT_EVIDENCE_BOUND",
+            "CAPABILITY_PROVIDER_CAPS_NOT_EVIDENCE_BOUND",
+            "CAPABILITY_HARNESS_CAPS_NOT_EVIDENCE_BOUND",
+        ):
+>           assert code in no_review["errors"], (code, no_review["errors"])
+E           AssertionError: ('PROVIDER_PIN_MISMATCH:provider_id', ['CAPABILITY_ADMISSION_NOT_ADMITTED_RECOMPUTED', 'CAPABILITY_ADMISSION_RECOMPUTE_MISMATCH'])
+E           assert 'PROVIDER_PIN_MISMATCH:provider_id' in ['CAPABILITY_ADMISSION_NOT_ADMITTED_RECOMPUTED', 'CAPABILITY_ADMISSION_RECOMPUTE_MISMATCH']
+
+tests\test_c21_r1a1_forgery.py:114: AssertionError
+_______________ test_build_rejects_forged_provider_receipt_sha ________________
+
+tmp_path = WindowsPath('C:/Users/user/AppData/Local/Temp/pytest-of-user/pytest-679/test_build_rejects_forged_prov0')
+
+    def test_build_rejects_forged_provider_receipt_sha(tmp_path):
+        from test_p2_tuned import _bline, _harness, _model, _provider
+        from aes.p2 import tuned as tu
+    
+        bl = _bline(WORKSPACE)
+        provider = _provider()
+        provider["receipt_sha256"] = "f" * 64
+        need = ["structured_output", "reasoning", "tool_calls", "text"]
+        pkg = tu.build_tuned_package(
+            bline_closure=bl, model_entry=_model(), provider=provider,
+            harness=_harness(), policy_caps=need, task_need=need,
+            health_caps=need, paired_eval=_paired_for_build(),
+            rollback={"reversible": True, "router_preserved": True,
+                      "credential_migration": False},
+            reasoning_policy={"default": "medium", "permanent_high": False,
+                              "tiers": ["low", "medium", "high", "max"]},
+            root=WORKSPACE, subject_digest="a" * 64,
+        )
+>       assert pkg["ok"] is False
+E       assert True is False
+
+tests\test_c21_r1a1_forgery.py:144: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_c21_r1a1_forgery.py::test_forged_provider_pin_and_capability_inputs_rejected
+FAILED tests/test_c21_r1a1_forgery.py::test_build_rejects_forged_provider_receipt_sha
+2 failed, 1 passed in 0.36s
+
+---STDERR---

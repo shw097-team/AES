@@ -1,0 +1,68 @@
+{
+  "calibration": {
+    "approval_ttl_hours": 1,
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "cost_cap_local_usd": 5.0,
+    "g0_tokens_max": 539440,
+    "g0_tool_calls_max": 26,
+    "g0_wall_seconds_max": 165.455,
+    "incremental_verification_default": "DELTA_REVIEW_WITH_RECEIPT_REUSE",
+    "measured_review_round_tokens_max": 29372873,
+    "measured_review_round_wall_seconds_max": 2700.0,
+    "measured_session_tokens_max": 5416780,
+    "measured_session_wall_seconds_max": 17792,
+    "observed_reopen_events": 6,
+    "observed_review_rounds": 6,
+    "pending_decision_max": 0,
+    "rolling_window_hours": 24,
+    "source": "P1_DEFECT_TREND_AND_HISTORICAL_COST_2026-12-28",
+    "status": "CALIBRATED",
+    "terminal_full_suite_required": true,
+    "token_rule": "single=ceil(1.5*max(session_tokens,g0)/100000)*100000; cumulative=ceil(2.0*session_tokens/100000)*100000",
+    "tool_rule": "single=max(60,ceil(1.5*g0_tool/10)*10); cumulative=3*single",
+    "values_adopted": true,
+    "verification_rule": "single=ceil(observed_review_rounds/2); cumulative=observed_review_rounds+observed_reopen_events",
+    "wall_rule": "single=ceil(1.5*max(round_wall,g0_wall)/60)*60; cumulative=ceil(1.25*session_wall/60)*60"
+  },
+  "calibration_digest": "341a04c2a136f39bd1ac4e861737f65d93414857de6e1253a5943d01c06313a7",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "created_at": "2026-12-28T00:00:00Z",
+  "hard_caps": {
+    "tokens_host_measured": {
+      "cumulative_max": 10900000,
+      "single_max": 8200000
+    },
+    "tool_calls": {
+      "cumulative_max": 180,
+      "single_max": 60
+    },
+    "verification_passes": {
+      "cumulative_max": 12,
+      "single_max": 3
+    },
+    "wall_seconds": {
+      "cumulative_max": 22260,
+      "single_max": 4080
+    }
+  },
+  "host_authenticity_verified": false,
+  "incremental_verification": {
+    "default": "DELTA_REVIEW_WITH_RECEIPT_REUSE",
+    "full_suite_skippable": false,
+    "receipt_reuse_requires_same_subject_digest": true,
+    "terminal_acceptance_full_suite": true
+  },
+  "kind": "AES_PEV3_BUDGET_CALIBRATION",
+  "schema_version": 1,
+  "sources": {
+    "cost_history": {
+      "rel": "evidence/p1-pev3/COST-HISTORY.json",
+      "sha256": "47e6415c9227c5021d435b16b3a304be2d6e99310c38e39d70608338eef46620"
+    },
+    "defect_trend": {
+      "rel": "evidence/p1-pev3/DEFECT-TREND-P1-SOURCE.tsv",
+      "rows": 6,
+      "sha256": "5e31ceb374d8677d4efc38a085f87d7c98fc58df6980a8bbd1e689d6bb407c0c"
+    }
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "attempted_strategy_class": "INSTANCE",
+  "blocking_id": "B-05",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "contains_diagnosis": false,
+  "contains_rca_template": false,
+  "count_trajectory": [
+    {
+      "blocking_id_rounds": 1,
+      "blocking_total": 1,
+      "family_rounds": 1,
+      "mechanism_root_cause_named": true,
+      "repair_kind_before": "INITIAL",
+      "round_id": "ATTEMPT-05",
+      "round_seq": 1
+    },
+    {
+      "blocking_id_rounds": 2,
+      "blocking_total": 1,
+      "family_rounds": 2,
+      "mechanism_root_cause_named": true,
+      "repair_kind_before": "INSTANCE",
+      "round_id": "ATTEMPT-06",
+      "round_seq": 2
+    }
+  ],
+  "dispatch": {
+    "action": "FREEZE_SAME_FAMILY_INSTANCE_REPAIR_AND_DISPATCH_DEPUTY",
+    "owner_escalation": false,
+    "recipient": "GENERAL_MANAGER"
+  },
+  "emitted_at_utc": "2026-12-29T15:11:38Z",
+  "event_digest": "4cb2dd4426630eb6765f8f34ab938a8e7fa4b31dc4938d901858c8bb8dc52ef1",
+  "event_id": "TRIP-0001-4ce400688f5d",
+  "event_seq": 1,
+  "evidence_bundle_digest": "fcbf2daa867bc98ecde30a3c6a935c490c409242d0980461a2669c15a161c008",
+  "evidence_bundle_path": "circuit-breaker/evidence/trip-evidence-0001-4ce400688f5d.json",
+  "family_fingerprint": "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819",
+  "family_name": "B05-ATTEMPT-05-FAIL_OPEN_TARGET_DETECTION",
+  "freeze": {
+    "blocking_id": "B-05",
+    "family_fingerprint": "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819",
+    "instance_patch_allowed": false,
+    "scope": "SAME_FAMILY_INSTANCE_REPAIR"
+  },
+  "host_authenticity_verified": false,
+  "instance_repair_frozen": true,
+  "kind": "AES_CIRCUIT_BREAKER_TRIP_EVENT",
+  "post_trip_execution": [
+    "DEPUTY_DIAGNOSE_AND_RULE",
+    "GENERAL_MANAGER_RELAY",
+    "CONSTRUCTION_ROOM_MECHANISM_FIX",
+    "SECOND_SEAT_REVIEW",
+    "HALF_OPEN_MEASURED_PROBE_BATCH"
+  ],
+  "previous_event_digest": null,
+  "reason_codes": [
+    "SAME_FAMILY_REAPPEARED_AFTER_NAMED_MECHANISM"
+  ],
+  "schema_version": 1,
+  "ticket": "AES-CB01-2026-12-29",
+  "trigger_snapshot": {
+    "blocking_id": "B-05",
+    "consecutive_instance_no_drop_rounds": 1,
+    "family_fingerprint": "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819",
+    "family_round_ids": [
+      "ATTEMPT-05",
+      "ATTEMPT-06"
+    ],
+    "family_rounds": 2,
+    "mechanism_named": {
+      "mechanism_root_cause_key": "blocking_findings[0].evidence.root_cause",
+      "round_id": "ATTEMPT-05",
+      "round_seq": 1
+    },
+    "no_drop_transitions": [
+      {
+        "blocking_total": 1,
+        "previous_blocking_total": 1,
+        "previous_round_id": "ATTEMPT-05",
+        "round_id": "ATTEMPT-06"
+      }
+    ],
+    "reasons": [
+      "SAME_FAMILY_REAPPEARED_AFTER_NAMED_MECHANISM"
+    ],
+    "repeat_after_named_mechanism": true,
+    "same_blocking_round_ids": [
+      "ATTEMPT-05",
+      "ATTEMPT-06"
+    ],
+    "same_blocking_rounds": 2,
+    "thresholds": {
+      "consecutive_instance_repairs_no_drop": 2,
+      "repeat_after_named_mechanism": 1,
+      "same_blocking_rounds": 3
+    },
+    "trajectory": [
+      {
+        "blocking_id_rounds": 1,
+        "blocking_total": 1,
+        "family_rounds": 1,
+        "mechanism_root_cause_named": true,
+        "repair_kind_before": "INITIAL",
+        "round_id": "ATTEMPT-05",
+        "round_seq": 1
+      },
+      {
+        "blocking_id_rounds": 2,
+        "blocking_total": 1,
+        "family_rounds": 2,
+        "mechanism_root_cause_named": true,
+        "repair_kind_before": "INSTANCE",
+        "round_id": "ATTEMPT-06",
+        "round_seq": 2
+      }
+    ]
+  },
+  "unlock_rule": {
+    "requires": [
+      "DEPUTY_RULING_RETURNED",
+      "MECHANISM_CLASS_CHANGE",
+      "ONE_REVIEW_PASS",
+      "HALF_OPEN_MEASURED_PROBE_BATCH_PASS"
+    ],
+    "requires_owner_decision": false
+  },
+  "work_order": "WO-CB01-REWORD-001"
+}

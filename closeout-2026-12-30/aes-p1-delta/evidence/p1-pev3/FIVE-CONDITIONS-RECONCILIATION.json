@@ -1,0 +1,189 @@
+{
+  "all_five_conditions_fully_met": true,
+  "ambp_r23_validation": {
+    "errors": [],
+    "gate_a_pass": true,
+    "status": "GATE_A_PASS_TEST_ENV_ONLY",
+    "structural_ok": true
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "claim_receipt_digest": "5b306eb571d1373b67d5efe47b0c0392795930032a926b11380b8c978d2a802c",
+  "closure_digest": "4764c8f78d4ea5fed5b8a388b72709a48c9c850df28a2d046aa02cb0ca718fc3",
+  "conditions": {
+    "F1_no_fake_completion": {
+      "evidence": {
+        "ambp_gate_a_pass": true,
+        "claimed_completed_scope": "T00..T09,T12..T14; T10/T11/T15 marked HOLD (not claimed complete)",
+        "closure_bound_to_subject": true,
+        "external_review_verdict_pass": true,
+        "v3_selfcheck_all_10_ok": true
+      },
+      "met": true,
+      "verdict": "MET"
+    },
+    "F2_real_tests_green": {
+      "evidence": {
+        "failed": 0,
+        "full_suite_exit_code": 0,
+        "passed": 936,
+        "raw_log_sha256": "4385b75f3ac9082b038947ec876dea0ff4b16d36be1003ca71d9c1b6dcf3312e",
+        "skipped": 5,
+        "subject_bound": true
+      },
+      "met": true,
+      "verdict": "MET"
+    },
+    "F3_traceable_rollback": {
+      "evidence": {
+        "closure_digest": "4764c8f78d4ea5fed5b8a388b72709a48c9c850df28a2d046aa02cb0ca718fc3",
+        "freeze_digest": "86d1285a34a49ea027e5d546d073a8fc830da141017b68741b381d72eafd832f",
+        "git_head": "ae66dd99e181f4125212d5f59c8d8b0e482c05d7",
+        "local_readback": "evidence/p1-pev3/LOCAL-SEALED-READBACK.json",
+        "restore_drill_ok": true
+      },
+      "met": true,
+      "verdict": "MET"
+    },
+    "F4_residual_honest": {
+      "evidence": {
+        "active_residuals": [
+          "R-P1-01",
+          "R-P1-03",
+          "R-P1-04",
+          "R-P1-05"
+        ],
+        "ledger_chain_ok": true,
+        "ledger_counts": {
+          "active": 4,
+          "closed": 0,
+          "expired": 0,
+          "invalid": 0,
+          "rejected": 0,
+          "reopened": 0,
+          "total": 4
+        },
+        "non_ledgerable_open_holds": [
+          "HOLD-SEAT2-V5-ORCA-OWNER-OPEN",
+          "HOLD-REMOTE-PUBLISH-READBACK",
+          "HOLD-SINGLE-UAC-ELEVATION-OWNER-GATE"
+        ],
+        "note": "S-level open holds are NOT placed in the residual ledger (per F4.3); they stay HOLD."
+      },
+      "met": true,
+      "verdict": "MET_LEDGER_OK_OPEN_HOLDS_REPORTED_SEPARATELY"
+    },
+    "F5_claim_ceiling": {
+      "evidence": {
+        "claim_ceiling": "TEST_ENV_ONLY",
+        "host_authenticity_verified": false,
+        "owner_acceptance": "PENDING",
+        "private_deliverable_accepted": false,
+        "public_release": false,
+        "published": false
+      },
+      "met": true,
+      "verdict": "MET_TEST_ENV_ONLY"
+    }
+  },
+  "created_at": "2026-12-28T18:58:27Z",
+  "external_review": {
+    "consolidated_status": "EXTERNAL_REVIEW_LATEST_VERDICT_PASS_UNSIGNED_CROSS_HARNESS",
+    "final_verdict": "PASS",
+    "label": "未簽章外審/異 harness 複核",
+    "latest_verdict_round": 11,
+    "signed": false
+  },
+  "file_count": 1092,
+  "host_authenticity_verified": false,
+  "kind": "AES_P1_FIVE_CONDITIONS_RECONCILIATION",
+  "local_git_head": "ae66dd99e181f4125212d5f59c8d8b0e482c05d7",
+  "open_holds": [
+    {
+      "evidence_ref": "fleet/seat2-claude-code/receipts/TRIAL-RECEIPT.json",
+      "id": "HOLD-SEAT2-V5-ORCA-OWNER-OPEN",
+      "reason": "Orca desktop app not running; V5 live dispatch requires Owner to open Orca (not authorized to launch GUI)",
+      "scope": "seat2 six isolation trials",
+      "severity": "OWNER_PERMISSION_GATE",
+      "status": "BLOCKED_OWNER_MUST_OPEN"
+    },
+    {
+      "evidence_ref": "evidence/p1-pev3/LOCAL-SEALED-READBACK.json",
+      "id": "HOLD-REMOTE-PUBLISH-READBACK",
+      "reason": "remote destination/visibility facts UNKNOWN; no Owner grant/readback; local sealed readback + restore drill only; published=false",
+      "scope": "封存推送讀回",
+      "severity": "S",
+      "status": "NOT_ATTEMPTED_NO_OWNER_GRANT"
+    },
+    {
+      "evidence_ref": "evidence/p1-pev3/TRUST-ROOT-SLICE.json",
+      "id": "HOLD-SINGLE-UAC-ELEVATION-OWNER-GATE",
+      "reason": "preverified package is ready (elevation_permitted=true) but UAC elevation requires Owner; reviewer accounts/thin signing remain frozen standby",
+      "scope": "trust-root single UAC deployment (R-P1-05)",
+      "severity": "OWNER_PERMISSION_GATE",
+      "status": "ELEVATION_NOT_EXECUTED_OWNER_GATE"
+    }
+  ],
+  "overall_state": "PRIVATE_STANDARD_CONVERGENCE_DELIVERY_ONLY_OWNER_GATES_REMAIN",
+  "owner_acceptance": "PENDING",
+  "private_deliverable_accepted": false,
+  "public_release": false,
+  "residual_summary": {
+    "active": [
+      "R-P1-01",
+      "R-P1-03",
+      "R-P1-04",
+      "R-P1-05"
+    ],
+    "as_of": "2026-12-28T18:58:28Z",
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "closed": [],
+    "counts": {
+      "active": 4,
+      "closed": 0,
+      "expired": 0,
+      "invalid": 0,
+      "rejected": 0,
+      "reopened": 0,
+      "total": 4
+    },
+    "expired": [],
+    "host_authenticity_verified": false,
+    "invalid": [],
+    "kind": "AES_RESIDUAL_LEDGER_SUMMARY",
+    "ledger": {
+      "chain_ok": true,
+      "errors": [],
+      "event_count": 8,
+      "head_hash": "9f46e1bba12e605f05de956bbdf4749bf3840afeba660d3de9da648754130f80"
+    },
+    "rejected": [],
+    "reopen_mode": "EVENT_DRIVEN_ONLY",
+    "reopened": [],
+    "schema_version": 1
+  },
+  "restore_drill": {
+    "errors": [],
+    "expected_plugin_tree_sha256": "5a8c03ed541e0d5efd7908e7ed6d3fa5c46170448bd1c85db9b2bd0ca8b421e8",
+    "ok": true,
+    "release_zip_ref": "release/aes-1.1.2-p1-20261228-plugin.zip",
+    "release_zip_sha256": "771ec5735eefb00de668c3eeee597b726e5b20ad4c819637fbe85d84ef59ee8f",
+    "restore_temp_dir_removed": true,
+    "restored_file_count": 882,
+    "restored_plugin_tree_sha256": "5a8c03ed541e0d5efd7908e7ed6d3fa5c46170448bd1c85db9b2bd0ca8b421e8",
+    "zip_bytes": 6634883
+  },
+  "schema_version": 1,
+  "seat2": {
+    "overall_status": "SEAT2_READY_EXCEPT_ORCA_OWNER_OPEN",
+    "v5": "BLOCKED_OWNER_MUST_OPEN"
+  },
+  "subject_digest": "ff453cded132270c3787f272ba1c750278d254d28359e3583f9feb8d06e91b94",
+  "technical_pass": true,
+  "test_receipt": {
+    "exit_code": 0,
+    "failed": 0,
+    "passed": 936,
+    "raw_log_sha256": "4385b75f3ac9082b038947ec876dea0ff4b16d36be1003ca71d9c1b6dcf3312e",
+    "skipped": 5
+  }
+}

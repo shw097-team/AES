@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "kind": "AES_CB01_ENFORCEMENT_POINT_PROOF",
+  "generated_at_utc": "2026-12-29T15:13:07Z",
+  "ticket": "AES-CB01-2026-12-29",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "checkpoint": "AES/src/aes/p2/circuit_breaker.py::admit_repair",
+  "action_wrapper": "AES/src/aes/p2/repair_harness.py::run_harness_repair",
+  "real_cli_entry": "AES/scripts/work_order_repair_harness.py admit-repair",
+  "checks": {
+    "admit_repair_calls_confined_to_allowlist": true,
+    "record_review_round_calls_confined_to_allowlist": true,
+    "repair_target_only_in_harness_cli": true,
+    "repair_target_write_only_in_harness_cli": true,
+    "harness_action_is_after_admission_decision": true,
+    "harness_cli_calls_run_harness_repair": true,
+    "harness_cli_does_not_call_admit_repair_directly": true,
+    "p2_cli_has_no_repair_action_executor": true
+  },
+  "admit_repair_hits": [
+    {
+      "file": "AES/src/aes/p2/circuit_breaker.py",
+      "line": 1542,
+      "text": "def admit_repair("
+    },
+    {
+      "file": "AES/src/aes/p2/p2_cli.py",
+      "line": 547,
+      "text": "trip_check = cb.admit_repair("
+    },
+    {
+      "file": "AES/src/aes/p2/repair_harness.py",
+      "line": 33,
+      "text": "return cb.admit_repair("
+    }
+  ],
+  "record_review_round_hits": [
+    {
+      "file": "AES/src/aes/p2/circuit_breaker.py",
+      "line": 777,
+      "text": "def record_review_round("
+    },
+    {
+      "file": "AES/src/aes/p2/p1_wiring.py",
+      "line": 392,
+      "text": "breaker = cb.record_review_round("
+    },
+    {
+      "file": "AES/src/aes/p2/p2_cli.py",
+      "line": 339,
+      "text": "res = cb.record_review_round("
+    },
+    {
+      "file": "AES/scripts/work_order_repair_harness.py",
+      "line": 50,
+      "text": "return cb.record_review_round("
+    }
+  ],
+  "repair_target_hits": [
+    {
+      "file": "AES/scripts/work_order_repair_harness.py",
+      "line": 70,
+      "text": "if args.repair_target and not args.dry_run:"
+    },
+    {
+      "file": "AES/scripts/work_order_repair_harness.py",
+      "line": 71,
+      "text": "target = _inside(root, args.repair_target)"
+    },
+    {
+      "file": "AES/scripts/work_order_repair_harness.py",
+      "line": 82,
+      "text": "\"target\": args.repair_target,"
+    },
+    {
+      "file": "AES/scripts/work_order_repair_harness.py",
+      "line": 154,
+      "text": "adm.add_argument(\"--repair-target\", default=None)"
+    }
+  ],
+  "write_bytes_hits": [
+    {
+      "file": "AES/scripts/p2_installed_fingerprint_e2e.py",
+      "line": 41,
+      "text": "target.write_bytes(zf.read(info))"
+    },
+    {
+      "file": "AES/scripts/work_order_repair_harness.py",
+      "line": 80,
+      "text": "target.write_bytes(content)"
+    }
+  ],
+  "bad_admit_hits": [],
+  "bad_record_hits": [],
+  "bad_repair_target_hits": [],
+  "bad_write_hits": [],
+  "file_sha256": {
+    "AES/src/aes/p2/circuit_breaker.py": "694998ecf43fae345740b1210622f7d69cf74a94247e73cb19f2bac1ff578cfc",
+    "AES/src/aes/p2/repair_harness.py": "0643b6063d84b4378350fc887c327ea9815cebc3730357bd87f4210fcc08a103",
+    "AES/scripts/work_order_repair_harness.py": "90c55b0a7b6b2ef6bb55f09160735e03abcb7ccf04304ab78a4ae929d049f859"
+  },
+  "limitation": "This proves there is no second AES control-plane repair action executor. It does not claim OS-level prevention of raw filesystem writes by a principal with direct write permission; claim ceiling remains TEST_ENV_ONLY.",
+  "ok": true,
+  "proof_digest": "ea9b427d7e2f5743b20319563331e7a316fbeb8470652cd6fb37555d63930131"
+}

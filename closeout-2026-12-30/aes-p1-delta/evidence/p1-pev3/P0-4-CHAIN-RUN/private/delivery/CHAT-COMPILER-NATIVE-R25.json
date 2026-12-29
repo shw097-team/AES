@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "kind": "CHAT_COMPILER_NATIVE_R25",
+  "recorded_at_taipei": "2026-12-09T01:40:00+08:00",
+  "chat_host": {
+    "surface": "ChatGPT web (Chrome extension browser)",
+    "model_label": "High",
+    "response_sha256": "7a4413cb2e42bc02ff416458dcb1199a1021fcb87cf37533017fd71c7f916008",
+    "response_bytes": 18025,
+    "conversation_reference": "retained locally; not published"
+  },
+  "chat_output": {
+    "keys": [
+      "dag",
+      "pack01",
+      "pack02",
+      "pack03",
+      "pack04"
+    ],
+    "pack_lengths": {
+      "pack01": 1291,
+      "pack02": 2590,
+      "pack03": 2037,
+      "pack04": 3622,
+      "dag": 189
+    },
+    "pack_sha256": {
+      "pack01": "d0e6166ee650e463eb4fa4aa7da6488ac5732da67d17c4a2f4ad4a4ddb37546a",
+      "pack02": "68d52ff0670544ae3d5780b223da10f83a290b57d8a9082726e93a0190d334ad",
+      "pack03": "778ab06f936a5b5f5154a915819eb7f05ea2fc0d08b2b3b83ec9ad985520d9b8",
+      "pack04": "3d827e346aa18a5cf3295751751f1379ff6fd765dd24e543fa39cd0142126377",
+      "dag": "9c674980118082db69aea298eae716c853bd57c84ea9125d1ff20fc5e563ea98"
+    },
+    "dag_tasks": [
+      "T01",
+      "T02",
+      "T03"
+    ]
+  },
+  "receiver": {
+    "tool": "delivery/tools/chat_bundle.py",
+    "bundle_digest": "ad6e62c0ead7a50391d1a7c9330037ddbb812ec7f477aad904238268fd0ab5fb",
+    "import_current": {
+      "schema_version": 1,
+      "bundle_digest": "ad6e62c0ead7a50391d1a7c9330037ddbb812ec7f477aad904238268fd0ab5fb",
+      "revision": "2026.12.09-chat-1",
+      "mission_id": "bmk-local-cli",
+      "scope_state": "OPEN",
+      "dag_ref": "imports/ad6e62c0ead7a503/dag.tsv",
+      "activated_at": "2026-12-09T00:45:33+0800"
+    },
+    "import_passed": true
+  },
+  "native_builder": {
+    "entry": "python -m pa_ases execute --registry registry_bmk.py",
+    "checkpoints": [
+      "T01 APPLIED",
+      "T02 APPLIED",
+      "T03 APPLIED"
+    ],
+    "status": "COMPLETE",
+    "tests": "bmk A1-A3 3/3 PASS",
+    "project": "C:\\Projects\\Agent_Workspace\\PA-ASES_Workspace\\_construction\\PA-ASES-NATIVE-CONSTRUCTION\\work\\chat-r25\\exec\\project"
+  },
+  "limitations": [
+    "The ChatGPT web account was used with an explicit JSON compiler contract; the installed Codex plugin skill was not the producer.",
+    "The response was treated as untrusted data and validated by the receiver/importer.",
+    "Work host use and formal same-version plugin delivery remain incomplete."
+  ],
+  "verdict": "PASS_REAL_CHAT_TO_NATIVE_BUILDER"
+}

@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "kind": "CARD21_SECOND_SEAT_LEDGER_QUERY",
+  "ticket": "CARD21-B-LEDGER-2026-12-29",
+  "checker": "Raman",
+  "checker_agent_id": "01a2c1c2-9621-73f1-9fc7-d6b26e21835a",
+  "fresh_context": true,
+  "same_model_bounded": true,
+  "provenance": "Independently parsed on-disk 211-ROW-MAP.jsonl, INPUT-FREEZE-ROWS.tsv/census, CARD21-RESIDUAL-LEDGER.jsonl, queue TSVs, and queue carrier/signin files; did not read LEDGER-BUILD-SUMMARY.json, 211-EXACT-COMPARE-INTERNAL.json, CLOSEOUT-REPORT.md or HANDOFF.md; no files modified by checker.",
+  "ok": true,
+  "frozen_id_count": 211,
+  "map_id_count": 211,
+  "set_equal": true,
+  "bucket_counts": {
+    "EXPLICIT_NO_DO": 20,
+    "NEXT_STAGE_MAKER": 66,
+    "NONE_NO_GAP": 52,
+    "OWNER_TRUE_GATE": 7,
+    "PATCH_BASE": 4,
+    "RESIDUAL_LEDGER": 54,
+    "RETIRE": 3,
+    "SUPERSEDED_BY_REFRESH": 5
+  },
+  "bucket_ids_match_frozen_and_row_map": true,
+  "residual_ledger": {
+    "line_count": 64,
+    "unique_stable_ids": 61,
+    "event_type_counts": {
+      "CLOSED_BY_CARD21_RECONCILIATION": 2,
+      "CLOSED_BY_CARD21_STANDING_BINDING": 1,
+      "EXCLUDED_TO_FLEET_WORK_ORDER": 3,
+      "RECONCILED_EXISTING": 5,
+      "REGISTERED_AND_CLOSED": 1,
+      "REGISTERED_OPEN": 45,
+      "SUPERSEDED_BY_REFRESH": 5,
+      "UPGRADED_TO_PATCH_BASE": 2
+    },
+    "status_counts": {
+      "CLOSED_BY_REFRESH": 5,
+      "CLOSED_BY_THIS_TICKET": 4,
+      "EXCLUDED_NEW_FLEET_WORK_ORDER": 3,
+      "EXISTING_OPEN_RECONCILED": 5,
+      "MOVED_TO_PATCH_BASE": 2,
+      "OPEN": 45
+    },
+    "chain_ok": true,
+    "duplicate_idempotency_keys": 0,
+    "errors": []
+  },
+  "queues": {
+    "residual": {
+      "rows": 61,
+      "sha256": "72f755cbc28492839e4974b65f8ce8ac77b88d4e2e84040d97fd9206ca4e1959",
+      "expected_sha256": "72f755cbc28492839e4974b65f8ce8ac77b88d4e2e84040d97fd9206ca4e1959",
+      "sha_match": true,
+      "unique_ids": 61,
+      "forbidden_filler_hits": 0,
+      "date_trigger_ok": true,
+      "concrete_action_ok": true
+    },
+    "owner_true_gate": {
+      "rows": 7,
+      "sha256": "dc7b2e63b34f694318b647197336886138c8af335c802de17c24b24ad825ee55",
+      "expected_sha256": "dc7b2e63b34f694318b647197336886138c8af335c802de17c24b24ad825ee55",
+      "sha_match": true,
+      "unique_ids": 7,
+      "forbidden_filler_hits": 0,
+      "date_trigger_ok": true,
+      "concrete_action_ok": true
+    },
+    "maker": {
+      "rows": 67,
+      "sha256": "137e62bc87e60cedb168982b8681e1176bd722589c97676429b12ec669b01036",
+      "expected_sha256": "137e62bc87e60cedb168982b8681e1176bd722589c97676429b12ec669b01036",
+      "sha_match": true,
+      "unique_ids": 67,
+      "forbidden_filler_hits": 0,
+      "date_trigger_ok": true,
+      "concrete_action_ok": true
+    },
+    "fleet_handoff": {
+      "rows": 3,
+      "sha256": "497d32f5473584a60a66021a25db3654484ccf132897e420bfaca57276319c57",
+      "expected_sha256": "497d32f5473584a60a66021a25db3654484ccf132897e420bfaca57276319c57",
+      "sha_match": true,
+      "unique_ids": 3,
+      "forbidden_filler_hits": 0,
+      "date_trigger_ok": true,
+      "concrete_action_ok": true
+    },
+    "non_entry": {
+      "rows": 76,
+      "sha256": "b206e1ac80fadf789d9bbe8208429bca72a3021226560100bfbc09bdbaa167cb",
+      "expected_sha256": "b206e1ac80fadf789d9bbe8208429bca72a3021226560100bfbc09bdbaa167cb",
+      "sha_match": true,
+      "unique_ids": 76,
+      "forbidden_filler_hits": 0,
+      "date_trigger_ok": false,
+      "concrete_action_ok": false,
+      "note": "Non-entry register is a disposition register, not a trigger/expiry work queue; validator does not require date/action fields on it."
+    },
+    "doubt": {
+      "rows": 2,
+      "sha256": "49c6d9b31d9d780c3a8bdb5fef6158ccb40c793ea64847149db9686a9e4a5d2f",
+      "expected_sha256": "49c6d9b31d9d780c3a8bdb5fef6158ccb40c793ea64847149db9686a9e4a5d2f",
+      "sha_match": true,
+      "unique_ids": 2,
+      "forbidden_filler_hits": 0,
+      "date_trigger_ok": true,
+      "concrete_action_ok": true
+    }
+  },
+  "consumer_signin_recomputed_ok": true,
+  "old_p1_ledger": {
+    "untouched": true,
+    "bytes": 30512,
+    "sha256": "e3b9b3b15d4797d2d31875fd775309eabda882978db5cbee1c6ebb207de2175c",
+    "matches_pre_write_and_baseline_snapshot": true
+  },
+  "errors": [],
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}

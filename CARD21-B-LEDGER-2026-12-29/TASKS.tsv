@@ -1,0 +1,25 @@
+id	depends_on	write_scope	status	title
+Z21-00	-	CARD21-B-LEDGER-2026-12-29	DONE	Goal/Plan/TASKS/TASK-LIST 與 goal 無額度
+Z21-01	Z21-00	CARD21-B-LEDGER-2026-12-29	DONE	輸入凍結、211 ID 集合雜湊、逐列原處置
+Z21-02	Z21-01	CARD21-B-LEDGER-2026-12-29	DONE	入帳前回滾快照、寫入集宣告、卡30/31 指紋對帳
+Z21-03	Z21-02	CARD21-B-LEDGER-2026-12-29	DONE	冪等規則、dedup key 落盤、一次重跑演練
+Z21-04	Z21-01	CARD21-B-LEDGER-2026-12-29	DONE	規則表與真相×處置決策矩陣（含邊界）
+Z21-05	Z21-04	CARD21-B-LEDGER-2026-12-29	DONE	12 列抽核不一致裁決、擴大抽核、不一致率門檻
+Z21-06	Z21-02	AES/AMBP/governance; CARD21-B-LEDGER-2026-12-29	DONE	安裝刷新／漂移逐列核銷與 stale duplicate 退役核銷
+Z21-07	Z21-05,Z21-06	CARD21-B-LEDGER-2026-12-29	DONE	211 逐列 before→after 入帳映射與 exact compare
+Z21-08	Z21-07	AES/AMBP/governance/CARD21-RESIDUAL-LEDGER.jsonl; CARD21-B-LEDGER-2026-12-29	DONE	RESIDUAL 59 列入殘餘帳與 dedup 交叉參照
+Z21-09	Z21-07	CARD21-B-LEDGER-2026-12-29	DONE	OWNER_TRUE_GATE 7 列與 Owner 呈請包／送達證據
+Z21-10	Z21-07	CARD21-B-LEDGER-2026-12-29	DONE	MAKER 67 列輸入佇列（dedup/相依/優先序/觸發/到期/後果）
+Z21-11	Z21-08,Z21-09,Z21-10	CARD21-B-LEDGER-2026-12-29	DONE	三佇列載體、schema validator、消費者讀回與簽收
+Z21-12	Z21-07	CARD21-B-LEDGER-2026-12-29	DONE	冒充 22 列宣稱降級傳播與 grep 收據
+Z21-13	Z21-04	AES/src/aes/r21; AES/core; AES/tests	DONE	PATCH_BASE visibility 同根因修補＋負測矩陣＋mutation
+Z21-14	Z21-04	AES/src/aes/r21; AES/tests	DONE	HCS-S6-046 guardian 偽造實跑與條件升級／修補
+Z21-15	Z21-13,Z21-14	AES; CARD21-B-LEDGER-2026-12-29	DONE	delta 重驗、安裝面指紋、新 session smoke、外審複核
+Z21-16	Z21-08	CARD21-B-LEDGER-2026-12-29; AES/AMBP/governance	DONE	T11/T12 watcher 綁定、真 tick 心跳、fail-closed、到期／subject 驗證
+Z21-17	Z21-02	AES/AMBP/governance; AES/evidence/p2; CARD21-B-LEDGER-2026-12-29	DONE	清舊登記：R-P1-02、MODEL-CHAIN-DECISION、P1 舊快照 superseded
+Z21-18	Z21-04	AES/src/aes; AES/scripts; AES/tests	DONE	基線 patch 規則機械 gate＋負測＋卡30 policy_runtime 邊界對帳
+Z21-19	Z21-07,Z21-15	CARD21-B-LEDGER-2026-12-29	DONE	修補後全量實跑、15F 逐筆處置
+Z21-20	Z21-07,Z21-19	CARD21-B-LEDGER-2026-12-29	DONE	第二席 211 exact compare 與帳本查詢重算
+Z21-21	Z21-11,Z21-15,Z21-16,Z21-17,Z21-18,Z21-20	CARD21-B-LEDGER-2026-12-29	DONE	整票 fresh-context 複核與五條件判定
+Z21-22	Z21-21	CARD21-B-LEDGER-2026-12-29	DONE	封存讀回還原、subject 變更收據、HANDOFF、白話結案報告
+

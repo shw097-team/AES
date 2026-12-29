@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "kind": "AES_CB01_MAKER_QUEUE_REGISTRATION",
+  "ticket": "AES-CB01-2026-12-29",
+  "created_at_utc": "2026-12-29T14:30:00Z",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "written_into_card21_directory": false,
+  "construct_in_this_ticket": false,
+  "upstream_anchor": "AES/AMBP/governance/P1-P2-CLASSIFICATION.tsv:3; AES/AMBP/governance/P1-BACKLOG.tsv:3 (AE-P1-02)",
+  "carrier": "construction/AES-CB01-2026-12-29/MAKER-QUEUE-REGISTRATION.json",
+  "suggested_downstream_carriers": [
+    "CARD21-B-LEDGER-2026-12-29/queues/MAKER-INPUT-QUEUE.tsv additive append by downstream owner only",
+    "GENIE-MAKER-EXPANSION next-batch queue after reconciling C21-EXTRA-CG-01 and C21-EXTRA-FZ-01"
+  ],
+  "same_fault_injection_acceptance": [
+    "synthetic same-family failure sequence really trips and reason code is correct",
+    "historical card20 ATTEMPT-05..10 word/name/narrative/example changes do not reset structural family fingerprint and are caught",
+    "healthy sequence and card20 first four true structural-repair sequence do not false-trip",
+    "evaluator timeout/empty/corrupt state fail-closed",
+    "count persists in the work-order directory across sessions and is readable from another room",
+    "mutation removing the checkpoint turns the target test red; restore turns it green",
+    "real work order through the production harness emits a trip record; selftest green alone is not wired evidence"
+  ],
+  "items": [
+    {
+      "id": "CB01-MAKER-01",
+      "item": "closed-generation retrofit (封閉生成改造)",
+      "dedup_key": "AE_P1_02_WAVE2|verification|closed_generation_retrofit|CB01-2026-12-29",
+      "existing_anchor": "SWNF GENIE-MAKER-EXPANSION-2026-12-29 ledger C21-EXTRA-CG-01 (EXTRA-CLOSED-GENERATION; BATCH-1; BATCH1_GATE_2027-01-05)",
+      "card21_maker_queue_match": 0,
+      "duplicate_reconciliation": "CROSS_TICKET_SEMANTIC_OVERLAP_WITH_C21_EXTRA_CG_01; do not double count",
+      "status": "REGISTERED_FOR_MAKER_NOT_CONSTRUCTED",
+      "why_not_this_ticket": "卡48只施工同族熔斷查核點；封閉生成不在本票三件硬範圍內",
+      "upgrade_trigger": "next MAKER ticket for AE-P1-02 / C21-EXTRA-CG-01; due 2027-01-31; if still not in construction, auto-report Owner and escalate to HALF_SET_MASQUERADING blocker; if second seat/Owner proves production accepts non-closed artifact, upgrade to FAKE_COMPLETION/PATCH_BASE",
+      "expiry": "2027-01-31"
+    },
+    {
+      "id": "CB01-MAKER-02",
+      "item": "fuzz expansion (fuzz 擴面)",
+      "dedup_key": "AE_P1_02_WAVE2|verification|fuzz_expansion|CB01-2026-12-29",
+      "existing_anchor": "SWNF GENIE-MAKER-EXPANSION-2026-12-29 ledger C21-EXTRA-FZ-01 (EXTRA-PROPERTY-FUZZ; BATCH-1; depends_on C21-EXTRA-CG-01)",
+      "card21_maker_queue_match": 0,
+      "duplicate_reconciliation": "CROSS_TICKET_SEMANTIC_OVERLAP_WITH_C21_EXTRA_FZ_01; do not double count",
+      "status": "REGISTERED_FOR_MAKER_NOT_CONSTRUCTED",
+      "why_not_this_ticket": "卡48只施工同族熔斷查核點；fuzz campaign 擴面不在本票三件硬範圍內",
+      "upgrade_trigger": "next MAKER ticket for AE-P1-02 / C21-EXTRA-FZ-01; due 2027-01-31; if still not in construction, auto-report Owner and escalate to HALF_SET_MASQUERADING blocker; if production accepts uncurated/non-reproducible fuzz finding, upgrade to FAKE_COMPLETION/PATCH_BASE",
+      "expiry": "2027-01-31"
+    },
+    {
+      "id": "CB01-MAKER-03",
+      "item": "severity floor (嚴重度地板)",
+      "dedup_key": "AE_P1_02_WAVE2|policy_gate|severity_floor_hard_floor|CB01-2026-12-29",
+      "existing_anchor": "AE-P1-02 classification row only; no card21 MAKER row; no SWNF expansion ledger row; C21-RQ-050/HCS-S8-016 severity recount is adjacent but different",
+      "card21_maker_queue_match": 0,
+      "duplicate_reconciliation": "NO_EXISTING_EQUIVALENT_ROW; do not merge with severity recount residual",
+      "status": "REGISTERED_FOR_MAKER_NOT_CONSTRUCTED",
+      "why_not_this_ticket": "卡48只施工同族熔斷查核點；severity floor 不在本票三件硬範圍內",
+      "upgrade_trigger": "next MAKER ticket for AE-P1-02 / severity floor; due 2027-01-31; if still not in construction, auto-report Owner and escalate to HALF_SET_MASQUERADING blocker; if severity becomes an ordinary field without a hard floor, upgrade to FAKE_COMPLETION/PATCH_BASE",
+      "expiry": "2027-01-31"
+    }
+  ],
+  "not_claimed": [
+    "AE-P1-02 / Wave 2 four-piece suite is NOT complete",
+    "no item here was constructed in this ticket",
+    "no row was appended to CARD21-B-LEDGER-2026-12-29"
+  ]
+}

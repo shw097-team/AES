@@ -1,0 +1,572 @@
+{
+  "acceptance": {
+    "AC-P1-01": {
+      "executable_steps": [
+        {
+          "actor": "AES-main",
+          "argv": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_pev3_touch_surface.py"
+          ],
+          "cwd": "AES",
+          "entrypoint": "python -B -m pytest",
+          "expected_exit_code": 0,
+          "step_id": "AC-P1-01-s1"
+        }
+      ],
+      "expected_outcome": "all required positive/negative checks pass",
+      "id": "AC-P1-01",
+      "negative_control": {
+        "expected_error_codes": [
+          "S_DOWNGRADE_REQUIRES_TWO_INDEPENDENT_COUNTERSIGNS"
+        ],
+        "expected_rejection": true,
+        "kind": "TEST_OR_FIXTURE",
+        "ref": "tests/test_pev3_countersign_sampling.py::test_dual_independent_countersigns_and_distinct_keys"
+      },
+      "oracle_ids": [
+        "OR-P1-01"
+      ],
+      "phase": "P1",
+      "requirement_ids": [
+        "REQ-P1-01"
+      ],
+      "status": "NOT_RUN",
+      "wp_ids": [
+        "WP-PEV3-01"
+      ]
+    },
+    "AC-P1-02": {
+      "executable_steps": [
+        {
+          "actor": "AES-main",
+          "argv": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_pev3_gate_antiritual.py"
+          ],
+          "cwd": "AES",
+          "entrypoint": "python -B -m pytest",
+          "expected_exit_code": 0,
+          "step_id": "AC-P1-02-s1"
+        }
+      ],
+      "expected_outcome": "all required positive/negative checks pass",
+      "id": "AC-P1-02",
+      "negative_control": {
+        "expected_error_codes": [
+          "R_QUOTE_HASH_MISMATCH:C1"
+        ],
+        "expected_rejection": true,
+        "kind": "TEST_OR_FIXTURE",
+        "ref": "tests/test_pev3_gate_antiritual.py::test_gate_r_negatives"
+      },
+      "oracle_ids": [
+        "OR-P1-02"
+      ],
+      "phase": "P1",
+      "requirement_ids": [
+        "REQ-P1-02"
+      ],
+      "status": "NOT_RUN",
+      "wp_ids": [
+        "WP-PEV3-02"
+      ]
+    },
+    "AC-P1-03": {
+      "executable_steps": [
+        {
+          "actor": "AES-main",
+          "argv": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_pev3_facts_probe.py"
+          ],
+          "cwd": "AES",
+          "entrypoint": "python -B -m pytest",
+          "expected_exit_code": 0,
+          "step_id": "AC-P1-03-s1"
+        }
+      ],
+      "expected_outcome": "all required positive/negative checks pass",
+      "id": "AC-P1-03",
+      "negative_control": {
+        "expected_error_codes": [
+          "RESIDUAL_SELF_ACCEPT_FORBIDDEN"
+        ],
+        "expected_rejection": true,
+        "kind": "TEST_OR_FIXTURE",
+        "ref": "tests/test_pev3_residual_ledger.py::test_self_accept_same_key_expired_and_roles_rejected"
+      },
+      "oracle_ids": [
+        "OR-P1-03"
+      ],
+      "phase": "P1",
+      "requirement_ids": [
+        "REQ-P1-03"
+      ],
+      "status": "NOT_RUN",
+      "wp_ids": [
+        "WP-PEV3-03"
+      ]
+    },
+    "AC-P1-04": {
+      "executable_steps": [
+        {
+          "actor": "AES-main",
+          "argv": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_pev3_release_gate.py"
+          ],
+          "cwd": "AES",
+          "entrypoint": "python -B -m pytest",
+          "expected_exit_code": 0,
+          "step_id": "AC-P1-04-s1"
+        }
+      ],
+      "expected_outcome": "all required positive/negative checks pass",
+      "id": "AC-P1-04",
+      "negative_control": {
+        "expected_error_codes": [
+          "OWNER_GRANT_MISSING"
+        ],
+        "expected_rejection": true,
+        "kind": "TEST_OR_FIXTURE",
+        "ref": "tests/test_pev3_release_gate.py::test_public_destination_requires_valid_owner_grant_and_signed_readback"
+      },
+      "oracle_ids": [
+        "OR-P1-04"
+      ],
+      "phase": "P1",
+      "requirement_ids": [
+        "REQ-P1-04"
+      ],
+      "status": "NOT_RUN",
+      "wp_ids": [
+        "WP-PEV3-04"
+      ]
+    },
+    "AC-P1-05": {
+      "executable_steps": [
+        {
+          "actor": "AES-main",
+          "argv": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_pev3_owner_split.py"
+          ],
+          "cwd": "AES",
+          "entrypoint": "python -B -m pytest",
+          "expected_exit_code": 0,
+          "step_id": "AC-P1-05-s1"
+        }
+      ],
+      "expected_outcome": "all required positive/negative checks pass",
+      "id": "AC-P1-05",
+      "negative_control": {
+        "expected_error_codes": [
+          "CARD_DIGEST_MISMATCH"
+        ],
+        "expected_rejection": true,
+        "kind": "TEST_OR_FIXTURE",
+        "ref": "tests/test_pev3_owner_split.py::test_consequence_card_eight_fields_and_quality_negatives"
+      },
+      "oracle_ids": [
+        "OR-P1-05"
+      ],
+      "phase": "P1",
+      "requirement_ids": [
+        "REQ-P1-05"
+      ],
+      "status": "NOT_RUN",
+      "wp_ids": [
+        "WP-PEV3-05"
+      ]
+    },
+    "AC-P1-06": {
+      "executable_steps": [
+        {
+          "actor": "AES-main",
+          "argv": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_pev3_countersign_sampling.py"
+          ],
+          "cwd": "AES",
+          "entrypoint": "python -B -m pytest",
+          "expected_exit_code": 0,
+          "step_id": "AC-P1-06-s1"
+        }
+      ],
+      "expected_outcome": "all required positive/negative checks pass",
+      "id": "AC-P1-06",
+      "negative_control": {
+        "expected_error_codes": [
+          "PROTECTED_S_SURFACE_CANNOT_DOWNGRADE"
+        ],
+        "expected_rejection": true,
+        "kind": "TEST_OR_FIXTURE",
+        "ref": "tests/test_pev3_countersign_sampling.py::test_s_surface_cannot_be_downgraded_even_with_two_signers"
+      },
+      "oracle_ids": [
+        "OR-P1-06"
+      ],
+      "phase": "P1",
+      "requirement_ids": [
+        "REQ-P1-06"
+      ],
+      "status": "NOT_RUN",
+      "wp_ids": [
+        "WP-PEV3-06"
+      ]
+    },
+    "AC-P1-07": {
+      "executable_steps": [
+        {
+          "actor": "AES-main",
+          "argv": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_pev3_e2e.py"
+          ],
+          "cwd": "AES",
+          "entrypoint": "python -B -m pytest",
+          "expected_exit_code": 0,
+          "step_id": "AC-P1-07-s1"
+        }
+      ],
+      "expected_outcome": "all required positive/negative checks pass",
+      "id": "AC-P1-07",
+      "negative_control": {
+        "expected_error_codes": [
+          "V_SUBJECT_DIGEST_MISMATCH_OR_OLD_VERDICT",
+          "V_PASS_WITHOUT_RAW_LOG:R1"
+        ],
+        "expected_rejection": true,
+        "kind": "TEST_OR_FIXTURE",
+        "ref": "tests/test_pev3_e2e.py::test_e2e_negative_injections_fail_closed"
+      },
+      "oracle_ids": [
+        "OR-P1-07"
+      ],
+      "phase": "P1",
+      "requirement_ids": [
+        "REQ-P1-07"
+      ],
+      "status": "NOT_RUN",
+      "wp_ids": [
+        "WP-PEV3-07"
+      ]
+    },
+    "AC-P1-08": {
+      "executable_steps": [
+        {
+          "actor": "AES-main",
+          "argv": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_pev3_ambp_r23.py"
+          ],
+          "cwd": "AES",
+          "entrypoint": "python -B -m pytest",
+          "expected_exit_code": 0,
+          "step_id": "AC-P1-08-s1"
+        }
+      ],
+      "expected_outcome": "all required positive/negative checks pass",
+      "id": "AC-P1-08",
+      "negative_control": {
+        "expected_error_codes": [
+          "AMBP_R23_FILE_HASH_MISMATCH:bindings/requirements.json",
+          "A_PRESERVED_PROJECTION_NOT_VERBATIM"
+        ],
+        "expected_rejection": true,
+        "kind": "TEST_OR_FIXTURE",
+        "ref": "tests/test_pev3_ambp_r23.py::test_hand_edit_and_gate_a_negatives_rejected"
+      },
+      "oracle_ids": [
+        "OR-P1-08"
+      ],
+      "phase": "P1",
+      "requirement_ids": [
+        "REQ-P1-08"
+      ],
+      "status": "NOT_RUN",
+      "wp_ids": [
+        "WP-PEV3-08"
+      ]
+    },
+    "AC-P1-09": {
+      "executable_steps": [
+        {
+          "actor": "AES-main",
+          "argv": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_r23_aikd_near_template.py"
+          ],
+          "cwd": "AES-CKRS/plugin-dist/ckrs",
+          "entrypoint": "python -B -m pytest",
+          "expected_exit_code": 0,
+          "step_id": "AC-P1-09-s1"
+        }
+      ],
+      "expected_outcome": "all required positive/negative checks pass",
+      "id": "AC-P1-09",
+      "negative_control": {
+        "expected_error_codes": [
+          "CAPSULE_TEMPLATE_DUPLICATE_DEGREE",
+          "CAPSULE_TEMPLATE_FIELD_DUPLICATE"
+        ],
+        "expected_rejection": true,
+        "kind": "TEST_OR_FIXTURE",
+        "ref": "tests/test_r23_aikd_near_template.py::test_historical_56_capsule_10_content_regression_is_blocked_by_new_detector"
+      },
+      "oracle_ids": [
+        "OR-P1-09"
+      ],
+      "phase": "P1",
+      "requirement_ids": [
+        "REQ-P1-09"
+      ],
+      "status": "NOT_RUN",
+      "wp_ids": [
+        "P0-6-DELTA"
+      ]
+    },
+    "AC-P1-10": {
+      "executable_steps": [
+        {
+          "actor": "AES-main",
+          "argv": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_pev3_seat2_review.py"
+          ],
+          "cwd": "AES",
+          "entrypoint": "python -B -m pytest",
+          "expected_exit_code": 0,
+          "step_id": "AC-P1-10-s1"
+        }
+      ],
+      "expected_outcome": "all required positive/negative checks pass",
+      "id": "AC-P1-10",
+      "negative_control": {
+        "expected_error_codes": [
+          "EXTERNAL_REVIEW_LABEL_MISSING"
+        ],
+        "expected_rejection": true,
+        "kind": "TEST_OR_FIXTURE",
+        "ref": "tests/test_pev3_v3_selfcheck.py::test_r02_r03_disposition_and_external_review_label"
+      },
+      "oracle_ids": [
+        "OR-P1-10"
+      ],
+      "phase": "P1",
+      "requirement_ids": [
+        "REQ-P1-10"
+      ],
+      "status": "NOT_RUN",
+      "wp_ids": [
+        "P1-SEAT2-REVIEW"
+      ]
+    },
+    "AC-P1-11": {
+      "executable_steps": [
+        {
+          "actor": "AES-main",
+          "argv": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_pev3_trust_root.py"
+          ],
+          "cwd": "AES",
+          "entrypoint": "python -B -m pytest",
+          "expected_exit_code": 0,
+          "step_id": "AC-P1-11-s1"
+        }
+      ],
+      "expected_outcome": "all required positive/negative checks pass",
+      "id": "AC-P1-11",
+      "negative_control": {
+        "expected_error_codes": [
+          "REPO_PLUGIN_TREE_PARITY",
+          "NO_PYC_IN_CANONICAL_TREES"
+        ],
+        "expected_rejection": true,
+        "kind": "TEST_OR_FIXTURE",
+        "ref": "tests/test_pev3_trust_root.py::test_drift_pyc_and_freeze_bindings_fail_closed"
+      },
+      "oracle_ids": [
+        "OR-P1-11"
+      ],
+      "phase": "P1",
+      "requirement_ids": [
+        "REQ-P1-11"
+      ],
+      "status": "NOT_RUN",
+      "wp_ids": [
+        "P1-TRUST-ROOT"
+      ]
+    },
+    "AC-P1-12": {
+      "executable_steps": [
+        {
+          "actor": "AES-main",
+          "argv": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_pev3_budget_calibration.py"
+          ],
+          "cwd": "AES",
+          "entrypoint": "python -B -m pytest",
+          "expected_exit_code": 0,
+          "step_id": "AC-P1-12-s1"
+        }
+      ],
+      "expected_outcome": "all required positive/negative checks pass",
+      "id": "AC-P1-12",
+      "negative_control": {
+        "expected_error_codes": [
+          "wall_seconds",
+          "tool_calls",
+          "tokens_host_measured"
+        ],
+        "expected_rejection": true,
+        "kind": "TEST_OR_FIXTURE",
+        "ref": "tests/test_pev3_budget_calibration.py::test_calibrated_view_status_and_boundary_enforcement"
+      },
+      "oracle_ids": [
+        "OR-P1-12"
+      ],
+      "phase": "P1",
+      "requirement_ids": [
+        "REQ-P1-12"
+      ],
+      "status": "NOT_RUN",
+      "wp_ids": [
+        "P1-BUDGET"
+      ]
+    },
+    "AC-P1-13": {
+      "executable_steps": [
+        {
+          "actor": "AES-main",
+          "argv": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_pev3_v3_selfcheck.py"
+          ],
+          "cwd": "AES",
+          "entrypoint": "python -B -m pytest",
+          "expected_exit_code": 0,
+          "step_id": "AC-P1-13-s1"
+        }
+      ],
+      "expected_outcome": "all required positive/negative checks pass",
+      "id": "AC-P1-13",
+      "negative_control": {
+        "expected_error_codes": [
+          "MARKER_ONLY_NOT_ACCEPTED"
+        ],
+        "expected_rejection": true,
+        "kind": "TEST_OR_FIXTURE",
+        "ref": "tests/test_pev3_v3_selfcheck.py::test_selfcheck_7_write_probe_is_real_os_attempt_not_marker"
+      },
+      "oracle_ids": [
+        "OR-P1-13"
+      ],
+      "phase": "P1",
+      "requirement_ids": [
+        "REQ-P1-13"
+      ],
+      "status": "NOT_RUN",
+      "wp_ids": [
+        "P1-V3-SELFCHECK"
+      ]
+    },
+    "AC-P1-14": {
+      "executable_steps": [
+        {
+          "actor": "AES-main",
+          "argv": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_pev3_e2e.py"
+          ],
+          "cwd": "AES",
+          "entrypoint": "python -B -m pytest",
+          "expected_exit_code": 0,
+          "step_id": "AC-P1-14-s1"
+        }
+      ],
+      "expected_outcome": "all required positive/negative checks pass",
+      "id": "AC-P1-14",
+      "negative_control": {
+        "expected_error_codes": [
+          "SPEC_VERIFIER_IS_AUTHOR"
+        ],
+        "expected_rejection": true,
+        "kind": "TEST_OR_FIXTURE",
+        "ref": "tests/test_pev3_ambp_r23.py::test_independent_verifier_receipt_required_and_author_receipt_rejected"
+      },
+      "oracle_ids": [
+        "OR-P1-14"
+      ],
+      "phase": "P1",
+      "requirement_ids": [
+        "REQ-P1-14"
+      ],
+      "status": "NOT_RUN",
+      "wp_ids": [
+        "P1-CLOSEOUT"
+      ]
+    }
+  },
+  "kind": "AES_AMBP_R23_ACCEPTANCE",
+  "schema_version": 1
+}

@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "kind": "AES_SBB_DECISION_REGISTRY",
+  "registry_id": "SBB-V1-SHARED",
+  "single_registry_policy": "ONE shared SBB decision-record registry",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "decisions": [
+    {
+      "schema_version": 1,
+      "kind": "SBB_DECISION_RECORD",
+      "decision_id": "SBB-R23-PA-CHAIN-0001",
+      "outcome_id": "OUTCOME-PA-CHAIN-GATES",
+      "mission_id": "PA-ASES-NATIVE-CONSTRUCTION",
+      "trigger_basis": "r23_p0_4_chain_receipt_verification",
+      "decision": "REUSE_AS_IS",
+      "current_stage": "CONSUMED",
+      "evidence_kind": "DESIGN_CONTRACT_TESTED",
+      "pin": "AES r23 TEST_ENV_ONLY local chain",
+      "authority": "PA-ASES local chain source root",
+      "owner": "Main",
+      "fit_gap": "One local SBB decision record binds PA chain gates to the exact bundle digest.",
+      "rollback": "Remove assurance/sbb artifacts and re-run the thin chain; no installation is authorized.",
+      "install_authorized": false,
+      "consumer_phase": "DESIGN_COMPILE",
+      "consumer_task_id": "P0-4",
+      "consumers": [
+        "PACK03",
+        "PACK04",
+        "FDE_TRC"
+      ],
+      "selection_ladder": [
+        "NAMED",
+        "SELECTED",
+        "QUALIFIED",
+        "ACTIVE",
+        "CONSUMED"
+      ],
+      "record_version": "v1",
+      "source_refs": [
+        "bundle/bundle.json"
+      ],
+      "source_sha256": {
+        "bundle/bundle.json": "b9d106d66d8545ac94f8013aecbcc135abee62f9e7991d26dfd4c95a1a5640d6"
+      },
+      "candidates": [
+        {
+          "name": "Single canonical PA chain with SBB decision binding",
+          "disposition": "REUSE_AS_IS",
+          "fit_gap": "Reuse the existing canonical sbb_v1 contract with local TEST_ENV_ONLY receipts.",
+          "why_or_reject": "Keeps one registry and binds all three consumers to one output digest."
+        },
+        {
+          "name": "Unbound boolean-map nine-gate placeholder",
+          "disposition": "REJECT",
+          "fit_gap": "No real receipt consumption and no bindable output digest.",
+          "why_or_reject": "Rejected as a fake self-asserting gate."
+        }
+      ],
+      "reuse_validity": {
+        "reusable": true,
+        "scope": [
+          "P0-4"
+        ],
+        "source_version": "AES-PA-ASES-r23",
+        "revalidate_on": [
+          "source_digest_change",
+          "bundle_digest_change"
+        ],
+        "valid_from": "2026-12-28T06:03:04Z",
+        "expires_at": "2027-01-27T07:03:04Z"
+      },
+      "expires_at": "2027-01-27T07:03:04Z",
+      "freshness": {
+        "evaluated_at": "2026-12-28T07:03:03Z",
+        "max_age_days": 30,
+        "source_digest": "c94dbc5b29b7edceddbc5acca6f42d022a135847f32233833143285582ef49f0"
+      },
+      "output_digest": "a2d10f05fc43377300842b385728611076cefad2eed8bfeafa1b670bc846dac6"
+    }
+  ]
+}

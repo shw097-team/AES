@@ -1,0 +1,55 @@
+{
+  "additive": true,
+  "base_policy_digest": "95f3faf4ea033a4fbb82faba74609aec6f221aba6f4fbe52be9195f7ed015938",
+  "base_policy_ref": "core/policies/aes-owner-policy-pack.v1.0.json",
+  "calibration": {
+    "approval_ttl_hours": 1,
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "cost_cap_local_usd": 5.0,
+    "g0_tokens_max": 539440,
+    "g0_tool_calls_max": 26,
+    "g0_wall_seconds_max": 165.455,
+    "incremental_verification_default": "DELTA_REVIEW_WITH_RECEIPT_REUSE",
+    "measured_review_round_tokens_max": 29372873,
+    "measured_review_round_wall_seconds_max": 2700.0,
+    "measured_session_tokens_max": 5416780,
+    "measured_session_wall_seconds_max": 17792,
+    "observed_reopen_events": 6,
+    "observed_review_rounds": 6,
+    "pending_decision_max": 0,
+    "rolling_window_hours": 24,
+    "source": "P1_DEFECT_TREND_AND_HISTORICAL_COST_2026-12-28",
+    "status": "CALIBRATED",
+    "terminal_full_suite_required": true,
+    "token_rule": "single=ceil(1.5*max(session_tokens,g0)/100000)*100000; cumulative=ceil(2.0*session_tokens/100000)*100000",
+    "tool_rule": "single=max(60,ceil(1.5*g0_tool/10)*10); cumulative=3*single",
+    "values_adopted": true,
+    "verification_rule": "single=ceil(observed_review_rounds/2); cumulative=observed_review_rounds+observed_reopen_events",
+    "wall_rule": "single=ceil(1.5*max(round_wall,g0_wall)/60)*60; cumulative=ceil(1.25*session_wall/60)*60"
+  },
+  "calibration_digest": "341a04c2a136f39bd1ac4e861737f65d93414857de6e1253a5943d01c06313a7",
+  "calibration_ref": "evidence/p1-pev3/BUDGET-CALIBRATION.json",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "hard_caps": {
+    "tokens_host_measured": {
+      "cumulative_max": 10900000,
+      "single_max": 8200000
+    },
+    "tool_calls": {
+      "cumulative_max": 180,
+      "single_max": 60
+    },
+    "verification_passes": {
+      "cumulative_max": 12,
+      "single_max": 3
+    },
+    "wall_seconds": {
+      "cumulative_max": 22260,
+      "single_max": 4080
+    }
+  },
+  "host_authenticity_verified": false,
+  "kind": "AES_POLICY_BUDGET_CALIBRATION_OVERLAY",
+  "overlay_digest": "238050e754ec0a6be311e987a65625855f572237eb85bb521ffe979f9b57ffb3",
+  "schema_version": 1
+}

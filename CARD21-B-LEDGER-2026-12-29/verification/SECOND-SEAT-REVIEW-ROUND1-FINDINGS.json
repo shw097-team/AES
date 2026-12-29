@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "kind": "CARD21_SECOND_SEAT_REVIEW_ROUND1_FINDINGS",
+  "ticket": "CARD21-B-LEDGER-2026-12-29",
+  "checker": "Bohr",
+  "checker_agent_id": "01a2c1ce-b645-7b10-9be0-e71fa8aa6b83",
+  "fresh_context": true,
+  "same_model_bounded": true,
+  "read_only": true,
+  "ok": false,
+  "overall_met": false,
+  "blocking": [
+    "Baseline-patch mechanical gate failed on actual evidence: DELTA-REVALIDATION-RECEIPT lacked top-level blocking=0, subject_digest, negative_matrix_ok=true, mutation_red=true; no ALLOW gate receipt existed.",
+    "Rollback was incomplete: only 15 of 67 AES changed paths were in the original snapshot; restore simulation did not reproduce start subject 34feeb09.../1118.",
+    "verification/SECOND-SEAT-REVIEW-RESULT.json was absent while CLOSEOUT/HANDOFF cited it; TASK-LIST Z21-21/Z21-22 still in progress.",
+    "CURRENT-STATUS.json standing_authorizations_status still said T11_T12_WAITING_TRIGGER_AUTHORIZED while the subject-change evidence said invalidated and not reusable."
+  ],
+  "nonblocking_metadata_findings": [
+    "NEGATIVE-MATRIX-RECEIPT reported policy_engine_cells/release_gate_cells=20/20 and forgery_cases=3 while 48 rows contained 27 policy_engine and 21 release_gate entries; metadata to be recomputed from rows."
+  ],
+  "five_conditions": {
+    "no_fake_completion": false,
+    "functional_green": true,
+    "traceable_rollbackable": false,
+    "residuals_honest": true,
+    "claims_within_ceiling": true
+  },
+  "notes": "Bohr independently verified PATCH_BASE function, full pytest 989/0/5 exit 0, 15F green, residual ledger/queue counts and claim ceiling; blockers are listed above and were remediated before Round 2 review.",
+  "resolution": "All blockers were assigned to fixes: gate delta top-level fields + ALLOW receipt; full 67-path rollback manifest + simulation; update CURRENT-STATUS standing status; final fresh-context Round 2 review; write this result and close tasks."
+}

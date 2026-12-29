@@ -1,0 +1,100 @@
+{
+  "all_three_same_version": false,
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "created_at_utc": "2026-12-29T09:56:24Z",
+  "drift": [
+    {
+      "action": "event-driven recheck when an authorized remote channel exists",
+      "disposition": "UNVERIFIED_REMOTE_SITE",
+      "expected_pc": {
+        "build_revision": "p2-20261229",
+        "version": "1.1.2"
+      },
+      "observed": {
+        "build_revision": null,
+        "reason": "no authorized remote channel/readback in this private local run",
+        "status": "UNREACHABLE_UNVERIFIED",
+        "version": null
+      },
+      "site": "vm_muse"
+    }
+  ],
+  "host_authenticity_verified": false,
+  "installed_module_output": {
+    "all_three_same_version": false,
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "disposition": "LOCAL_AND_SEAT2_PINNED_REMOTE_UNVERIFIED_NO_PARITY_CLAIM",
+    "drift": [
+      {
+        "action": "event-driven recheck when an authorized remote channel exists",
+        "disposition": "UNVERIFIED_REMOTE_SITE",
+        "expected_pc": {
+          "build_revision": "p2-20261229",
+          "version": "1.1.2"
+        },
+        "observed": {
+          "build_revision": null,
+          "reason": "no authorized remote channel/readback in this private local run",
+          "status": "UNREACHABLE_UNVERIFIED",
+          "version": null
+        },
+        "site": "vm_muse"
+      }
+    ],
+    "host_authenticity_verified": false,
+    "kind": "AES_P2_THREE_SITE_VERSION_DISPOSITION",
+    "parity_claimed": false,
+    "receipt_digest": "295ec58c146a48b75e2ea5d9d409d69e176cc3754ce5b32b81b4224726343243",
+    "schema_version": 1,
+    "sites": {
+      "pc_workspace": {
+        "build_revision": "p2-20261229",
+        "source": "core/p2-delivery-pin.json",
+        "version": "1.1.2"
+      },
+      "seat2_stable_mount": {
+        "build_revision": "p2-20261229",
+        "source": "fleet/seat2-claude-code/mount/aes-stable-1.1.2/aes/plugin.json",
+        "version": "1.1.2"
+      },
+      "vm_muse": {
+        "build_revision": null,
+        "reason": "no authorized remote channel/readback in this private local run",
+        "status": "UNREACHABLE_UNVERIFIED",
+        "version": null
+      }
+    }
+  },
+  "kind": "AES_INSTALL_REFRESH_THREE_SITE_VERSION_DISPOSITION",
+  "note": "Sealed baseline AES/evidence/p2/INSTALLED-FINGERPRINT-E2E.json is frozen and untouched; this file is the post-refresh workspace registration.",
+  "parity_claimed": false,
+  "receipt_digest": "9c0add9701940c1763230da904145e6945ae91e988988623217a9402d6270a3e",
+  "registry_update": "seat2_stable_mount disposition changed from DRIFT_RECORDED_NOT_SILENTLY_UPDATED to REFRESHED_TO_P2_BASELINE; vm_muse remains separately listed as UNREACHABLE_UNVERIFIED with no parity claim",
+  "schema_version": 1,
+  "sites": {
+    "pc_workspace": {
+      "build_revision": "p2-20261229",
+      "source": "core/p2-delivery-pin.json",
+      "version": "1.1.2"
+    },
+    "seat2_stable_mount": {
+      "build_revision": "p2-20261229",
+      "previous_observed": {
+        "build_revision": "r20-20261226",
+        "source": "fleet/seat2-claude-code/mount/aes-stable-1.1.2/aes/plugin.json (pre-refresh, backed up)",
+        "version": "1.1.2"
+      },
+      "registration": "REFRESHED_TO_P2_BASELINE",
+      "source": "fleet/seat2-claude-code/mount/aes-stable-1.1.2/aes/plugin.json",
+      "version": "1.1.2"
+    },
+    "vm_muse": {
+      "build_revision": null,
+      "reason": "no authorized remote channel/readback in this private local run",
+      "registration": "SEPARATELY_LISTED_GAP_UNREACHABLE_UNVERIFIED_NO_PARITY_CLAIM",
+      "status": "UNREACHABLE_UNVERIFIED",
+      "version": null
+    }
+  },
+  "ticket": "AES-INSTALL-REFRESH-2026-12-29-01"
+}

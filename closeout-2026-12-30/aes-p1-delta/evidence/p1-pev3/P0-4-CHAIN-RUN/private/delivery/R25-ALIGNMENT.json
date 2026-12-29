@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "kind": "R25_DELIVERY_ALIGNMENT",
+  "recorded_at_taipei": "2026-12-08T23:30:00+08:00",
+  "subject": {
+    "core_version": "core/2026.12.07-r1",
+    "baseline_revision": "2026.12.08-local.5-step0a",
+    "spec_sha256": "7e6478148e22c85668b54757c127175940950e3c7b4f5121fd4e7a9af42bf15c",
+    "package_version": "0.1.0"
+  },
+  "changes": [
+    "core manifest baseline local.4 -> local.5-step0a",
+    "core version stays core/2026.12.07-r1 because the frozen observed expectation binds it",
+    "blueprint compiler plugin version 0.1.0 -> 0.3.0 to match the installed host",
+    "compiler skill replaced with the corrected 0.3.0 content (no '-' dependency placeholder; missing manifest is a recorded gap)",
+    "agents/openai.yaml added and build-plugins copies the agents directory"
+  ],
+  "comparison": {
+    "plugin.json": {
+      "host_present": true,
+      "dist_present": true,
+      "byte_equal": true,
+      "normalized_text_equal": true,
+      "host_sha256": "628fa210b49c67e352b3f850e63c530ce5bddca305e99e042863ac7858fe4675",
+      "dist_sha256": "628fa210b49c67e352b3f850e63c530ce5bddca305e99e042863ac7858fe4675"
+    },
+    "references/authority.md": {
+      "host_present": true,
+      "dist_present": true,
+      "byte_equal": false,
+      "normalized_text_equal": true,
+      "host_sha256": "5e25da4d8b9fd53deba201cba230c8ff4dc575c63184526f0c519fc7a2311420",
+      "dist_sha256": "21afc353a6d4b646a9d50961a4499b792ebcb4c987caa90a48846cb846ef131d"
+    },
+    "references/manifest.json": {
+      "host_present": true,
+      "dist_present": true,
+      "byte_equal": false,
+      "normalized_text_equal": false,
+      "host_sha256": "770bc9d4ecf8218d5ffa91c2c797d2c58cbc5b95cfbd292d7033a567dbb5b184",
+      "dist_sha256": "bb832eea9604e380e29db2c1d451427d79f3c06b4bbf46734f3919ae7e691e74"
+    },
+    "references/qualification.md": {
+      "host_present": true,
+      "dist_present": true,
+      "byte_equal": false,
+      "normalized_text_equal": true,
+      "host_sha256": "17b00d1094f81008f05edf941999c22059534726a71e70f21f9e02e2a1b79bed",
+      "dist_sha256": "3ab20e74f4636974ac143c173670d7cb38597d4dc60b29e9ac6a9f0228a02e5c"
+    },
+    "skills/blueprint-compile/SKILL.md": {
+      "host_present": true,
+      "dist_present": true,
+      "byte_equal": false,
+      "normalized_text_equal": true,
+      "host_sha256": "c51d9223899f181f6eb7ee7f7c11855ad904bbf1fbeb17192138b9288a81d267",
+      "dist_sha256": "a7112d74ca70767b2cec8b092979ff1873be1d3c90e90f5de268eb709ff9dfaa"
+    },
+    "skills/blueprint-compile/agents/openai.yaml": {
+      "host_present": true,
+      "dist_present": true,
+      "byte_equal": true,
+      "normalized_text_equal": true,
+      "host_sha256": "c9cc7c59121959712500050fb740431cbbf75f0f2e091cae331d86df85404400",
+      "dist_sha256": "c9cc7c59121959712500050fb740431cbbf75f0f2e091cae331d86df85404400"
+    }
+  },
+  "plugin_zip": {
+    "path": "plugin-dist/pa-ases-blueprint-compiler.zip",
+    "sha256": "7867a6efb6920a055ff8b5003e236b34e1c1924dfb211d256ea81d973a48329a",
+    "bytes": 4941
+  },
+  "tests": {
+    "exit": 0,
+    "tail": [
+      ".................s..................................................     [100%]"
+    ]
+  },
+  "verdict": "ALIGNED_PENDING_PROTECTED_QUALIFICATION",
+  "limitations": [
+    "The host plugin cache was read only; it was not modified or reinstalled in this step.",
+    "Formal promotion, required-check enforcement and independent JQ adjudication remain outside this alignment."
+  ]
+}

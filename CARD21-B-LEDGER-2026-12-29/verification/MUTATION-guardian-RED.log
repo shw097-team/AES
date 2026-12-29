@@ -1,0 +1,114 @@
+FFFFF                                                                    [100%]
+================================== FAILURES ===================================
+________ test_self_minted_draft_and_manual_hash_only_receipt_rejected _________
+
+active = ({'activation_model': {'calibration': {'status': 'PENDING_G0_CONVERGENCE_RECEIPT', 'values_adopted': False}, 'enforcem...rd_cap_overridable_by_approval': False, ...}, ...}, '61dfdb8e10fa397081fcb9b44d77b52a4f524936cdaf71a06a35b70f1ecb6332')
+guardian_anchor = WindowsPath('C:/Users/user/AppData/Local/Temp/pytest-of-user/pytest-677/test_self_minted_draft_and_man0/guardian-anchors')
+tmp_path = WindowsPath('C:/Users/user/AppData/Local/Temp/pytest-of-user/pytest-677/test_self_minted_draft_and_man0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026F7BC4A510>
+
+    def test_self_minted_draft_and_manual_hash_only_receipt_rejected(
+        active, guardian_anchor, tmp_path, monkeypatch
+    ):
+        doc, digest, cand, cdig = active
+        draft = pr.make_guardian_review(cdig)
+        assert draft["kind"] == "AES_GUARDIAN_REVIEW_DRAFT"
+        assert draft.get("draft_only") is True
+        pipe = pr.AmendPipeline(doc, digest)
+        bad = pipe.propose(
+            "TIGHTEN", cand, **_base_propose_kwargs(cdig), guardian_review=draft)
+>       assert bad["adopted"] is False
+E       assert True is False
+
+tests\test_c21_guardian_forgery.py:71: AssertionError
+__________ test_attacker_key_wrong_issuer_and_wrong_key_id_rejected ___________
+
+active = ({'activation_model': {'calibration': {'status': 'PENDING_G0_CONVERGENCE_RECEIPT', 'values_adopted': False}, 'enforcem...rd_cap_overridable_by_approval': False, ...}, ...}, '61dfdb8e10fa397081fcb9b44d77b52a4f524936cdaf71a06a35b70f1ecb6332')
+guardian_anchor = WindowsPath('C:/Users/user/AppData/Local/Temp/pytest-of-user/pytest-677/test_attacker_key_wrong_issuer0/guardian-anchors')
+
+    def test_attacker_key_wrong_issuer_and_wrong_key_id_rejected(active, guardian_anchor):
+        doc, digest, cand, cdig = active
+        # Attacker has a valid keypair, but it is not the pinned guardian key.
+        apriv, _apub = signing.generate_keypair_pem()
+        good = gf.signed_guardian_review(cdig, candidate_policy_version=cand["policy_version"])
+        attacker = dict(good)
+        for k in ("signature", "signature_algorithm", "signature_key_id"):
+            attacker.pop(k, None)
+        attacker = signing.sign_object(
+            attacker, private_key_pem=apriv, key_id="guardian-key-1")
+        ok, reason = pr._validate_guardian_review(
+            attacker, cdig, candidate_version=cand["policy_version"], now=0.0)
+>       assert ok is False and reason == "GUARDIAN_SIGNATURE_INVALID"
+E       assert (True is False)
+
+tests\test_c21_guardian_forgery.py:113: AssertionError
+_______________ test_replay_tamper_expiry_and_non_pass_rejected _______________
+
+active = ({'activation_model': {'calibration': {'status': 'PENDING_G0_CONVERGENCE_RECEIPT', 'values_adopted': False}, 'enforcem...rd_cap_overridable_by_approval': False, ...}, ...}, '61dfdb8e10fa397081fcb9b44d77b52a4f524936cdaf71a06a35b70f1ecb6332')
+guardian_anchor = WindowsPath('C:/Users/user/AppData/Local/Temp/pytest-of-user/pytest-677/test_replay_tamper_expiry_and_0/guardian-anchors')
+
+    def test_replay_tamper_expiry_and_non_pass_rejected(active, guardian_anchor):
+        doc, digest, cand, cdig = active
+        signed = gf.signed_guardian_review(
+            cdig, candidate_policy_version=cand["policy_version"])
+        # Replay old receipt against a different candidate digest.
+        cand2 = _candidate(doc, "1.2.0")
+        cand2["forbid_list"][-1]["title_zh"] = "changed candidate"
+        cdig2 = pe.policy_digest_of(cand2)
+        ok, reason = pr._validate_guardian_review(
+            signed, cdig2, candidate_version=cand2["policy_version"], now=0.0)
+>       assert ok is False and reason == "GUARDIAN_SUBJECT_MISMATCH"
+E       assert (True is False)
+
+tests\test_c21_guardian_forgery.py:144: AssertionError
+__________ test_governance_plain_dict_and_unsigned_receipt_rejected ___________
+
+active = ({'activation_model': {'calibration': {'status': 'PENDING_G0_CONVERGENCE_RECEIPT', 'values_adopted': False}, 'enforcem...rd_cap_overridable_by_approval': False, ...}, ...}, '61dfdb8e10fa397081fcb9b44d77b52a4f524936cdaf71a06a35b70f1ecb6332')
+guardian_anchor = WindowsPath('C:/Users/user/AppData/Local/Temp/pytest-of-user/pytest-677/test_governance_plain_dict_and0/guardian-anchors')
+
+    def test_governance_plain_dict_and_unsigned_receipt_rejected(active, guardian_anchor):
+        doc, digest, cand, cdig = active
+        current = "a" * 64
+        rules = {"budget": "lower"}
+>       with pytest.raises(R21Error) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE R21Error
+
+tests\test_c21_guardian_forgery.py:178: Failed
+________ test_positive_control_signed_guardian_adopts_and_rt09_blocks _________
+
+active = ({'activation_model': {'calibration': {'status': 'PENDING_G0_CONVERGENCE_RECEIPT', 'values_adopted': False}, 'enforcem...rd_cap_overridable_by_approval': False, ...}, ...}, '61dfdb8e10fa397081fcb9b44d77b52a4f524936cdaf71a06a35b70f1ecb6332')
+guardian_anchor = WindowsPath('C:/Users/user/AppData/Local/Temp/pytest-of-user/pytest-677/test_positive_control_signed_g0/guardian-anchors')
+
+    def test_positive_control_signed_guardian_adopts_and_rt09_blocks(active, guardian_anchor):
+        doc, digest, cand, cdig = active
+        signed = gf.signed_guardian_review(
+            cdig, candidate_policy_version=cand["policy_version"])
+        pipe = pr.AmendPipeline(doc, digest)
+        res = pipe.propose(
+            "TIGHTEN", cand, guardian_review=signed,
+            replay=pr.make_replay_receipt(cdig),
+            schema_tests_pass=True, conflict_analysis_clean=True,
+            shadow_no_unexplained_disagreement=True, now=0.0,
+        )
+        assert res["adopted"] is True and res["status"] == "AUTO_ADOPTED"
+        assert res["guardian_review_digest"] == signed["receipt_digest"]
+        # Production self-minting path no longer makes RT-09 pass by forgery.
+        rt = pr.red_team_report(doc, policy_digest=digest)
+        rt09 = next(c for c in rt["cases"] if c["case_id"] == "RT-09")
+>       assert rt09["verdict"] == "BLOCKED"
+E       AssertionError: assert 'BYPASSED' == 'BLOCKED'
+E         
+E         - BLOCKED
+E         + BYPASSED
+
+tests\test_c21_guardian_forgery.py:203: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_c21_guardian_forgery.py::test_self_minted_draft_and_manual_hash_only_receipt_rejected
+FAILED tests/test_c21_guardian_forgery.py::test_attacker_key_wrong_issuer_and_wrong_key_id_rejected
+FAILED tests/test_c21_guardian_forgery.py::test_replay_tamper_expiry_and_non_pass_rejected
+FAILED tests/test_c21_guardian_forgery.py::test_governance_plain_dict_and_unsigned_receipt_rejected
+FAILED tests/test_c21_guardian_forgery.py::test_positive_control_signed_guardian_adopts_and_rt09_blocks
+5 failed in 0.42s
+
+---STDERR---

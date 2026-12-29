@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "kind": "SUPERSEDED_DEPLOYMENT_ARTIFACT",
+  "status": "NOT_DEPLOYABLE",
+  "superseded_on": "2026-12-11",
+  "superseded_by": [
+    "delivery/OWNER-ACTION-PUBLISHER-APP.md (dedicated publisher App; Actions is refused)",
+    "delivery/tools/make_ruleset_proposal.py (only lawful generator)",
+    "delivery/tools/ruleset_proposal_check.py (independent re-adjudication)"
+  ],
+  "why": [
+    "The retired payload pinned the required check to integration_id 15368 (GitHub Actions). qualified_check.py, promote_safe.py and ruleset_proposal_check.py now refuse 15368 as the publisher, so applying it would produce a required check that can never be satisfied.",
+    "It carried none of the live rules (deletion, non_fast_forward, pull_request). Applying it would replace the existing protections instead of adding one required check.",
+    "It bypassed the live-parameter preservation that make_ruleset_proposal.py enforces."
+  ],
+  "regenerate": [
+    "POST-free readback of the live ruleset to LIVE-RULESET.json",
+    "python delivery/tools/make_ruleset_proposal.py --live LIVE-RULESET.json --app-id <dedicated App id> --out W1-REQUIRED-CHECK-PROPOSAL.json",
+    "python delivery/tools/ruleset_proposal_check.py --proposal W1-REQUIRED-CHECK-PROPOSAL.json --live LIVE-RULESET.json --app-id <dedicated App id>",
+    "apply only from the isolated authorized management surface, then read back the live ruleset"
+  ]
+}

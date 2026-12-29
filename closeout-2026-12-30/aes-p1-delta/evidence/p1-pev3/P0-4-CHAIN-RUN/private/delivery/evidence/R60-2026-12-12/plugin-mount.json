@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "kind": "R60_PLUGIN_MOUNT",
+  "formal": false,
+  "marketplace": {
+    "name": "pa-ases-local",
+    "path": "<repo>",
+    ".agents/plugins/marketplace.json": true
+  },
+  "installed": {
+    "pa-ases-fde-stack@pa-ases-local": {
+      "version": "0.1.0",
+      "enabled": true,
+      "installed_path": "<codex-home>\\.codex\\plugins\\cache\\pa-ases-local\\pa-ases-fde-stack\\0.1.0"
+    },
+    "pa-ases-blueprint-compiler@pa-ases-local": {
+      "version": "0.3.4",
+      "enabled": true,
+      "installed_path": "<codex-home>\\.codex\\plugins\\cache\\pa-ases-local\\pa-ases-blueprint-compiler\\0.3.4"
+    }
+  },
+  "config_entries": {
+    "marketplace": "[marketplaces.pa-ases-local] source_type=local",
+    "enabled": [
+      "[plugins.\"pa-ases-fde-stack@pa-ases-local\"] enabled=true",
+      "[plugins.\"pa-ases-blueprint-compiler@pa-ases-local\"] enabled=true"
+    ]
+  },
+  "loader_evidence": {
+    "method": "codex debug prompt-input (official CLI, new session context)",
+    "roots": {
+      "r0": "<codex-home>\\.codex\\skills",
+      "r5": "<codex-home>\\.codex\\plugins\\cache\\pa-ases-local",
+      "r6": "<codex-home>\\.codex\\plugins\\cache\\pa-ases-local\\pa-ases-fde-stack\\0.1.0\\skills"
+    },
+    "skill_entries": [
+      "pa-ases-blueprint-compiler:blueprint-compile: (file: r5/pa-ases-blueprint-compiler/0.3.4/skills/blueprint-compile/SKILL.md)",
+      "pa-ases-fde-stack:fde-assure: (file: r6/fde-assure/SKILL.md)",
+      "pa-ases-fde-stack:fde-deliver: (file: r6/fde-deliver/SKILL.md)",
+      "pa-ases-fde-stack:fde-execute: (file: r6/fde-execute/SKILL.md)",
+      "blueprint-compile: (file: r0/pa-ases-blueprint-compiler/core/skills/blueprint-compile/SKILL.md)",
+      "fde-execute/fde-assure/fde-deliver: r0 personal copies (same bytes)"
+    ],
+    "prompt_input_sha256": "ba54d757918f40220d2b9b3f365b840aca6bb32a4e8a4c9fc763fa8f6aa1dfa3"
+  },
+  "skills": {
+    "pa-ases-fde-stack:fde-execute": {
+      "plugin_path": "<codex-home>\\.codex\\plugins\\cache\\pa-ases-local\\pa-ases-fde-stack\\0.1.0\\skills\\fde-execute\\SKILL.md",
+      "sha256": "c5096d0c2192bf21f146b55bbb9c30df38474aec0d336c985792b74aa191c82c",
+      "bytes": 2487,
+      "equals_repo": true,
+      "personal_path": "<codex-home>\\.codex\\skills\\pa-ases-fde-stack\\core\\skills\\fde-execute\\SKILL.md"
+    },
+    "pa-ases-fde-stack:fde-assure": {
+      "plugin_path": "<codex-home>\\.codex\\plugins\\cache\\pa-ases-local\\pa-ases-fde-stack\\0.1.0\\skills\\fde-assure\\SKILL.md",
+      "sha256": "a08825f1b426c1da7e6dc3664caa1bc316793f305377ce4b35da524694fedc5d",
+      "bytes": 1794,
+      "equals_repo": true,
+      "personal_path": "<codex-home>\\.codex\\skills\\pa-ases-fde-stack\\core\\skills\\fde-assure\\SKILL.md"
+    },
+    "pa-ases-fde-stack:fde-deliver": {
+      "plugin_path": "<codex-home>\\.codex\\plugins\\cache\\pa-ases-local\\pa-ases-fde-stack\\0.1.0\\skills\\fde-deliver\\SKILL.md",
+      "sha256": "2ab22c28ff1a8bd9c4b86c8dda2444ee4dd842b03466978516312de0d5096219",
+      "bytes": 2337,
+      "equals_repo": true,
+      "personal_path": "<codex-home>\\.codex\\skills\\pa-ases-fde-stack\\core\\skills\\fde-deliver\\SKILL.md"
+    },
+    "pa-ases-blueprint-compiler:blueprint-compile": {
+      "plugin_path": "<codex-home>\\.codex\\plugins\\cache\\pa-ases-local\\pa-ases-blueprint-compiler\\0.3.4\\skills\\blueprint-compile\\SKILL.md",
+      "sha256": "78c50119198ef77fa9420a773fc73f773c0c875d5bcba050c7ac5f9ea7c1651f",
+      "bytes": 4802,
+      "equals_repo": true,
+      "personal_path": "<codex-home>\\.codex\\skills\\pa-ases-blueprint-compiler\\core\\skills\\blueprint-compile\\SKILL.md"
+    }
+  },
+  "plugin_list_status": "installed, enabled for both plugins",
+  "limits": [
+    "new-session prompt-input proves loader inclusion; not a model invocation-id telemetry",
+    "Chat/Work not tested"
+  ],
+  "cache_equals_source": {
+    "pa-ases-fde-stack": {
+      "ok": true,
+      "files": 8,
+      "missing": 0,
+      "extra": 0,
+      "changed": 0
+    },
+    "pa-ases-blueprint-compiler": {
+      "ok": true,
+      "files": 6,
+      "missing": 0,
+      "extra": 0,
+      "changed": 0
+    },
+    "method": "scripts/check-plugin-drift.py on the official cache vs plugin-dist"
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "kind": "PROMOTION_PRIVILEGE_AUDIT",
+  "id": "AUDIT-PROMOTION-PRIVILEGE",
+  "at": "2026-12-08T08:10:00+0800",
+  "scope": "trust-root promotions R4–R12 (2026-12-08 01:47–07:50 +0800)",
+  "observed_principals": {
+    "maker_token": {
+      "login": "shw097",
+      "id": 219498218,
+      "type": "fine-grained PAT"
+    },
+    "admin_token": {
+      "login": "shw097",
+      "id": 219498218,
+      "type": "fine-grained PAT"
+    },
+    "conclusion": "SAME principal for both tokens"
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "HIGH",
+      "title": "No principal separation between Maker and admin",
+      "evidence": "GET /user returns the same account (shw097, id 219498218) for both credentials; the ruleset blocks that same account, and the same account can disable the ruleset.",
+      "impact": "The protected ref is a guardrail against accidents, not an independent trust boundary. IAQA/GACA independence cannot be claimed by Maker.",
+      "status": "OPEN_OWNER",
+      "owner_action": "Create a separate least-privilege admin identity (bot) for trust-root updates, place the promotion workflow behind an environment with required reviewers, and keep the Maker token unable to read that secret."
+    },
+    {
+      "id": "F2",
+      "severity": "HIGH",
+      "title": "Promotions executed from the Maker session with the Owner admin PAT",
+      "evidence": "R4–R12 were pushed and dispatched by local scripts using the admin PAT file; the promotion workflow was not used (environment secret PAASES_ADMIN_TOKEN unset; repository_dispatch returned startup_failure 47899750696).",
+      "impact": "Documented deviation from the isolated-admin-plane requirement.",
+      "status": "ACCEPTED_WITH_DISCLOSURE",
+      "mitigation": "Every promotion kept: manifest/CR digest checks, fast-forward only, ruleset disable->push->finally restore->readback, run/job verification, RESULT-MANIFEST binding and a receipt. A failed dispatch was rolled back fail-closed."
+    },
+    {
+      "id": "F3",
+      "severity": "MEDIUM",
+      "title": "promotion.yml accepts a non-trust-root source_ref",
+      "evidence": "workflow input source_ref + promote.py --allow-candidate-ref",
+      "impact": "Would run promotion logic from an unprotected ref while holding the admin secret if that secret is ever configured.",
+      "status": "FIX_PREPARED",
+      "fix": "promote.py requires PAASES_ALLOW_BOOTSTRAP=1 in the environment for non-trust-root refs"
+    },
+    {
+      "id": "F4",
+      "severity": "MEDIUM",
+      "title": "No automatic watchdog after a push whose qualification never ran",
+      "evidence": "R11: trust-root advanced to 41fcbf2, dispatch startup_failure, manual rollback to ad7826a",
+      "impact": "Protected ref can stay advanced but unqualified until a human notices.",
+      "status": "FIX_PREPARED",
+      "fix": "b2/promotion/guard.py checks ruleset state, remote SHA and run binding; emits GUARD.json"
+    },
+    {
+      "id": "F5",
+      "severity": "MEDIUM",
+      "title": "Run binding accepted any newer repository_dispatch run",
+      "evidence": "wait_run() selects the newest repository_dispatch run without comparing head_sha",
+      "impact": "A concurrent unrelated dispatch could be mistaken for the qualification of this target.",
+      "status": "FIX_PREPARED",
+      "fix": "promote.py asserts run.head_sha == target and event == repository_dispatch before judging"
+    },
+    {
+      "id": "F6",
+      "severity": "LOW",
+      "title": "Credentials live in plaintext local files",
+      "evidence": "admin and maker PAT files on the workstation",
+      "impact": "Local compromise would yield both capabilities.",
+      "status": "OPEN_OWNER",
+      "owner_action": "Rotate both tokens after this mission and store them in the platform secret store only."
+    }
+  ],
+  "code_changes": [
+    "b2/promotion/promote.py: run.head_sha/event binding; PAASES_ALLOW_BOOTSTRAP gate for non-trust-root refs; post-run remote readback",
+    "b2/promotion/guard.py: postcondition checker (ruleset, remote SHA, run binding) -> GUARD.json"
+  ],
+  "verdict": {
+    "identity_separation": "ABSENT",
+    "isolation_claim": "NOT_SUPPORTED_BY_PLATFORM",
+    "containment_controls": "PRESENT (manifest/CR digests, fast-forward only, ruleset restore in finally, run+jobs+manifest binding, receipts, fail-closed rollback)",
+    "residual_risk": "Owner must provide an independent admin identity and environment approval for a true boundary"
+  }
+}

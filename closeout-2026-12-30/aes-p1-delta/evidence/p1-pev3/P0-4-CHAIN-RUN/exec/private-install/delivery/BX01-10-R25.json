@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "kind": "BX01_10_R25",
+  "candidate": "5a4fa07cd2ec592ab885b039fb1f5fe4ab7ac62e",
+  "items": {
+    "BX01": {
+      "item": "vN has scoped qualification",
+      "status": "PROVEN",
+      "evidence": "run 48101949380 product-r25-taskref PASS"
+    },
+    "BX02": {
+      "item": "vN -> vN+1 behavior change via vN entry",
+      "status": "PROVEN",
+      "evidence": "B5-SELFHOST-VNEXT-R25.json"
+    },
+    "BX03": {
+      "item": "vN+1 independently qualified",
+      "status": "PROVEN",
+      "evidence": "run 48105580467 product-r25-vnext PASS"
+    },
+    "BX04": {
+      "item": "permanent pins and reproducible rebuild",
+      "status": "PROVEN",
+      "evidence": "PINS-R25-VNEXT.json + B6-VNEXT-REBUILD.json"
+    },
+    "BX05": {
+      "item": "no seed prompt or ad hoc wiring",
+      "status": "PROVEN",
+      "evidence": "TaskRef execution + BX10 scan"
+    },
+    "BX06": {
+      "item": "clean workspace rebuild",
+      "status": "PROVEN",
+      "evidence": "B6-VNEXT-REBUILD.json content_equal=true"
+    },
+    "BX07": {
+      "item": "private reinstall and host readback",
+      "status": "PARTIAL",
+      "evidence": "Codex install/reinstall/LKG PASS; Chat/Work remain host-required"
+    },
+    "BX08": {
+      "item": "defect injection/repair/interruption/recovery",
+      "status": "PROVEN",
+      "evidence": "BX08-TASKREF-FAULT-R25.json + S11-TASKREF-RESUME-R25.json"
+    },
+    "BX09": {
+      "item": "same-version delivery and LKG rollback",
+      "status": "PROVEN",
+      "evidence": "BX09-TASKREF-LKG.json"
+    },
+    "BX10": {
+      "item": "no hidden workspace or unrecorded manual steps",
+      "status": "PROVEN",
+      "evidence": "BX10 clean scan; no projection/token/secret names"
+    }
+  },
+  "summary": {
+    "proven": 9,
+    "partial": 1,
+    "hold": 0
+  },
+  "verdict": "BX_9_OF_10_PROVEN"
+}

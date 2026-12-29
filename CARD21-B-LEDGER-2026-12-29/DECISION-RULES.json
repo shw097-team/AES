@@ -1,0 +1,74 @@
+{
+  "acceptance_order": [
+    "PATCH_BASE",
+    "RESIDUAL_LEDGER",
+    "NEXT_STAGE_MAKER"
+  ],
+  "boundary_rule": "OWNER_TRUE_GATE / EXPLICIT_NO_DO / RETIRE boundaries are never reclassified; log doubt residual outside 211 with bidirectional link",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "earlier_acceptance_rule": "PATCH_BASE > RESIDUAL_LEDGER > NEXT_STAGE_MAKER",
+  "forbidden_filler_words": [
+    "待授權",
+    "長期",
+    "適時",
+    "TBD",
+    "ASAP",
+    "later"
+  ],
+  "kind": "CARD21_DECISION_RULES",
+  "rules": [
+    {
+      "rule_id": "C21-R-TIE-STRICTER-TRUTH",
+      "then": "truth_after = stricter; disposition unchanged",
+      "when": "spotcheck truth differs, disposition does not conflict"
+    },
+    {
+      "rule_id": "C21-R-TIE-EARLIER-ACCEPTANCE",
+      "then": "disposition_after = earlier acceptance in order PATCH_BASE > RESIDUAL_LEDGER > NEXT_STAGE_MAKER",
+      "when": "both dispositions in PATCH_BASE/RESIDUAL_LEDGER/NEXT_STAGE_MAKER"
+    },
+    {
+      "rule_id": "C21-R-TIE-TRUTH-INVALIDATES-NONE",
+      "then": "NONE_NO_GAP is inapplicable; keep the other acceptance bucket",
+      "when": "one side is NONE_NO_GAP and stricter truth is not FULL_SET"
+    },
+    {
+      "rule_id": "C21-R-BOUNDARY-NO-RECLASSIFY",
+      "then": "do not reclassify; add doubt residual outside 211",
+      "when": "OWNER_TRUE_GATE / EXPLICIT_NO_DO / RETIRE boundary is involved"
+    },
+    {
+      "rule_id": "C21-R-REFRESH-SUPERSEDED",
+      "then": "SUPERSEDED_BY_REFRESH; not opened in residual ledger",
+      "when": "install-refresh receipt proves installed drift fixed"
+    },
+    {
+      "rule_id": "C21-R-RETIRE-UNEXECUTED",
+      "then": "RETIRE->RESIDUAL_LEDGER with trigger",
+      "when": "RETIRE acceptance not met and this ticket cannot delete cache"
+    },
+    {
+      "rule_id": "C21-R-CONDITIONAL-UPGRADE-GUARDIAN-FORGERY",
+      "then": "HCS-S6-046 RESIDUAL_LEDGER->PATCH_BASE (fake-completion class)",
+      "when": "production consumer accepts self-minted guardian PASS"
+    },
+    {
+      "rule_id": "C21-R-CONDITIONAL-UPGRADE-R1A1-FORGERY",
+      "then": "HCS-S8-012 (R1-A1) RESIDUAL_LEDGER->PATCH_BASE (fake-completion class)",
+      "when": "production validate_tuned_package accepts forged provider pin/capability inputs"
+    },
+    {
+      "rule_id": "C21-R-FLEET-EXCLUDE-WITH-WORK-ORDER",
+      "then": "exclude from AES residual account, create separate carrier work order",
+      "when": "R-FLEET residual belongs to non-AES frozen fleet boundary"
+    }
+  ],
+  "schema_version": 1,
+  "strictness_rule": "stricter truth wins (HALF_SET_MASQUERADING > HALF_SET_HONEST > FULL_SET)",
+  "ticket": "CARD21-B-LEDGER-2026-12-29",
+  "truth_severity_order": [
+    "FULL_SET",
+    "HALF_SET_HONEST",
+    "HALF_SET_MASQUERADING"
+  ]
+}

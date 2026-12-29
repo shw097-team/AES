@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "kind": "R57_V1_E2E_EVIDENCE",
+  "formal": false,
+  "qualification": "TEST_ENV_ONLY",
+  "created_taipei": "2026-12-12",
+  "subject": {
+    "product_head_pre_commit": "99006bf581aa2d1a52d6aea8ef49f4e248d18019",
+    "mission": "PA-ASES-NATIVE-CONSTRUCTION"
+  },
+  "pipeline": {
+    "compiler": {
+      "bundle_digest": "c160b15557332383e96632643dfd9acb3e9149e16a35467abf7b213d907a2781",
+      "revision": "note-index-r1",
+      "mission_id": "NOTE-INDEX",
+      "files": 6
+    },
+    "import": {
+      "formal": null,
+      "bundle_digest": "c160b15557332383e96632643dfd9acb3e9149e16a35467abf7b213d907a2781"
+    },
+    "execute": {
+      "tasks": [
+        {
+          "id": "D01",
+          "status": "APPLIED",
+          "attempt": 1
+        },
+        {
+          "id": "D02",
+          "status": "APPLIED",
+          "attempt": 1
+        },
+        {
+          "id": "D03",
+          "status": "APPLIED",
+          "attempt": 1
+        },
+        {
+          "id": "D04",
+          "status": "APPLIED",
+          "attempt": 1
+        },
+        {
+          "id": "D05",
+          "status": "APPLIED",
+          "attempt": 1
+        }
+      ]
+    },
+    "product": {
+      "files": {
+        "product/src/note_index/__init__.py": "d6521b888797df4b71001765b938fc3626fb028fd94baf1776bcca008e0c6d3c",
+        "product/src/note_index/__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+        "product/src/note_index/cli.py": "2c0aec7bd36e996108e6550ae4c48da5c7fed195cb288d8d9346a9e59b839467",
+        "product/src/note_index/index.py": "4a7b202e0e66d4232d978fa589d88bd7d5e81e5c1a4ed855cab8123adff300e8"
+      },
+      "tests": "6 passed",
+      "tests_command": "python -m pytest tests"
+    },
+    "dist": {
+      "dist_digest": "e48f02abe04c9360696c508a5051c3e289a26d87da16c091e270bd16720a5805",
+      "file_count": 4,
+      "version": "0.2.0",
+      "core_version": "core/2026.12.12-r2"
+    },
+    "install": {
+      "dist_digest": "e48f02abe04c9360696c508a5051c3e289a26d87da16c091e270bd16720a5805",
+      "version": "0.2.0",
+      "file_count": 4,
+      "readback_all_ok": true,
+      "release_class": "candidate",
+      "formal": false
+    }
+  },
+  "observations": {
+    "notes_indexed": 4,
+    "duplicates": [
+      "Alpha Plan"
+    ],
+    "query_tag_work_count": 3,
+    "installed_query_text_beta_count": 1,
+    "input_note_unchanged": true,
+    "deterministic_rebuild": true,
+    "bad_root_exit": 2,
+    "bad_root_no_output": true
+  },
+  "repair": {
+    "defect": "UTF-8 BOM hid front matter (title fell back to the first heading)",
+    "red": "RED-bom-2026-12-12.txt: 1 failed, 5 passed",
+    "green": "GREEN-bom-2026-12-12.txt: 6 passed",
+    "oracle": "same test, same expected (title=BomTitle, tags=[bom])"
+  },
+  "negatives": {
+    "tampered_bundle": {
+      "exit": 2,
+      "code": "DIGEST_MISMATCH"
+    },
+    "tampered_dist": {
+      "exit": 2,
+      "code": "DIGEST_MISMATCH",
+      "dest_created": false
+    }
+  },
+  "revision": {
+    "v1_digest": "c160b15557332383e96632643dfd9acb3e9149e16a35467abf7b213d907a2781",
+    "v2_digest": "99035261e41853402f937a3368c9122b18d31b680b6383cebd58006ac02ddcfa",
+    "v1_bytes_unchanged": true
+  },
+  "resume": {
+    "mode": "import -> execute --stop-after 2 -> execute",
+    "D01_attempt": 1,
+    "D01_at_unchanged": true,
+    "all_tasks_applied": true
+  },
+  "limits": [
+    "Codex host only; Chat compiler not re-run this round (R49 inherited)",
+    "Work remains HOLD (skills-only plugin, no callable skill surface)",
+    "agent-run evidence, not an independent authority or J5",
+    "private candidate delivery, not product qualification or promotion"
+  ]
+}

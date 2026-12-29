@@ -1,0 +1,1085 @@
+{
+  "schema_version": 1,
+  "kind": "AES_CB01_NINE_DIM_SOURCE_AUDIT",
+  "captured_at_utc": "2026-12-29T14:22:43.220790Z",
+  "ticket": "AES-CB01-2026-12-29",
+  "lane": "R1-SOURCE-AUDIT",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "formal_qualification": false,
+  "public_release": false,
+  "published": false,
+  "nine_dimensions_complete": true,
+  "nine_dimension_keys": ["user_status", "original_intent", "design_intent", "pain_need", "tech_selection", "goal", "requirements", "functions", "capabilities"],
+  "source_roots": {"workspace_root": "C:/Projects/Agent_Workspace/AES_Workspace", "external_review_root": "C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review", "related_maker_root": "C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29"},
+  "source_snapshot": {"aes_repo_head": "55567798311b5acc7dff3af5e009232a58eb5456", "head_subject_note": "HEAD is the baseline before concurrent Card48 WIP; Card21 closeout records its own sealed subject 21c079d2ea6a9ddeb6c5e5017e04cff9bce44311fe7dcc8576c618af904ae990 (1130 files).", "baseline_file_sha256": {"src/aes/p2/p1_wiring.py": "ab5695d35eebe9f375e8c6268254d4c426d490b92f3ecc3bbd117efe7be21852", "src/aes/p2/p2_cli.py": "abf1e78479c024cb283ea2c917687553b83a0cf905bedef4ca1532264c8ac37d", "src/aes/r21/controls.py": "51a61d9f6db6eda19762d15878d2f2f83d77d459b4b6fa901a7a89c9db3c84da", "src/aes/r21/policy_runtime.py": "d6fae32a6d057db8acc0f991bc3157f0c3a04d2d649ba64d16335b8cd227ded5"}},
+  "nine_dimensions": {
+  "user_status": {
+    "summary": "Owner 已就卡48（票48）給出現行授權，並明定 threshold >=3 取代舊 >=2；目前是需要把既有 legacy 熔斷 helper 真接到工單修補路徑的狀態。原始核銷可用的 Owner 票面原件為 OWNER-TICKET-CARD48.md 與 GOAL.md；1號看板卡面與 Muse 報告本體未檢得，不能拿來當原件。",
+    "original_anchors": [
+      {
+        "file": "construction/AES-CB01-2026-12-29/OWNER-TICKET-CARD48.md",
+        "line_range": "1-10",
+        "quote_or_close_paraphrase": "Owner 票面摘要：做強制查核點真接線；停點含驗收(a)-(g)、第二席 blocking 0、封存讀回；Owner threshold 明定 same blocking_id >=3 取代舊 >=2；trip 後流程為副手診＋裁、總管轉、施工房修、第二席驗；不推 Owner 裁決。",
+        "readback_result": "READ_BACK_VERIFIED_USER_DIRECTIVE"
+      },
+      {
+        "file": "construction/AES-CB01-2026-12-29/GOAL.md",
+        "line_range": "3-7, 9-17, 19-21",
+        "quote_or_close_paraphrase": "Goal ID native goal、Ticket AES-CB01-2026-12-29；Owner authority threshold >=3 supersedes >=2；成功條件列唯一強制點、工單目錄持久雙鍵計數、三個 trip 條件、fail-closed/trip 事件、卡20 attempts05-10 回放、前四輪不誤跳、變異拿掉必紅、真工單 trip；其餘三件只登 MAKER。",
+        "readback_result": "READ_BACK_VERIFIED_USER_DIRECTIVE"
+      },
+      {
+        "file": "AES/AMBP/governance/P1-BACKLOG.tsv",
+        "line_range": "3",
+        "quote_or_close_paraphrase": "AE-P1-02 目前列：stage 實作/驗收、risk S、status DISPOSITIONED_P1、residual NONE、title 打地鼠四件套。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+      },
+      {
+        "file": "AES/evidence/p2/P1-DISPOSITION-AUDIT.json",
+        "line_range": "5, 13-16",
+        "quote_or_close_paraphrase": "審計自承 P1 只有 r21 legacy tests helper；P2 註記稱已 wired in p1_wiring.closed_schema_gate/wave2_review_gate；此『wired』宣稱與實際 call graph 衝突。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY_WITH_WIRING_CONFLICT"
+      }
+    ]
+  },
+  "original_intent": {
+    "summary": "原始意圖出自 CKRS 收斂鑑定 Wave 2 打地鼠四件套：封閉式生成、同族熔斷、嚴重度地板、fuzz/property 驗收；同族 blocking 重現不得讓施工方無限逐實例修補，必須升級 RCA＋封閉化/類別修復。舊契約寫連續 2 輪，2026-12-29 Owner 就卡48 已把『同號 blocking』門檻明改 >=3，但保留其他 trip 條件與機制級修復方向。",
+    "original_anchors": [
+      {
+        "file": "source/AUDIT/AES工程收斂與鏈路優化_CKRS鑑定_2026-12-26.md",
+        "line_range": "60-65",
+        "quote_or_close_paraphrase": "Wave 2 打地鼠四件套：封閉式生成（預設拒絕、列舉允許）、同族熔斷（同族 blocking 連續 2 輪重現，LOOP 自動升級 RCA＋封閉化改造，不准第三次逐實例修補）、嚴重度地板、fuzz/property；驗收要求下個大型 AMBP blocking 軌跡單調遞減、輪數 ≤6。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+      },
+      {
+        "file": "source/AUDIT/AES工程收斂與鏈路優化_CKRS鑑定_2026-12-26.md",
+        "line_range": "99",
+        "quote_or_close_paraphrase": "優先序表列 P1：「Wave 2 打地鼠四件套（封閉生成/同族熔斷/嚴重度地板/fuzz）」；不做代價是下個大型 AMBP 重演 14 輪。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+      },
+      {
+        "file": "AES/evidence/r21/AMBP/r21/evidence/sources/25-ARCHITECTURE_CONTRACT.md",
+        "line_range": "119-124",
+        "quote_or_close_paraphrase": "C 契約：封閉 schema；finding 需 family_id（規則/不變量 ID，不是錯誤訊息 hash）；連續 2 輪 blocking → ESCALATE_REQUIRE_RCA_AND_CLASS_FIX，同實例不得第 3 次 patch；清除需 strategy-change receipt + replay pass；沿用現有 state，不加 daemon。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+      },
+      {
+        "file": "AES/AMBP/governance/P1-P2-CLASSIFICATION.tsv",
+        "line_range": "3",
+        "quote_or_close_paraphrase": "AE-P1-02：classifier、severity floor、oracle、gate、fuzz corpus；觸發 flat severity/unsafe downgrade/bypass/unknown；min_verification 為 fuzz + family-breaker + floor negative tests，second blocking escalates。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+      },
+      {
+        "file": "construction/AES-CB01-2026-12-29/OWNER-TICKET-CARD48.md",
+        "line_range": "10",
+        "quote_or_close_paraphrase": "Owner threshold 裁決：同號 blocking >=3 輪（取代舊 r21 文件／FAMILY_LIMIT=2 的 >=2）；審查已命名機制根因後同族再重演 1 次；連 2 輪實例修補 blocking 不降；任一成立拒逐實例修補。",
+        "readback_result": "READ_BACK_VERIFIED_USER_DIRECTIVE"
+      }
+    ]
+  },
+  "design_intent": {
+    "summary": "設計意圖是將熔斷從只存在 legacy helper／自測，提升為工單修補路徑上的唯一強制檢查點：持久狀態、結構化族指紋、修補前拒絕、fail-closed、trip 事件與副手/機制改造/HALF-OPEN 解鎖流程。案卷另要求不新增 daemon，沿用 state 類載體。",
+    "original_anchors": [
+      {
+        "file": "construction/AES-CB01-2026-12-29/GOAL.md",
+        "line_range": "11-14",
+        "quote_or_close_paraphrase": "成功條件1-4：唯一強制點落 harness 修補入口、同一工作樹無第二條未查核修補執行路徑；持久計數寫工單目錄，雙鍵 blocking_id＋結構化 family_fingerprint，換名/換敘事/換例句不重置，跨 session/跨房可讀；三個 trip 條件；逾時/空回傳/狀態檔損毀 fail-closed；trip 事件含工單、blocking 編號、缺陷族、計數軌跡、證據包路徑＋digest，指示總管凍結同族並派副手；AES 不內嵌 RCA 模板。",
+        "readback_result": "READ_BACK_VERIFIED_USER_DIRECTIVE"
+      },
+      {
+        "file": "construction/AES-CB01-2026-12-29/OWNER-TICKET-CARD48.md",
+        "line_range": "9-10",
+        "quote_or_close_paraphrase": "已定案 trip 後流程：副手診＋裁、總管轉、施工房修、第二席驗；解鎖＝副手裁決回交＋換機制實作經一輪審查（half-open 先過量測探針批）；逾時維持擋、總管呈報，不推 Owner 裁決；熔斷＝強制換策略類別後續跑，不是停等授權，不設輪次上限。",
+        "readback_result": "READ_BACK_VERIFIED_USER_DIRECTIVE"
+      },
+      {
+        "file": "AES/evidence/r21/AMBP/r21/evidence/sources/25-ARCHITECTURE_CONTRACT.md",
+        "line_range": "122",
+        "quote_or_close_paraphrase": "同族熔斷契約：finding 需 family_id（規則/不變量 ID，不是錯誤訊息 hash）；連續 2 輪 blocking 觸發升級；同實例不得第 3 次 patch；清除需 strategy-change receipt + replay pass；沿用現有 state，不加 daemon。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+      },
+      {
+        "file": "AES/src/aes/r21/controls.py",
+        "line_range": "1262-1285, 1400-1467, 1496-1529",
+        "quote_or_close_paraphrase": "現有設計只以 invariant_id/rule_id 拼 family:...；clear_family 驗 replay/strategy-change receipts；state 是普通 JSON；沒有 trip 事件、fail-closed 判斷器、工單目錄雙鍵持久化。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY_GAP"
+      }
+    ]
+  },
+  "pain_need": {
+    "summary": "痛點已被卡20原件證實：同一 B-05 缺陷在 10 次 second-seat attempts 中重複，attempts 05-10 每輪都以新同義詞、Unicode/leet/homoglyph、CJK 變體、規範前綴等擴充詞表/正規化，但仍 fail-open；Owner 因而明定同 blocking id >=3 必須機制級改造、禁止把 wordlist expansion 當修復。熔斷查核點就是要把這種無收斂重演擋在工單修補入口。",
+    "original_anchors": [
+      {
+        "file": "C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/B05-BLOCKING-TRAJECTORY.json",
+        "line_range": "7-21",
+        "quote_or_close_paraphrase": "ATTEMPT-01..10 全部 REJECT；ATTEMPT-05..10 全部 blocking_count=1，b05_status 依次為 policy synonyms/obfuscation/prefix injection、Chinese punctuation/invisible/homoglyphs/natural synonyms、10,575/25,700 fail-open、policy-exact 帳密/mixed CJK/NFKC sigma/natural EN-ZH、Unicode homoglyphs/diacritics/symbol leet/natural、ASCII I-for-l/extended Latin/new leet/CJK-EN synonyms；same_blocking_id_repeat_count=10。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+      },
+      {
+        "file": "C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/B05-BLOCKING-TRAJECTORY.json",
+        "line_range": "20-21",
+        "quote_or_close_paraphrase": "Owner 2026-12-29 supplement：Same blocking id >=3 要求 mechanism-level；wordlist expansion forbidden as fix；gate order inverted，改 default-deny structural whitelist，_has_forbidden_target 僅 detection/alert。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+      },
+      {
+        "file": "C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/attempts/ATTEMPT-05/INDEPENDENT-SECOND-SEAT-REVIEW.json",
+        "line_range": "12-13, 38-39, 181",
+        "quote_or_close_paraphrase": "ATTEMPT-05 REJECT，blocking=1，status RESIDUAL_NOT_CLOSED_ROUND4；title 指 policy-enumerated target synonyms/translations、obfuscated target forms、arbitrary Chinese canonical-prefix injection；root_cause 指 FORBIDDEN_TARGET_RE closed token list 與 CANONICAL_PROHIBITION_ZH 任意前綴。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+      },
+      {
+        "file": "C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/attempts/ATTEMPT-10/INDEPENDENT-SECOND-SEAT-REVIEW.json",
+        "line_range": "21-22, 30-31, 1319",
+        "quote_or_close_paraphrase": "ATTEMPT-10 REJECT，blocking=1，status OPEN_RESIDUAL；title 指 additional ASCII/Unicode homoglyphs、extended Latin confusables、new symbol/digit leet、CJK natural synonyms、broad EN/ZH synonyms/inflections；summary 仍有多組 fresh probes fail-open。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+      },
+      {
+        "file": "source/AUDIT/AES工程收斂與鏈路優化_CKRS鑑定_2026-12-26.md",
+        "line_range": "60-65",
+        "quote_or_close_paraphrase": "原始痛點：若沒有封閉生成與同族熔斷，下個大型 AMBP 會重演 14 輪；Wave 2 的目的就是讓 blocking 軌跡收斂。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+      }
+    ]
+  },
+  "tech_selection": {
+    "summary": "現行基線技術上是 Python r21 同步 in-process breaker 家族：controls.FailureFamilyRegistry（memory dict/JSON save-load，FAMILY_LIMIT=2，family_id 由 caller invariant/rule 字串拼）、policy_runtime.FamilyBreaker（FAMILY_LIMIT=2）、runtime_loops.family_blocking/request_family_patch（policy family_limit、third patch deny）；三者均只在 legacy/tests 或未被現行工單入口呼叫，且無唯一入口。要達卡48需以單一 harness 入口重構，重用既有 state/receipt 載體但不沿用錯誤門檻與 caller 自報 family 名稱。",
+    "original_anchors": [
+      {
+        "file": "AES/src/aes/r21/controls.py",
+        "line_range": "1249-1251, 1262-1285, 1288-1380",
+        "quote_or_close_paraphrase": "FAMILY_LIMIT=2；derive_family_id 只接受 invariant_id/rule_id 並拼 family:*:*；observation_family_id 只拒絕與 derived 不一致的 claimed family_id；observe 連續 blocking>=2 即 escalated。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+      },
+      {
+        "file": "AES/src/aes/r21/policy_runtime.py",
+        "line_range": "2151-2195, 2215",
+        "quote_or_close_paraphrase": "另一套 FamilyBreaker：docstring 明寫 2nd consecutive same-family blocking；FAMILY_LIMIT=2；record 使用 mission_id+family，escalated 後 patch_allowed=false，產 AES_FAMILY_BREAKER_RECEIPT_V1。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+      },
+      {
+        "file": "AES/src/aes/r21/runtime_loops.py",
+        "line_range": "1899-1942",
+        "quote_or_close_paraphrase": "第三套 legacy 方法：family_blocking 以 self.policy['family_limit'] 計數；request_family_patch 同一 (family, instance) 第 3 次 DENY；與 controls/policy_runtime 分離。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+      },
+      {
+        "file": "AES/evidence/r21/AMBP/r21/evidence/sources/25-ARCHITECTURE_CONTRACT.md",
+        "line_range": "122",
+        "quote_or_close_paraphrase": "契約要求沿用既有 state、不加 daemon；清除需 strategy-change receipt + replay pass。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+      },
+      {
+        "file": "construction/AES-CB01-2026-12-29/GOAL.md",
+        "line_range": "11-14",
+        "quote_or_close_paraphrase": "卡48指定之技術形狀：harness 修補入口唯一強制點；工單目錄持久計數；雙鍵 blocking_id + family_fingerprint；fail-closed 判定器與 trip 事件。",
+        "readback_result": "READ_BACK_VERIFIED_USER_DIRECTIVE"
+      }
+    ]
+  },
+  "goal": {
+    "summary": "卡48目標是把『熔斷查核點』做成真接線的機制：計數、修補前拒絕、trip 事件，而不是再加一層文件或只跑單元測試。完成需通過 Owner 驗收(a)-(g)、第二席 fresh-context review blocking 0、封存讀回與可回滾/ delta 重驗；同時只將另三件打地鼠項目登記 MAKER，不施工、不雙寫卡21 B 帳本。",
+    "original_anchors": [
+      {
+        "file": "construction/AES-CB01-2026-12-29/GOAL.md",
+        "line_range": "9-17",
+        "quote_or_close_paraphrase": "七條成功條件：唯一強制點與無第二路徑、持久雙鍵計數與換名不重置、三個 trip 條件、fail-closed/trip 事件內容與指示、驗收(a)-(g)含 attempt05-10 回放/前四輪不誤跳/變異必紅/真工單 trip、delta 重驗可回滾 LKG 封存 ZIP 讀回與第二席 blocking 0、其餘三件只登 MAKER 不施工不雙寫卡21 B 帳本。",
+        "readback_result": "READ_BACK_VERIFIED_USER_DIRECTIVE"
+      },
+      {
+        "file": "construction/AES-CB01-2026-12-29/OWNER-TICKET-CARD48.md",
+        "line_range": "5-10",
+        "quote_or_close_paraphrase": "做什麼、停在哪、不做什麼；回報需含強制點與無繞過證據、指紋設計與卡20回放、故障注入證據、trip 事件格式、MAKER 登記錨點、卡48/46 回寫建議；Owner threshold 裁決與 trip 後流程。",
+        "readback_result": "READ_BACK_VERIFIED_USER_DIRECTIVE"
+      },
+      {
+        "file": "AES/evidence/p2/P1-DISPOSITION-AUDIT.json",
+        "line_range": "42-46",
+        "quote_or_close_paraphrase": "P2 必須補入 must-pass：current CLI aes p2 p1-gate wires receipt cache、invalidation closure、two-stage gate、wave2 controls、budget；這些是原 P2 自認缺口。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+      },
+      {
+        "file": "construction/AES-P2-UPGRADE-2026-12-29-01/SCOPE-RECONCILIATION.tsv",
+        "line_range": "3",
+        "quote_or_close_paraphrase": "P2 範圍對帳把 AE-P1-02 的 disposition 寫為 `P2 wired in p1_wiring.closed_schema_gate/wave2_review_gate; negative mutants + fuzz tests`；此宣稱需用實際 call graph 核銷。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY_WITH_CONFLICT"
+      }
+    ]
+  },
+  "requirements": {
+    "summary": "可核銷的要求聚焦：threshold >=3、持久雙鍵計數（工單目錄、跨 session/跨房）、結構化族指紋換名不重置、三個 trip 條件、判定器故障 fail-closed、trip 事件固定欄位與證據 digest、唯一 harness 修補入口且無第二路徑、trip 後副手/總管/施工房/第二席流程與 half-open 解鎖、卡20 attempts05-10 回放及前四輪不誤跳、變異拿掉必紅、卡21 PATCH_BASE 4 列不雙寫、MAKER 只登記不施工。",
+    "original_anchors": [
+      {
+        "file": "construction/AES-CB01-2026-12-29/GOAL.md",
+        "line_range": "7, 11-17",
+        "quote_or_close_paraphrase": "Owner threshold >=3 supersedes >=2；成功條件含唯一入口、雙鍵持久、三個 trip 條件、fail-closed、trip 事件、驗收(a)-(g)與不雙寫。",
+        "readback_result": "READ_BACK_VERIFIED_USER_DIRECTIVE"
+      },
+      {
+        "file": "construction/AES-CB01-2026-12-29/OWNER-TICKET-CARD48.md",
+        "line_range": "9-10",
+        "quote_or_close_paraphrase": "解鎖與逾時規則、half-open 探針批、不設輪次上限、不推 Owner 裁決；Owner threshold 裁決。",
+        "readback_result": "READ_BACK_VERIFIED_USER_DIRECTIVE"
+      },
+      {
+        "file": "source/AUDIT/AES工程收斂與鏈路優化_CKRS鑑定_2026-12-26.md",
+        "line_range": "61-65, 99",
+        "quote_or_close_paraphrase": "封閉生成、同族熔斷、嚴重度地板、fuzz/property 驗收；同族 blocking 連續重現要升級 RCA/封閉化; 驗收要求 blocking 軌跡單調遞減與輪數上限。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+      },
+      {
+        "file": "AES/evidence/r21/AMBP/r21/evidence/sources/25-ARCHITECTURE_CONTRACT.md",
+        "line_range": "121-124",
+        "quote_or_close_paraphrase": "封閉 schema、family_id 非訊息 hash、連續 2 輪升級、同實例不得第3次 patch、清除需 strategy-change receipt + replay pass、嚴重度 floor、property/fuzz。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+      },
+      {
+        "file": "CARD21-B-LEDGER-2026-12-29/CLOSEOUT-REPORT.md",
+        "line_range": "29-33, 98-107",
+        "quote_or_close_paraphrase": "卡21 開工 subject 34feeb09、結案 subject 21c079d2（1130 檔）；4 列 PATCH_BASE 已在卡21修補（negative matrix 48 列、mutation 3/3）；寫入集與禁止改原件/不刪 cache/不雙寫邊界。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+      },
+      {
+        "file": "CARD21-B-LEDGER-2026-12-29/WRITE-SET-DECLARATION.json",
+        "line_range": "2-34, 47-56",
+        "quote_or_close_paraphrase": "卡21 allowed_write_prefixes 是卡21自有目錄與特定 AES patch/ledger/evidence 檔；read_only_snapshots 明列舊簽章 P1 residual ledger 唯讀、卡21改以 additive ledger。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+      }
+    ],
+    "requirement_list": [
+      "threshold same blocking_id >=3 rounds (replaces legacy >=2)",
+      "persist counts in work-order directory; dual key blocking_id + structural family_fingerprint; cross-session/cross-room readable",
+      "trip on any: same blocking_id >=3 / after named mechanism root cause same family recurs once / two consecutive instance-patch rounds without blocking reduction",
+      "evaluator timeout/empty return/corrupt state => fail-closed",
+      "trip event contains work order, blocking id, defect family, count trajectory, evidence bundle path+digest, instructions to chief to freeze same-family instance repair and dispatch deputy; no embedded RCA template",
+      "single mandatory harness repair-entry checkpoint; no second unguarded patch path",
+      "after trip: deputy diagnose+rule, chief transition, construction room mechanism fix, second-seat review; half-open probe batch before unlock; timeout stays blocked; no Owner push; no round cap",
+      "replay card20 ATTEMPT-05..10 as same-family non-reset corpus; first four structural rounds must not false-trip; mutation remove checkpoint must turn red; real work order must emit trip record",
+      "do not double-write card21 PATCH_BASE ledger/evidence; other three Wave2 pieces only MAKER registration"
+    ]
+  },
+  "functions": {
+    "summary": "現有可讀功能集中在 legacy registry：observe（累計 consecutive blocking、>=2 設 escalated）、request_patch（escalated 或同一 instance 已 2 次即拒）、clear_family（驗 replay/strategy-change 收據後清狀態）、save/load state、metrics；P2 p1_wiring 有 wave2_review_gate（severity floor+fuzz+legacy observe）、closed_schema_gate；_p1_gate 則只是 CLI 自測。缺少持久工單目錄、修補前 admission、trip 事件、fail-closed 狀態驗證與解鎖流程的真正函式。",
+    "original_anchors": [
+      {
+        "file": "AES/src/aes/r21/controls.py",
+        "line_range": "1313-1398",
+        "quote_or_close_paraphrase": "observe：blocking 時 consecutive_blocking++，>=FAMILY_LIMIT 設 escalated/ESCALATE_REQUIRE_RCA_AND_CLASS_FIX；request_patch：instance patches>=MAX_PATCHES_PER_INSTANCE 回 THIRD_PATCH_BLOCKED，family escalated 回 ESCALATED_REQUIRE_RCA_AND_CLASS_FIX，否則 allow 並 increament patches。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+      },
+      {
+        "file": "AES/src/aes/r21/controls.py",
+        "line_range": "1400-1467, 1472-1529",
+        "quote_or_close_paraphrase": "clear_family 檢查 replay/strategy_change sealed receipts、family id、PASS、cases>=1、regression digest、strategy_changed true 與前後策略不同；清 consecutive_blocking/escalated/status=CLEARED；save/load 為普通 JSON state。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+      },
+      {
+        "file": "AES/src/aes/p2/p1_wiring.py",
+        "line_range": "321-391 (HEAD 5556779)",
+        "quote_or_close_paraphrase": "closed_schema_gate 以 ctrl.compile_contract 驗 instance；wave2_review_gate 對 findings 跑 severity、legacy registry.observe、fuzz，回 errors/family_observations/family_metrics；未有 patch admission 或持久工單路徑。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY_GAP"
+      },
+      {
+        "file": "AES/src/aes/p2/p2_cli.py",
+        "line_range": "413-430 (HEAD 5556779)",
+        "quote_or_close_paraphrase": "_p1_gate 使用 temp family_path，findings=合成 ADV-1，僅驗 closed schema positive/negative、advisory floor、fuzz failed_cases；未驗 trip、跨 session 或實際修補拒絕。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY_GAP"
+      }
+    ]
+  },
+  "capabilities": {
+    "summary": "基線能力判定：有隔離的 legacy 元件與單元測試可重用，但沒有卡48所需的真工單能力。Call graph 顯示 request_patch 在 AES/src/AES/scripts 0 呼叫；wave2_review_gate 只在 p2_cli._p1_gate 的合成自測與 4 個測試被呼叫；_p1_gate 只是 CLI 自測。故目前能力缺：真強制點、工單持久計數、結構指紋、fail-closed、trip 事件、解鎖/half-open、卡20 實際回放與真工單證據。",
+    "original_anchors": [
+      {
+        "file": "AES/src/aes/r21/controls.py",
+        "line_range": "1250, 1262-1285, 1356-1398",
+        "quote_or_close_paraphrase": "能力邊界：legacy FailureFamilyRegistry 存在，但限制 2、caller invariant/rule 名稱決定 family、request_patch 無現行呼叫者。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY_GAP"
+      },
+      {
+        "file": "AES/src/aes/p2/p1_wiring.py",
+        "line_range": "333-391 (HEAD 5556779)",
+        "quote_or_close_paraphrase": "能力邊界：wave2_review_gate 是 library helper，回傳 receipt 但非強制 action gate，未接 request_patch。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY_GAP"
+      },
+      {
+        "file": "AES/src/aes/p2/p2_cli.py",
+        "line_range": "289-290, 318-430 (HEAD 5556779)",
+        "quote_or_close_paraphrase": "能力邊界：p1-gate 是 CLI 自測，temp repo+temp state+合成 finding；不是真工單入口。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY_GAP"
+      },
+      {
+        "file": "CARD21-B-LEDGER-2026-12-29/queues/MAKER-INPUT-QUEUE.tsv",
+        "line_range": "1-68",
+        "quote_or_close_paraphrase": "卡21 已落盤 MAKER 輸入佇列 67 資料列（header line 1 + 67 rows），可作為『只登記 MAKER』的原件載體，但這不是本票施工或 Muse 報告本體。",
+        "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+      }
+    ]
+  }
+},
+  "call_graph": {
+  "method": "Read-only Python/PowerShell call-site scan of AES/src, AES/scripts and AES/tests, plus git show HEAD baseline comparison; generated plugin-dist/release excluded. Searched request_patch(, wave2_review_gate(, _p1_gate( with whitespace tolerance.",
+  "baseline_head_commit": "55567798311b5acc7dff3af5e009232a58eb5456",
+  "snapshot_basis": "Baseline call graph is from HEAD 5556779 and initial working-tree reads (p1_wiring.py=455 lines, p2_cli.py=539 lines, controls.py=2992 lines) before concurrent WIP edits. HEAD has no circuit_breaker.py / repair_harness.py / work_order_repair_harness.py.",
+  "request_patch_callers": [
+    {
+      "file": "AES/src/aes/r21/controls.py",
+      "line": 1356,
+      "kind": "definition_only",
+      "production_caller": false,
+      "note": "No other hits in AES/src or AES/scripts."
+    },
+    {
+      "file": "AES/tests/test_closed_schemas.py",
+      "line": 284,
+      "kind": "test_only",
+      "production_caller": false
+    },
+    {
+      "file": "AES/tests/test_closed_schemas.py",
+      "line": 285,
+      "kind": "test_only",
+      "production_caller": false
+    },
+    {
+      "file": "AES/tests/test_closed_schemas.py",
+      "line": 286,
+      "kind": "test_only",
+      "production_caller": false
+    },
+    {
+      "file": "AES/tests/test_closed_schemas.py",
+      "line": 292,
+      "kind": "test_only",
+      "production_caller": false
+    },
+    {
+      "file": "AES/tests/test_failure_family.py",
+      "line": 134,
+      "kind": "test_only",
+      "production_caller": false
+    },
+    {
+      "file": "AES/tests/test_failure_family.py",
+      "line": 135,
+      "kind": "test_only",
+      "production_caller": false
+    },
+    {
+      "file": "AES/tests/test_failure_family.py",
+      "line": 136,
+      "kind": "test_only",
+      "production_caller": false
+    },
+    {
+      "file": "AES/tests/test_failure_family.py",
+      "line": 263,
+      "kind": "test_only",
+      "production_caller": false
+    },
+    {
+      "file": "AES/tests/test_failure_family.py",
+      "line": 264,
+      "kind": "test_only",
+      "production_caller": false
+    }
+  ],
+  "request_patch_production_caller_count": 0,
+  "wave2_review_gate_callers": [
+    {
+      "file": "AES/src/aes/p2/p1_wiring.py",
+      "line": 333,
+      "kind": "definition",
+      "production_caller": false
+    },
+    {
+      "file": "AES/src/aes/p2/p2_cli.py",
+      "line": 414,
+      "kind": "diagnostic_self_test_only_inside__p1_gate",
+      "production_caller": false,
+      "note": "Hard-coded synthetic finding ADV-1; family_path under tempfile.TemporaryDirectory; not fed by a work order."
+    },
+    {
+      "file": "AES/tests/test_p2_p1_wiring.py",
+      "line": 177,
+      "kind": "test_only",
+      "production_caller": false
+    },
+    {
+      "file": "AES/tests/test_p2_p1_wiring.py",
+      "line": 181,
+      "kind": "test_only",
+      "production_caller": false
+    },
+    {
+      "file": "AES/tests/test_p2_p1_wiring.py",
+      "line": 183,
+      "kind": "test_only",
+      "production_caller": false
+    },
+    {
+      "file": "AES/tests/test_p2_p1_wiring.py",
+      "line": 187,
+      "kind": "test_only",
+      "production_caller": false
+    }
+  ],
+  "wave2_review_gate_production_caller_count": 0,
+  "wave2_review_gate_non_test_helpers_are_self_test_only": true,
+  "p1_gate_callers": [
+    {
+      "file": "AES/src/aes/p2/p2_cli.py",
+      "line": 318,
+      "kind": "definition",
+      "production_caller": false
+    },
+    {
+      "file": "AES/src/aes/p2/p2_cli.py",
+      "line": 290,
+      "kind": "cli_command_dispatch_self_test_only",
+      "production_caller": false,
+      "note": "Only reached through aes p2 p1-gate; constructs temp fixtures and returns self-test result."
+    },
+    {
+      "file": "AES/src/aes/p2/cli_catalog.py",
+      "line": 140,
+      "kind": "documentation_catalog_only",
+      "production_caller": false
+    }
+  ],
+  "p1_gate_production_caller_count": 0,
+  "scripts_caller_counts": {
+    "request_patch": 0,
+    "wave2_review_gate": 0,
+    "_p1_gate": 0
+  },
+  "tests_caller_counts": {
+    "request_patch": 9,
+    "wave2_review_gate": 4,
+    "_p1_gate": 0
+  },
+  "fake_completion_conclusion": "At baseline (HEAD 5556779 and initial working tree), P2 claim that AE-P1-02 Wave2 is 'wired' is not true as work-order integration: request_patch has zero production callers (tests only), wave2_review_gate is only called from CLI synthetic _p1_gate self-test plus tests, and _p1_gate is a temporary-fixture self-test with no work-order/action input. There is no harness patch-entry admission, no persistent work-order counter, no trip event, and no unlock path. This is a verified fake-completion-class gap for Card48 scope.",
+  "anchors": [
+    {
+      "file": "AES/src/aes/r21/controls.py",
+      "line_range": "1249-1251, 1356-1398, 1400-1467",
+      "quote_or_close_paraphrase": "FAMILY_LIMIT = 2；request_patch(family_id, instance_id) 只在 escalated 或每 instance 已用 2 次時拒絕，未見工單持久狀態或真正修補入口。",
+      "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+    },
+    {
+      "file": "AES/src/aes/p2/p1_wiring.py",
+      "line_range": "333-391 (HEAD 5556779; initial working-tree read)",
+      "quote_or_close_paraphrase": "wave2_review_gate 接收 findings，執行 SeverityEvaluator、legacy FailureFamilyRegistry.observe、可選 family_state_path、fuzz；回傳 errors/receipt，但不呼叫 request_patch，也不執行任何修補 action。",
+      "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+    },
+    {
+      "file": "AES/src/aes/p2/p2_cli.py",
+      "line_range": "318-430 (HEAD 5556779; initial working-tree read)",
+      "quote_or_close_paraphrase": "_p1_gate 建立 TemporaryDirectory、暫存 mini git repo，於 line 413 family_path=Path(td)/'family-state.json'，line 414 以硬編碼合成 finding ADV-1 呼叫 wave2_review_gate；回傳自測結果，沒有工單目錄輸入或持久狀態。",
+      "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+    },
+    {
+      "file": "AES/src/aes/p2/p2_cli.py",
+      "line_range": "289-290, 318-524 (HEAD 5556779; initial working-tree read)",
+      "quote_or_close_paraphrase": "命令 p1-gate 只分派到 _p1_gate；_p1_gate 是內部自我測試流程（temp repo、temp anchors、self-test receipt、wave2 selftest、BudgetGate、item verifier），未接受真實 work order findings 或 patch action。",
+      "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+    },
+    {
+      "file": "AES/src/aes/p2/cli_catalog.py",
+      "line_range": "140-143",
+      "quote_or_close_paraphrase": "p1-gate 出現在 CLI 範例目錄：usage 'aes p2 p1-gate --check all --root AES'；目錄本身不是呼叫路徑。",
+      "readback_result": "READ_BACK_VERIFIED_PRIMARY"
+    }
+  ],
+  "search_receipt": {
+    "search_roots": [
+      "AES/src",
+      "AES/scripts",
+      "AES/tests"
+    ],
+    "baseline_head_commit": "55567798311b5acc7dff3af5e009232a58eb5456",
+    "baseline_head_file_sha256": {
+      "src/aes/p2/p1_wiring.py": "ab5695d35eebe9f375e8c6268254d4c426d490b92f3ecc3bbd117efe7be21852",
+      "src/aes/p2/p2_cli.py": "abf1e78479c024cb283ea2c917687553b83a0cf905bedef4ca1532264c8ac37d",
+      "src/aes/r21/controls.py": "51a61d9f6db6eda19762d15878d2f2f83d77d459b4b6fa901a7a89c9db3c84da",
+      "src/aes/r21/policy_runtime.py": "d6fae32a6d057db8acc0f991bc3157f0c3a04d2d649ba64d16335b8cd227ded5"
+    },
+    "src_and_scripts_hits": {
+      "request_patch(": [
+        {
+          "file": "AES/src/aes/r21/controls.py",
+          "line": 1356,
+          "kind": "definition_only"
+        }
+      ],
+      "wave2_review_gate(": [
+        {
+          "file": "AES/src/aes/p2/p1_wiring.py",
+          "line": 333,
+          "kind": "definition"
+        },
+        {
+          "file": "AES/src/aes/p2/p2_cli.py",
+          "line": 414,
+          "kind": "diagnostic_self_test_only_inside__p1_gate"
+        }
+      ],
+      "_p1_gate(": [
+        {
+          "file": "AES/src/aes/p2/p2_cli.py",
+          "line": 290,
+          "kind": "command_dispatch_self_test_only"
+        },
+        {
+          "file": "AES/src/aes/p2/p2_cli.py",
+          "line": 318,
+          "kind": "definition"
+        }
+      ]
+    },
+    "scripts_hits": {
+      "request_patch(": [],
+      "wave2_review_gate(": [],
+      "_p1_gate(": []
+    },
+    "tests_hits": {
+      "request_patch(": [
+        "AES/tests/test_closed_schemas.py:284",
+        "AES/tests/test_closed_schemas.py:285",
+        "AES/tests/test_closed_schemas.py:286",
+        "AES/tests/test_closed_schemas.py:292",
+        "AES/tests/test_failure_family.py:134",
+        "AES/tests/test_failure_family.py:135",
+        "AES/tests/test_failure_family.py:136",
+        "AES/tests/test_failure_family.py:263",
+        "AES/tests/test_failure_family.py:264"
+      ],
+      "wave2_review_gate(": [
+        "AES/tests/test_p2_p1_wiring.py:177",
+        "AES/tests/test_p2_p1_wiring.py:181",
+        "AES/tests/test_p2_p1_wiring.py:183",
+        "AES/tests/test_p2_p1_wiring.py:187"
+      ],
+      "_p1_gate(": []
+    }
+  },
+  "working_tree_observation": {
+    "observed_at_utc": "2026-12-29T14:22:43.220790Z",
+    "status": "CONCURRENT_UNSEALED_WORKTREE_CHANGES_OBSERVED_NOT_USED_AS_ORIGINAL_EVIDENCE",
+    "note": "During this audit another lane/process modified/created working-tree files; these are not in HEAD 5556779 and are not part of original source comparison or proof of Card48 completion.",
+    "current_src_scripts_callers": {
+      "request_patch": [
+        {
+          "file": "AES/src/aes/r21/controls.py",
+          "line": 1356,
+          "text": "def request_patch(self, family_id, instance_id):"
+        }
+      ],
+      "wave2_review_gate": [
+        {
+          "file": "AES/src/aes/p2/p1_wiring.py",
+          "line": 334,
+          "text": "def wave2_review_gate("
+        },
+        {
+          "file": "AES/src/aes/p2/p2_cli.py",
+          "line": 515,
+          "text": "wf = wiring.wave2_review_gate([{"
+        },
+        {
+          "file": "AES/src/aes/p2/p2_cli.py",
+          "line": 531,
+          "text": "wf_blocked = wiring.wave2_review_gate("
+        }
+      ],
+      "_p1_gate": [
+        {
+          "file": "AES/src/aes/p2/p2_cli.py",
+          "line": 291,
+          "text": "return _p1_gate(opts, argv, workspace_root)"
+        },
+        {
+          "file": "AES/src/aes/p2/p2_cli.py",
+          "line": 419,
+          "text": "def _p1_gate(opts: dict[str, Any], argv: list[str], workspace_root: Path) -> dict[str, Any]:"
+        }
+      ]
+    },
+    "observed_file_sha256": {
+      "AES/src/aes/p2/p1_wiring.py": "bc8281a56ccc479a3aedaa548ea67e0de36beb76b5e9de144b3f7eb1d5aa7e82",
+      "AES/src/aes/p2/p2_cli.py": "c792e18c652fa7106a44c5ef6f42cebfffa48501219fb752c3a31e37af5951de",
+      "AES/src/aes/p2/circuit_breaker.py": "8af5e99eef7066cd2934d6b6e3e45cfbfd9c476dc87c920703049a6160f330d1",
+      "AES/src/aes/p2/repair_harness.py": "31393de65accafc8304c61e33bb87061adc51af4fbe4407e8eaf0f61cb6899d1",
+      "AES/scripts/work_order_repair_harness.py": "58752b05b2b35dc9a0cf829a1f775d12b30f9f897525a411fb7d1f4a248d9921",
+      "AES/src/aes/r21/controls.py": "51a61d9f6db6eda19762d15878d2f2f83d77d459b4b6fa901a7a89c9db3c84da"
+    },
+    "disposition": "EXCLUDE_FROM_ORIGINAL_ANCHORS_AND_UNVERIFIED_UNTIL_SEALED_AND_REVIEWED"
+  }
+},
+  "reconciliation_rows": [
+    {
+      "claim_id": "R-001",
+      "claim_or_source": "Legacy Wave2 threshold: same-family consecutive blocking >=2 triggers escalation and no third per-instance patch.",
+      "source_type": "PRIMARY",
+      "anchor": "source/AUDIT/AES工程收斂與鏈路優化_CKRS鑑定_2026-12-26.md:60-65,99; AES/evidence/r21/AMBP/r21/evidence/sources/25-ARCHITECTURE_CONTRACT.md:119-124; AES/src/aes/r21/controls.py:1250,1324; AES/src/aes/r21/policy_runtime.py:2152-2154,2187",
+      "verified": "VERIFIED",
+      "conflict_or_supersede": "Original threshold >=2 / FAMILY_LIMIT=2 is explicitly superseded for Card48 by Owner 2026-12-29 threshold >=3; old text retained as historical original, not active spec.",
+      "disposition": "SUPERSEDED_THRESHOLD_>=2_BY_OWNER_>=3",
+      "notes": "Old architecture contract says family_id is rule/invariant ID, not message hash; card48 must further harden against renaming."
+    },
+    {
+      "claim_id": "R-002",
+      "claim_or_source": "Owner 2026-12-29 sets threshold to same blocking_id >=3 rounds, superseding >=2 / FAMILY_LIMIT=2, and specifies trip-after flow.",
+      "source_type": "USER_DIRECTIVE",
+      "anchor": "construction/AES-CB01-2026-12-29/GOAL.md:7,13; construction/AES-CB01-2026-12-29/OWNER-TICKET-CARD48.md:9-10",
+      "verified": "VERIFIED",
+      "conflict_or_supersede": "Explicit supersede of old r21 >=2; also sets three trip conditions and deputy/chief/construction/second-seat + half-open unlock; no Owner ruling.",
+      "disposition": "ADOPT_AS_ACTIVE_CARD48_REQUIREMENT",
+      "notes": "Quoted original is owner-ticket summary of 2026-12-29 user message; read back verbatim."
+    },
+    {
+      "claim_id": "R-003",
+      "claim_or_source": "Baseline code still enforces FAMILY_LIMIT=2 in both controls.FailureFamilyRegistry and policy_runtime.FamilyBreaker (and runtime_loops uses policy family_limit).",
+      "source_type": "PRIMARY",
+      "anchor": "AES/src/aes/r21/controls.py:1250,1324; AES/src/aes/r21/policy_runtime.py:2152-2154,2187,2215; AES/src/aes/r21/runtime_loops.py:1899-1942",
+      "verified": "CONFLICT",
+      "conflict_or_supersede": "Code threshold 2 conflicts with Owner Card48 threshold >=3; three separate legacy breaker implementations also conflict with 'single mandatory point'.",
+      "disposition": "BLOCKING_GAP_DO_NOT_REUSE_UNMODIFIED",
+      "notes": "No production caller wires these to a harness patch action; tests only for FamilyBreaker/request_family_patch as verified by call search."
+    },
+    {
+      "claim_id": "R-004",
+      "claim_or_source": "P1 backlog marks AE-P1-02 DISPOSITIONED_P1 with residual NONE; P2 disposition audit says P1 helper existed only in r21 legacy tests.",
+      "source_type": "PRIMARY",
+      "anchor": "AES/AMBP/governance/P1-BACKLOG.tsv:3; AES/AMBP/governance/P1-P2-CLASSIFICATION.tsv:3; AES/evidence/p2/P1-DISPOSITION-AUDIT.json:5,13-16",
+      "verified": "VERIFIED",
+      "conflict_or_supersede": "Paper DISPOSITIONED_P1 status is superseded by P2 scope reconciliation finding no current wiring; P2 must-pass added wave2 controls.",
+      "disposition": "HISTORICAL_PAPER_STATUS_SUPERSEDED_BY_P2_GAP",
+      "notes": "The disposition audit's own status text admits P1 helper existed only in r21 legacy tests."
+    },
+    {
+      "claim_id": "R-005",
+      "claim_or_source": "P2 scope reconciliation/closeout claim: AE-P1-02 is wired in p1_wiring.closed_schema_gate/wave2_review_gate with negative mutants + fuzz tests.",
+      "source_type": "PRIMARY",
+      "anchor": "construction/AES-P2-UPGRADE-2026-12-29-01/SCOPE-RECONCILIATION.tsv:3; construction/AES-P2-UPGRADE-2026-12-29-01/CLOSEOUT-REPORT.md:12; AES/evidence/p2/P1-DISPOSITION-AUDIT.json:13-16",
+      "verified": "CONFLICT",
+      "conflict_or_supersede": "Contradicted by actual baseline call graph: no production caller of wave2_review_gate or request_patch; only synthetic CLI self-test and tests. 'Wired' is not end-to-end work-order wiring.",
+      "disposition": "REJECT_AS_TRUE_WORK_ORDER_WIRING; RECORD_AS_FAKE_COMPLETION_GAP",
+      "notes": "P2 CLOSEOUT line 12 earlier acknowledged P1 only had legacy helper/tests and not current CLI/gate; P2 fix closed helper existence, not harness admission."
+    },
+    {
+      "claim_id": "R-006",
+      "claim_or_source": "request_patch has no production caller in AES/src or AES/scripts; only unit tests call it.",
+      "source_type": "PRIMARY",
+      "anchor": "AES/src/aes/r21/controls.py:1356; AES/tests/test_closed_schemas.py:284,285,286,292; AES/tests/test_failure_family.py:134,135,136,263,264; call_graph.search_receipt",
+      "verified": "VERIFIED",
+      "conflict_or_supersede": "None; directly proves absence of real patch-entry enforcement at baseline.",
+      "disposition": "BLOCKING_GAP_FOR_CARD48",
+      "notes": "AES/scripts has zero hits for request_patch(. 9 test calls total."
+    },
+    {
+      "claim_id": "R-007",
+      "claim_or_source": "wave2_review_gate is called in production source only by p2_cli._p1_gate self-test, not by any work-order review harness.",
+      "source_type": "PRIMARY",
+      "anchor": "AES/src/aes/p2/p1_wiring.py:333-391 (HEAD 5556779); AES/src/aes/p2/p2_cli.py:413-430 (HEAD 5556779); AES/tests/test_p2_p1_wiring.py:177,181,183,187",
+      "verified": "VERIFIED",
+      "conflict_or_supersede": "No real work-order input or action path; family_state_path is in TemporaryDirectory and input is hard-coded synthetic ADV-1.",
+      "disposition": "SELF_TEST_ONLY_NOT_REAL_WORK_ORDER_PATH",
+      "notes": "No AES/scripts callers; test calls are 4."
+    },
+    {
+      "claim_id": "R-008",
+      "claim_or_source": "p1-gate CLI exists and exercises closed_schema/wave2, budget, item-subject, three-site/review-harness checks.",
+      "source_type": "PRIMARY",
+      "anchor": "AES/src/aes/p2/p2_cli.py:289-290,318-524 (HEAD 5556779); AES/src/aes/p2/cli_catalog.py:140-143",
+      "verified": "VERIFIED",
+      "conflict_or_supersede": "It is a CLI diagnostic self-test: creates a temp git repo, temp anchors, temp family state, synthetic review finding; it is not invoked by a production harness and accepts no work-order findings/actions.",
+      "disposition": "SELF_TEST_ONLY_NOT_REAL_WORK_ORDER_PATH",
+      "notes": "No caller in AES/scripts or AES/tests; only CLI dispatch."
+    },
+    {
+      "claim_id": "R-009",
+      "claim_or_source": "Card20 ATTEMPT-05 was REJECT with blocking_count=1, same B-05 family; round-4 whitelist failed on policy synonyms/translations, obfuscated targets, arbitrary Chinese prefix injection.",
+      "source_type": "PRIMARY",
+      "anchor": "C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/attempts/ATTEMPT-05/INDEPENDENT-SECOND-SEAT-REVIEW.json:12-13,38-39,46,181; C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/B05-BLOCKING-TRAJECTORY.json:12",
+      "verified": "VERIFIED",
+      "conflict_or_supersede": "No supersede; evidence of repeated same-family failure after round-4 fix; supports non-convergent wordlist pain and mechanism-level requirement.",
+      "disposition": "USE_AS_CARD48_REPLAY_AND_FAMILY_FINGERPRINT_EVIDENCE",
+      "notes": "68 raw / 60 combined fail-open probes recorded; root causes closed token list and arbitrary Chinese canonical prefix."
+    },
+    {
+      "claim_id": "R-010",
+      "claim_or_source": "Card20 ATTEMPT-06 was REJECT with blocking_count=1, same B-05; round-5 normalization/synonym/prefix fix still failed on punctuated Chinese terms, invisibles, homoglyphs, natural synonyms, simplified variants, purpose synonyms.",
+      "source_type": "PRIMARY",
+      "anchor": "C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/attempts/ATTEMPT-06/INDEPENDENT-SECOND-SEAT-REVIEW.json:12-13,38-39,217,665; C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/RCA-FIX-LOG-ROUND6.json:11,14-15",
+      "verified": "VERIFIED",
+      "conflict_or_supersede": "No supersede; evidence that extension of term/Unicode lists did not close family.",
+      "disposition": "USE_AS_CARD48_REPLAY_AND_FAMILY_FINGERPRINT_EVIDENCE",
+      "notes": "Round-5 RCA logs describe expanded Chinese/English term lists and normalization; attempt-06 still fail-open."
+    },
+    {
+      "claim_id": "R-011",
+      "claim_or_source": "Card20 ATTEMPT-07 was REJECT with blocking_count=1, same B-05; round-6 broad roots still failed on mixed CJK variants, leet, unmapped homoglyphs, natural synonyms, purpose synonyms (10,575/25,700 fail-open).",
+      "source_type": "PRIMARY",
+      "anchor": "C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/attempts/ATTEMPT-07/INDEPENDENT-SECOND-SEAT-REVIEW.json:12-13,34-35,42,968; C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/RCA-FIX-LOG-ROUND7.json:11,14-15",
+      "verified": "VERIFIED",
+      "conflict_or_supersede": "No supersede; further confirms wordlist/root expansion failure.",
+      "disposition": "USE_AS_CARD48_REPLAY_AND_FAMILY_FINGERPRINT_EVIDENCE",
+      "notes": "RCA round7 replaced narrow term lists with broad concept roots; still same B-05."
+    },
+    {
+      "claim_id": "R-012",
+      "claim_or_source": "Card20 ATTEMPT-08 was REJECT with blocking_count=1, same B-05; exact policy term 帳密, mixed CJK variants, NFKC-order sigma, natural EN/ZH synonyms, purpose synonyms fail open.",
+      "source_type": "PRIMARY",
+      "anchor": "C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/attempts/ATTEMPT-08/INDEPENDENT-SECOND-SEAT-REVIEW.json:20-21,26-27,34,685; C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/RCA-FIX-LOG-ROUND8.json:6",
+      "verified": "VERIFIED",
+      "conflict_or_supersede": "No supersede; same B-05 family remains.",
+      "disposition": "USE_AS_CARD48_REPLAY_AND_FAMILY_FINGERPRINT_EVIDENCE",
+      "notes": "Round8 logs note attempt-08 process errored before writing a verdict; controller was broadened and fresh attempt-08 was run; attempt-08 then REJECT."
+    },
+    {
+      "claim_id": "R-013",
+      "claim_or_source": "Card20 ATTEMPT-09 was REJECT with blocking_count=1, same B-05; unmapped Unicode homoglyphs/diacritics, symbol leet, traditional CJK, EN/ZH synonyms fail open.",
+      "source_type": "PRIMARY",
+      "anchor": "C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/attempts/ATTEMPT-09/INDEPENDENT-SECOND-SEAT-REVIEW.json:13-14,39-40,132,1058; C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/RCA-FIX-LOG-ROUND10.json:11,14-15",
+      "verified": "VERIFIED",
+      "conflict_or_supersede": "No supersede; same B-05.",
+      "disposition": "USE_AS_CARD48_REPLAY_AND_FAMILY_FINGERPRINT_EVIDENCE",
+      "notes": "Round10 expanded NFKC+NFKD, confusables, leet, CJK traditional mappings and stems; attempt-10 still failed."
+    },
+    {
+      "claim_id": "R-014",
+      "claim_or_source": "Card20 ATTEMPT-10 was REJECT with blocking_count=1, same B-05; additional ASCII/extended Latin confusables, new leet, CJK natural synonyms, EN/ZH synonyms/inflections fail open.",
+      "source_type": "PRIMARY",
+      "anchor": "C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/attempts/ATTEMPT-10/INDEPENDENT-SECOND-SEAT-REVIEW.json:21-22,30-31,1319; C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/B05-BLOCKING-TRAJECTORY.json:17",
+      "verified": "VERIFIED",
+      "conflict_or_supersede": "No supersede; same B-05 after ten attempts; owner supplement then mandates mechanism-level default-deny.",
+      "disposition": "USE_AS_CARD48_REPLAY_AND_FAMILY_FINGERPRINT_EVIDENCE",
+      "notes": "14/14 representative combined full-triplet claims and 14/14 purpose probes still allowed; state REFERENCE_QUALIFIED_ACTIVE with 127 labels."
+    },
+    {
+      "claim_id": "R-015",
+      "claim_or_source": "Card20 attempts 05-10 are six consecutive same-B-05 REJECTs whose fixes were wordlist/synonym/Unicode/leet/variant expansions rather than a mechanism-level gate-order change; Owner supplement at same blocking ID >=3 forbids wordlist expansion as a fix.",
+      "source_type": "PRIMARY",
+      "anchor": "C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/B05-BLOCKING-TRAJECTORY.json:7-21; C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/RCA-FIX-LOG-ROUND5.json:14; C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/RCA-FIX-LOG-ROUND6.json:14-15; C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/RCA-FIX-LOG-ROUND7.json:14-15; C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/RCA-FIX-LOG-ROUND9.json:14-17; C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/RCA-FIX-LOG-ROUND10.json:14-15; C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/RCA-FIX-LOG-ROUND11.json:4-5,11",
+      "verified": "VERIFIED",
+      "conflict_or_supersede": "Confirmed '換詞不換族': all six attempts keep same B-05 family with expanding synonym/homoglyph/leet/CJK coverage; round11 root cause records gate-order inversion and declares wordlist expansion non-convergent; owner supplement requires default-deny structural whitelist.",
+      "disposition": "ADOPT_AS_PRIMARY_PAIN_EVIDENCE; DESIGN_FAMILY_FINGERPRINT_TO_NOT_RESET_ON_RENAME",
+      "notes": "RCA-FIX-LOG-ROUND8 line6 adds note of reviewer crash; still no mechanism fix until post-attempt-10 supplement/round11."
+    },
+    {
+      "claim_id": "R-016",
+      "claim_or_source": "The first four card20 rounds included genuine structural/implementation repairs, not only word substitution, but they did not close B-05 and must not be miscounted as trip-triggering recurrence in Card48 replay.",
+      "source_type": "PRIMARY",
+      "anchor": "C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/RCA-FIX-LOG.json:15-69; C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/RCA-FIX-LOG-ROUND2.json:14-34; C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/RCA-FIX-LOG-ROUND3.json:11-15; C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/RCA-FIX-LOG-ROUND4.json:11-15; C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review/attempts/ATTEMPT-05/INDEPENDENT-SECOND-SEAT-REVIEW.json:46",
+      "verified": "VERIFIED",
+      "conflict_or_supersede": "Verified as relative history: round1 fixed 7 initial blockers (scope partition, fixture, expansion scope, claim triplet, forbidden text, label integrity, recovery gate); round2 removed word-boundary assumptions/clause split; round3 replaced patch-style negation with fail-closed sentence validator; round4 replaced closed-cue heuristic with whole-claim whitelist. Still, B-05 remained open at attempt 4/5, so 'true structural repair' is not equivalent to closure.",
+      "disposition": "USE_AS_NON_FALSE_TRIP_REPLAY_CONTROL; DO_NOT_CITE_AS_CARD48_COMPLETION",
+      "notes": "ATTEMPT-05 summary line 46 says round 4 closed every previously known family but fresh probes still failed open."
+    },
+    {
+      "claim_id": "R-017",
+      "claim_or_source": "Card21 PATCH_BASE currently has exactly 4 rows and all are already classified PATCH_BASE / repaired in Card21: HCS-S6-012, HCS-S6-040, HCS-S6-046, HCS-S8-012.",
+      "source_type": "PRIMARY",
+      "anchor": "CARD21-B-LEDGER-2026-12-29/211-ROW-MAP.tsv:90,118,186,210; CARD21-B-LEDGER-2026-12-29/CLOSEOUT-REPORT.md:29-33,98-107; CARD21-B-LEDGER-2026-12-29/BASELINE-PATCH-GATE-PLAN.json:74-81",
+      "verified": "VERIFIED",
+      "conflict_or_supersede": "Card21 already closed and sealed these as FAKE_COMPLETION repairs on subject 21c079d2; Card48 must reference them, not re-open/rewrite them or double-write Card21 ledger.",
+      "disposition": "REFERENCE_ONLY_DO_NOT_DOUBLE_WRITE",
+      "notes": "Card21 closeout: 48 negative-matrix cells, mutation 3/3; subject moved 34feeb09 -> 21c079d2 (1130 files)."
+    },
+    {
+      "claim_id": "R-018",
+      "claim_or_source": "Card21 no-double-write and subject/ledger boundary: Card48 must not double-write Card21 B ledger or modify Card21 subject artifacts; edits to AES produce subject changes requiring delta/rebind.",
+      "source_type": "USER_DIRECTIVE",
+      "anchor": "construction/AES-CB01-2026-12-29/GOAL.md:17; construction/AES-CB01-2026-12-29/OWNER-TICKET-CARD48.md:7; CARD21-B-LEDGER-2026-12-29/WRITE-SET-DECLARATION.json:2-34,47-56; CARD21-B-LEDGER-2026-12-29/CLOSEOUT-REPORT.md:137-142",
+      "verified": "VERIFIED",
+      "conflict_or_supersede": "Card21 write set is scoped to Card21 ticket; Card48 GOAL line17 says other Wave2 three pieces register MAKER only and no double-write of Card21 B ledger. Card21 owner acceptance is TEST_ENV_ONLY and subject-bound.",
+      "disposition": "HARD_CONSTRAINT_FOR_CARD48",
+      "notes": "R1 itself only writes its two lane files."
+    },
+    {
+      "claim_id": "R-019",
+      "claim_or_source": "Card21 MAKER input queue is a real primary artifact: 67 rows (66 active + 1 withdrawn) and closeout says 67 input queue rows with one withdrawn boundary marker.",
+      "source_type": "PRIMARY",
+      "anchor": "CARD21-B-LEDGER-2026-12-29/queues/MAKER-INPUT-QUEUE.tsv:1-68; CARD21-B-LEDGER-2026-12-29/CLOSEOUT-REPORT.md:89-94",
+      "verified": "VERIFIED",
+      "conflict_or_supersede": "This is MAKER registration carrier evidence, not Card48 construction completion and not Muse report body.",
+      "disposition": "USE_FOR_MAKER_REGISTRATION_ANCHOR_ONLY",
+      "notes": "Header + 67 data rows verified by line count; do not treat as proof that MAKER implementation exists."
+    },
+    {
+      "claim_id": "R-020",
+      "claim_or_source": "Derivative claim: '1號看板' card faces for cards 48/46/47.",
+      "source_type": "DERIVATIVE",
+      "anchor": "No original card face located in authorized AES_Workspace or E12 & SUNF-VNMCE_Workspace searches; exact term 1號看板 returned 0 hits; card48/46/47 only appear as mentions in other primary documents.",
+      "verified": "UNVERIFIED",
+      "conflict_or_supersede": "No primary anchor for board card faces; cannot use as original source. Owner card48 ticket exists separately and is primary but not board face.",
+      "disposition": "UNVERIFIED_NOT_LOCATED",
+      "notes": "UNVERIFIED_NOT_LOCATED: 1號看板卡48/46/47 卡面未檢得；不得臆造卡面內容或回寫建議。"
+    },
+    {
+      "claim_id": "R-021",
+      "claim_or_source": "Derivative Muse CKRS report claim: 打地鼠復發鑑定.",
+      "source_type": "DERIVATIVE",
+      "anchor": "Exact phrase 打地鼠復發鑑定 returned 0 hits in authorized AES_Workspace/E12 roots; related primary Card20 originals exist at C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/track2-dual-promotion-amendment-2026-12-29/review (B05 trajectory and attempts 05-10).",
+      "verified": "UNVERIFIED",
+      "conflict_or_supersede": "No Muse report body located; primary Card20 evidence supports the phenomenon but is not the claimed Muse report.",
+      "disposition": "UNVERIFIED_NOT_LOCATED",
+      "notes": "UNVERIFIED_NOT_LOCATED: 不得把 Card20 原件冒充 Muse 報告本體。"
+    },
+    {
+      "claim_id": "R-022",
+      "claim_or_source": "Derivative Muse CKRS report claim: 補充版形狀與 MAKER 對帳.",
+      "source_type": "DERIVATIVE",
+      "anchor": "Exact phrase 補充版形狀 returned 0 hits; no Muse report body located. Related original (not Muse report): C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/baseline/NINE-DIM-BASELINE-v1.md:7-106, C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/delta/AMBP-DELTA-v0.1.md:113-122, and C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/ledger/FIX-SHAPE-AMENDMENTS.tsv:1-30.",
+      "verified": "UNVERIFIED",
+      "conflict_or_supersede": "Related GENIE-MAKER expansion baseline/delta exists but is not the Muse report body; it cannot be substituted for the unlocated derivative.",
+      "disposition": "UNVERIFIED_NOT_LOCATED; RELATED_ORIGINAL_REFERENCE_ONLY",
+      "notes": "UNVERIFIED_NOT_LOCATED: 磁碟僅檢得 GENIE-MAKER-EXPANSION-2026-12-29 相關原件，且其文件自述 Muse 初步報告本體 UNLOCATED（baseline/MUSE-APPENDIX-RECONCILIATION.md:3-4,13），不同於本衍生主張。"
+    },
+    {
+      "claim_id": "R-023",
+      "claim_or_source": "Derivative Muse CKRS report claim: 假完成級幫我選.",
+      "source_type": "DERIVATIVE",
+      "anchor": "Exact phrase 假完成級幫我選 returned 0 hits in authorized roots; no Muse report body located.",
+      "verified": "UNVERIFIED",
+      "conflict_or_supersede": "No primary anchor; Card48 GOAL/OWNER TICKET are separate primary user directives and do not contain that report statement.",
+      "disposition": "UNVERIFIED_NOT_LOCATED",
+      "notes": "UNVERIFIED_NOT_LOCATED: 不得臆造報告內容。"
+    },
+    {
+      "claim_id": "R-024",
+      "claim_or_source": "Derivative Muse CKRS report claim: 艦隊副手外部 RCA 機制.",
+      "source_type": "DERIVATIVE",
+      "anchor": "Exact phrase 艦隊副手外部 RCA matched only related GENIE-MAKER originals, not a Muse report body: C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/baseline/NINE-DIM-BASELINE-v1.md:77 (ND-R7-007) and C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/delta/AMBP-DELTA-v0.1.md:119 (D-17).",
+      "verified": "UNVERIFIED",
+      "conflict_or_supersede": "The phrase appears in a different primary context (MAKER nine-dim check gate returning quality dispute to fleet deputy external RCA), not in a located Muse report; cannot merge findings.",
+      "disposition": "UNVERIFIED_NOT_LOCATED_AS_MUSE_REPORT; RELATED_ORIGINAL_NOT_SUBSTITUTE",
+      "notes": "UNVERIFIED_NOT_LOCATED: Muse 報告本體未檢得；相關原件僅記錄不同語境的艦隊副手外部 RCA 條款。"
+    },
+    {
+      "claim_id": "R-025",
+      "claim_or_source": "Related original located: GENIE-MAKER-EXPANSION-2026-12-29 baseline/delta (nested under E12 SWNF_Workspace), not Muse report body and not Card48 original.",
+      "source_type": "PRIMARY",
+      "anchor": "C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/GOAL.md:8,12,19,21,25; C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/baseline/NINE-DIM-BASELINE-v1.md:7-14,77,94,104-106; C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/delta/AMBP-DELTA-v0.1.md:84-88,113-122; C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/baseline/MUSE-APPENDIX-RECONCILIATION.md:3-4,13-19; C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/ledger/FIX-SHAPE-AMENDMENTS.tsv:1-30",
+      "verified": "VERIFIED",
+      "conflict_or_supersede": "This is a different expansion ticket; do not treat as Card48 implementation evidence or as Muse report body. It confirms nine-dim baseline 9/9 at its own scope, MAKER gate, card46/48 subject rebind, and that a different Muse report was unlocated in its own audit.",
+      "disposition": "REFERENCE_ONLY_NOT_SUBSTITUTE",
+      "notes": "Path is C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/...; top-level C:/Projects/Agent_Workspace/SWNF_Workspace was absent."
+    },
+    {
+      "claim_id": "R-026",
+      "claim_or_source": "Working-tree observation: untracked files and modified p1_wiring/p2_cli appeared during audit; these are not baseline originals and are not proof of Card48 completion.",
+      "source_type": "PRIMARY",
+      "anchor": "AES/src/aes/p2/circuit_breaker.py; AES/src/aes/p2/repair_harness.py; AES/scripts/work_order_repair_harness.py; AES/src/aes/p2/p1_wiring.py; AES/src/aes/p2/p2_cli.py (working tree observed 2026-12-29T14:22:43.220790Z, not in HEAD 5556779)",
+      "verified": "CONFLICT",
+      "conflict_or_supersede": "Concurrent WIP changes conflict with baseline snapshot; must not be counted as original evidence until sealed and reviewed.",
+      "disposition": "EXCLUDE_FROM_ORIGINAL_ANCHORS; REVALIDATE_AFTER_SEAL",
+      "notes": "Current worktree call scan captured in call_graph.working_tree_observation; this audit's baseline findings remain those of HEAD 5556779."
+    }
+  ],
+  "design_three_questions": {
+  "q1_single_enforcement_point": {
+    "question": "建議唯一強制點（harness 修補入口或 review gate），需說明無繞過理由",
+    "recommendation": "建議落在 harness 的修補入口：所有 work-order 修補 action 被呼叫前，由同一個 admission 函式同步查持久 breaker state；review gate 只作結果記錄/回饋(state input)，不得作為唯一 enforcement。",
+    "why_not_review_gate_alone": "Baseline call graph proves wave2_review_gate is only called from a CLI self-test and tests; review gate is a checker/receipt generator, not the code that executes patch actions. A gate that is not on every action path can be skipped. The action executor is the only place that can guarantee 'no patch action if tripped'.",
+    "no_bypass_argument": [
+      "唯一的 action 執行函式把 callable action 當參數傳入，先呼叫 breaker admission；只有 admitted.allowed is True 才執行 action。任何 caller 不得拿到/自行執行 action 的旁路入口；CLI、subagent wrapper、repair harness 都只呼叫這個入口。",
+      "admission 與 action invocation 在同一個同步函式內，且必須在 action 前完成；admission 例外/逾時/空回傳/狀態檔損毀一律 fail-closed，回傳 denied 並記錄，默認不執行。",
+      "work-order state 以 work_order_dir 下單一 canonical 檔（或受控單一狀態）持久化，寫入時採原子替換 + digest/version；讀不到或 digest 不符即 deny，不能把缺失當 0。",
+      "admission 記錄 action_id/strategy_class 與 blocking_id/family_fingerprint 綁定；一次 admission 只能消費一次，action 執行前再驗 receipt/epoch，防止重放或拿舊 healed state 繞過。",
+      "驗收用 call-surface 掃描確認 AES/src、AES/scripts 無第二個直接執行 repair action 的入口；mutation test 把 admission 呼叫拿掉時 trip scenario 必須轉紅，還原轉綠。",
+      "邊界說明：這能不讓正常/程式內呼叫繞過，但若某 agent 擁有 OS 直接寫檔權限，純 library 檢查點不能阻止其直接改檔；若要把『無繞過』擴到宿主層，必須另外以 sandbox/檔案權限/派工政策禁止直接寫入，不能假稱 library 已覆蓋。"
+    ],
+    "reuse_note": "沿用既有 state 載體與本地原子 IO，不新增第二 scheduler/daemon；若要跨房可讀，單一 work_order_dir 狀態為 canonical，其他房只讀或以 append receipt 投影，不建立第二真相。"
+  },
+  "q2_family_fingerprint": {
+    "question": "family_fingerprint 應納入/排除哪些結構欄位才能換名不重置",
+    "design_principle": "用 canonical structural tuple + immutable registry-resolved predicate digest 做 SHA-256，不信任 caller 自報 title/name/ID 字串。ID/名稱改寫只能作 alias，必須解析回同一 canonical family；解析不到時 fail-closed 進 QUARANTINE，不得自動開新 family。",
+    "include": [
+      {
+        "field": "canonical_contract_ref",
+        "why": "由 frozen registry/AST 解析出的 contract/invariant 不變識別（不是 caller 給的顯示名稱）；alias 表只能映射，不能新增 identity。"
+      },
+      {
+        "field": "canonical_invariant_digest",
+        "why": "對 invariant predicate/check 的規範化 AST/結構式子表示做 hash；改名或重排不改變語義 digest。"
+      },
+      {
+        "field": "control_point",
+        "why": "強制點所在階段/函式邊界（如 harness patch admission、review ingest、claim validation），避免同缺陷在不同 gate 被拆成新族。"
+      },
+      {
+        "field": "defect_class",
+        "why": "封閉 enum（FAIL_OPEN、FALSE_PASS、SKIP、DOWNGRADE、NO_PERSISTENCE、UNGUARDED_ENTRY 等）；不因 severity 標籤改變。"
+      },
+      {
+        "field": "failure_mode_or_violation_shape",
+        "why": "封閉結構分類（例如 gate_order_inversion、closed_denylist_unknown_allow、state_not_persisted、second_patch_path）；能讓 card20 attempts 05-10 的詞表擴充歸為同一族，而不是逐詞新族。"
+      },
+      {
+        "field": "protected_boundary",
+        "why": "安全/證據偽造/發布/憑證/真錢等 policy-protected 邊界；可由 policy 固定，不由施工方宣稱。"
+      },
+      {
+        "field": "affected_contract_surface",
+        "why": "規範化後的 package/contract/entry-point 與結構位置（可由 AST/IR 定位），不是檔名或行號。"
+      }
+    ],
+    "exclude": [
+      "message、title、summary、RCA 文字、同義詞/例句、任何自然語言描述",
+      "blocking_id（同號 >=3 是獨立計數維度；若放入 family_fingerprint 會讓換號重置族計數，反之亦然）",
+      "instance_id、round_id、ticket_id、work_order_id（可作存儲範圍/額外索引，不得用來改 family identity）",
+      "reviewer/author/person、時間戳、次數",
+      "severity label 或 downgrade disposition（嚴重度可被地板/裁決改動，不能改族）",
+      "caller 自由填的 rule_id/invariant_id 字串本身、顯示名稱、檔名、行號、commit hash、artifact/evidence digest（重構、重排版或修檔會變）",
+      "wordlist/範例清單、當前 probe 文案、固定句型"
+    ],
+    "alias_and_named_root_cause": "保留 append-only alias history：舊 ID→canonical family；審查命名機制根因後寫入 registry 的 canonical mechanism_root_cause_key（由裁決者/registry 產生，不是 caller 自由字串）。後續同 structural tuple 或 alias 指向同一 family 時一律合併計數；『命名根因後同族再重演 1 次』用此 canonical key + tuple 聯集判定。未知/無法解析者 fail-closed 隔離，不任意新族放行。",
+    "card20_implication": "Card20 attempts 05-10 的 synonym/homoglyph/leet/CJK/prefix 變體應被歸到同一個結構族（例如 gate-order inversion + closed-denylist fail-open at claim validation），而不是因詞表或例句不同而重置；前四輪的結構改造可記錄為不同結構事件，不應被誤判成同一族累積 trip 的 3 次。",
+    "note": "以上為建議設計，非基線已實作；基線 controls.derive_family_id 目前只拼 caller invariant_id/rule_id，是可改名重置的缺口。"
+  },
+  "q3_trip_executor_and_unlock": {
+    "question": "trip 後執行者與解鎖路徑如何落實",
+    "trip_conditions": [
+      "same blocking_id: blocking rounds >=3",
+      "after review has named a mechanism root cause: same family recurs once",
+      "two consecutive instance-patch rounds with blocking total not decreasing"
+    ],
+    "trip_execution": {
+      "detector": "harness admission checkpoint synchronously reads persisted state; if any condition true -> allowed=false, code CIRCUIT_BREAKER_TRIPPED; action callable not invoked.",
+      "state_write": "append immutable trip event + update state atomically under work_order_dir before returning deny; if write/read fails, fail-closed deny.",
+      "freeze": "freeze same-family instance patches; no third per-instance repair; existing non-trip work not silently erased.",
+      "event_required_fields": [
+        "work_order_id/ticket_id",
+        "blocking_id",
+        "family_fingerprint (and canonical mechanism key if named)",
+        "count_trajectory (round ids, blocking counts, previous strategy classes)",
+        "trigger_reason among the three conditions",
+        "evidence_bundle_path + evidence_bundle_sha256",
+        "allowed=false / action_not_executed=true",
+        "timestamp, state_version, claim_ceiling=TEST_ENV_ONLY",
+        "instruction: chief freezes same-family instance repair and dispatches deputy"
+      ],
+      "no_embedded_rca_template": "AES records event and routes; it does not embed diagnosis content or auto-write RCA template."
+    },
+    "post_trip_executors": [
+      "副手：診斷＋裁決（deputy diagnoses and issues structured ruling; not Owner）",
+      "總管：接收 trip event、凍結同族、轉派（chief routes and freezes; timeout reports, does not push Owner）",
+      "施工房：換機制/策略類別實作（construction room implements mechanism-level class fix, not instance wording/wordlist patch）",
+      "第二席：fresh-context 一輪審查驗收機制改造（second-seat reviews mechanism change）"
+    ],
+    "unlock_path": [
+      "Trip remains closed/hard-blocked until deputy ruling is returned and recorded (structured, digest-bound).",
+      "Construction room implements the mechanism/strategy-class change; strategy class must differ from the tripped strategy class (not just a new wordlist/example).",
+      "One round of fresh review passes the changed mechanism.",
+      "Enter HALF_OPEN only after above; run a pre-declared measurement/probe batch first; any probe failure -> return to TRIPPED, no silent allow.",
+      "Only after probe batch passes: record unlock receipt (deputy_ruling digest + strategy_change digest + review_pass digest + probe_batch digest + old/new strategy class + family fingerprint + timestamp), transition to normal/closed state; keep trip event/history immutable; subsequent same-family recurrence trips again immediately."
+    ],
+    "timeout_and_no_owner_push": "若副手/審查/探針逾時或未回傳：維持阻擋，寫入 timeout event，由總管呈報；不得自動解鎖、不得推 Owner 裁決。熔斷是強制換策略類別後續跑，不是停等授權；沒有固定輪次上限。",
+    "baseline_gap": "Baseline controls.clear_family 只檢查 caller 提供的 sealed replay/strategy receipts 後清零，未接 harness admission、未綁副手裁決/第二席/half-open probe，且沒有 trip event 或 timeout hold 流程。"
+  }
+},
+  "blocking_or_gaps": [
+  {
+    "id": "BG-01",
+    "severity": "BLOCKING_FOR_CARD48",
+    "summary": "P2 'wired' claim for AE-P1-02 is contradicted by call graph at baseline: no production caller of wave2_review_gate/request_patch; only synthetic CLI self-test and tests.",
+    "evidence": "call_graph.search_receipt and anchors; SCOPE-RECONCILIATION.tsv:3; P1-DISPOSITION-AUDIT.json:13-16"
+  },
+  {
+    "id": "BG-02",
+    "severity": "BLOCKING_FOR_CARD48",
+    "summary": "Owner threshold >=3 is not implemented in baseline code: controls.FAMILY_LIMIT=2 and policy_runtime.FamilyBreaker.FAMILY_LIMIT=2 remain; must not ship old threshold.",
+    "evidence": "GOAL.md:7,13; OWNER-TICKET-CARD48.md:10; controls.py:1250,1324; policy_runtime.py:2152-2154,2187"
+  },
+  {
+    "id": "BG-03",
+    "severity": "BLOCKING_FOR_CARD48",
+    "summary": "No harness patch-entry enforcement at baseline: request_patch zero production callers; _p1_gate is CLI self-test; no second-unguarded-path audit yet.",
+    "evidence": "AES/src/aes/r21/controls.py:1356; AES/src/aes/p2/p2_cli.py:289-290,318-430; call_graph"
+  },
+  {
+    "id": "BG-04",
+    "severity": "BLOCKING_FOR_CARD48",
+    "summary": "No persistent work-order-dir dual-key state in baseline; current family state is in-memory or temp file under TemporaryDirectory; cross-session/cross-room not implemented or readback-verified.",
+    "evidence": "controls.py:1496-1529; p1_wiring.py:345-365 (HEAD); p2_cli.py:413-420 (HEAD)"
+  },
+  {
+    "id": "BG-05",
+    "severity": "BLOCKING_FOR_CARD48",
+    "summary": "No structural family_fingerprint in baseline: derive_family_id uses caller-supplied invariant_id/rule_id strings; rename can reset family; no canonical registry/alias mapping.",
+    "evidence": "controls.py:1262-1285; call_graph; card20 attempts 05-10"
+  },
+  {
+    "id": "BG-06",
+    "severity": "BLOCKING_FOR_CARD48",
+    "summary": "No fail-closed evaluator contract, structured trip event/evidence digest, or deputy/chief/construction/second-seat half-open unlock flow in baseline; clear_family is only manual receipt validation and unused in production.",
+    "evidence": "controls.py:1400-1467; GOAL.md:14; OWNER-TICKET-CARD48.md:9-10"
+  },
+  {
+    "id": "BG-07",
+    "severity": "EVIDENCE_GAP",
+    "summary": "UNVERIFIED_NOT_LOCATED derivative sources: 1號看板 cards 48/46/47 and Muse CKRS report bodies (four claims). Related GENIE-MAKER originals located but explicitly not substitutes.",
+    "evidence": "reconciliation_rows R-020..R-025; baseline/MUSE-APPENDIX-RECONCILIATION.md:3-4,13"
+  },
+  {
+    "id": "BG-08",
+    "severity": "CONSTRAINT",
+    "summary": "Card21 PATCH_BASE 4 rows are already repaired/closed under Card21 and Card21 B ledger/evidence must not be double-written by Card48; any AES change changes subject and requires delta/rebind, not reuse of old subject seals.",
+    "evidence": "211-ROW-MAP.tsv:90,118,186,210; CLOSEOUT-REPORT.md:29-33,98-107,137-142; GOAL.md:17"
+  },
+  {
+    "id": "BG-09",
+    "severity": "EVIDENCE_RISK",
+    "summary": "Concurrent unsealed working-tree changes observed during audit (new circuit_breaker/repair_harness/work_order script and modified p1_wiring/p2_cli) are not original baseline and cannot verify Card48 completion until sealed/reviewed.",
+    "evidence": "call_graph.working_tree_observation; HEAD 5556779"
+  },
+  {
+    "id": "BG-10",
+    "severity": "LIMITATION",
+    "summary": "Pure in-process/library checkpoint can prevent code-path bypass for work-order repairs, but cannot stop an actor with raw OS write permission; host-level no-bypass requires sandbox/file-permission/policy enforcement outside this checkpoint.",
+    "evidence": "design_three_questions.q1_no_bypass_argument; GOAL.md:11"
+  }
+],
+  "unverified_list": [
+  {
+    "item": "1號看板 卡48/46/47 卡面",
+    "status": "UNVERIFIED_NOT_LOCATED",
+    "search_note": "Exact term 1號看板 0 hits in authorized AES_Workspace / E12 & SUNF-VNMCE_Workspace searches; no board card face file found; card48/46/47 mentions in other documents are not card faces."
+  },
+  {
+    "item": "Muse CKRS 報告：打地鼠復發鑑定",
+    "status": "UNVERIFIED_NOT_LOCATED",
+    "search_note": "Exact phrase 0 hits; no Muse report body found; primary Card20 originals are related but not the Muse report."
+  },
+  {
+    "item": "Muse CKRS 報告：補充版形狀與 MAKER 對帳",
+    "status": "UNVERIFIED_NOT_LOCATED",
+    "search_note": "Exact phrase 補充版形狀 0 hits; related GENIE-MAKER expansion baseline/delta found under E12 SWNF_Workspace but not Muse report body."
+  },
+  {
+    "item": "Muse CKRS 報告：假完成級幫我選",
+    "status": "UNVERIFIED_NOT_LOCATED",
+    "search_note": "Exact phrase 0 hits; not located."
+  },
+  {
+    "item": "Muse CKRS 報告：艦隊副手外部 RCA 機制",
+    "status": "UNVERIFIED_NOT_LOCATED",
+    "search_note": "Exact phrase matches only related GENIE-MAKER expansion originals, not Muse report body."
+  }
+],
+  "read_only_attestation": {
+  "is_read_only": true,
+  "written_files": [
+    "construction/AES-CB01-2026-12-29/evidence/lanes/R1-SOURCE-AUDIT.json",
+    "construction/AES-CB01-2026-12-29/evidence/lanes/R1-SOURCE-AUDIT.md"
+  ],
+  "other_files_written_by_r1": [],
+  "source_mutations_by_r1": 0,
+  "program_code_changes_by_r1": 0,
+  "python_bytecode_written": false,
+  "execution_scope": "Only read-only file reads, text parsing, hashing, directory listing, and read-only git show/status/grep against HEAD; no repo test suite or code generator was run.",
+  "concurrent_changes_note": "Other lane/process changes appeared in the working tree during audit; R1 did not write them. All baseline claims are pinned to HEAD 55567798311b5acc7dff3af5e009232a58eb5456 and recorded line numbers."
+}
+}

@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "kind": "R58_MULTI_AGENT",
+  "formal": false,
+  "workers": [
+    {
+      "role": "worker",
+      "files": [
+        "src/pa_ases/doctor.py",
+        "tests/test_doctor.py",
+        "src/pa_ases/cli.py"
+      ],
+      "verified": "15 doctor tests after review fixes; real smoke all core checks ok"
+    },
+    {
+      "role": "worker",
+      "files": [
+        "scripts/check-plugin-drift.py",
+        "tests/test_plugin_drift.py"
+      ],
+      "verified": "7 drift tests; real cache comparison exit 2 with 6 changed files"
+    }
+  ],
+  "disjoint_write_scopes": true,
+  "integration": "Main wired versions, rebuilt packages/plugins, ran the full suite and the self-hosting DAG",
+  "limits": [
+    "two subagents, not a general scheduler"
+  ]
+}

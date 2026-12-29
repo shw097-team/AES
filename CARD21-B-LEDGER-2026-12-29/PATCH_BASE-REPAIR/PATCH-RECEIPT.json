@@ -1,0 +1,107 @@
+{
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "classification": "FAKE_COMPLETION",
+  "created_at": "2026-12-29T13:22:32Z",
+  "delta_revalidation_ref": "CARD21-B-LEDGER-2026-12-29/DELTA-REVALIDATION-RECEIPT.json",
+  "full_regression": {
+    "failed": 0,
+    "fifteen_f_green": true,
+    "ok": true,
+    "passed": 989,
+    "ref": "CARD21-B-LEDGER-2026-12-29/verification/FULL-PYTEST-SUMMARY.json",
+    "sha256": "8b853d0c568a7e25c880d030940422cbd99d956230bef6b41f94b6fe3ca202b6",
+    "skipped": 5
+  },
+  "host_authenticity_verified": false,
+  "install_surface": {
+    "file_count": 907,
+    "ok": true,
+    "ref": "CARD21-B-LEDGER-2026-12-29/verification/INSTALL-SURFACE-SMOKE.json",
+    "sha256": "7aad0578152469e014b7975eee5c0e1b97c5366a57e25e59f88c87936748bcaf",
+    "tree_sha256": "2a81e6d6c58611ac4d8a5f2a3b39c2e68827dee5049abec16335cab72e96ccad"
+  },
+  "kind": "CARD21_PATCH_BASE_REPAIR_RECEIPT",
+  "mutation": {
+    "cases": [
+      "visibility_guard_disabled",
+      "guardian_verifier_disabled",
+      "r1a1_evidence_binding_disabled"
+    ],
+    "mutation_red": true,
+    "ok": true,
+    "ref": "CARD21-B-LEDGER-2026-12-29/PATCH-BASE-MUTATION-RECEIPT.json",
+    "restored_green": true,
+    "sha256": "50ac24cf39529f78be9efa8574f9da681aadfd5a289b8db8a1c51dc73e1385e7"
+  },
+  "negative_matrix": {
+    "forgery_cases": 2,
+    "grid_rows": 42,
+    "ok": true,
+    "ref": "CARD21-B-LEDGER-2026-12-29/PATCH_BASE-REPAIR/NEGATIVE-MATRIX-RECEIPT.json",
+    "row_counts_by_entry": {
+      "policy_engine.evaluate": 27,
+      "release_gate_pev3.evaluate_release_action": 21
+    },
+    "rows": 48,
+    "sha256": "d2900559df91167f34d567ff3f47c6b7a23c397bb53913b22c50292f3ea3c749",
+    "special_rows": 6
+  },
+  "patch_rows": [
+    {
+      "cause": "CLASS-R-01 policy visibility/remote_owner/audience facts absent; fail-open AUTO on public remote",
+      "files": [
+        "AES/core/policies/aes-owner-policy-pack.v1.1.json",
+        "AES/core/policies/policy_pack.v1.1.schema.json",
+        "AES/src/aes/r21/policy_engine.py",
+        "AES/src/aes/r21/policy_runtime.py"
+      ],
+      "patch_group": "visibility_guard_same_root_cause",
+      "stable_id": "HCS-S6-012"
+    },
+    {
+      "cause": "Same CLASS-R-01 root cause as HCS-S6-012; fixed once across both entry points",
+      "files": [
+        "AES/src/aes/r23/release_gate_pev3.py",
+        "AES/core/policies/aes-owner-policy-pack.v1.1.json"
+      ],
+      "patch_group": "visibility_guard_same_root_cause",
+      "stable_id": "HCS-S6-040"
+    },
+    {
+      "cause": "Guardian review was self-mintable and accepted without external signature/anchor",
+      "files": [
+        "AES/src/aes/r21/policy_runtime.py",
+        "AES/src/aes/r21/governance.py"
+      ],
+      "patch_group": "conditional_upgrade_guardian_forgery",
+      "stable_id": "HCS-S6-046"
+    },
+    {
+      "cause": "R1-A1 tuned evidence accepted forged provider pin/capability inputs without evidence binding",
+      "files": [
+        "AES/src/aes/p2/tuned.py"
+      ],
+      "patch_group": "conditional_upgrade_r1a1_forgery",
+      "stable_id": "HCS-S8-012"
+    }
+  ],
+  "policy_patch": {
+    "old_r21_bytes_untouched": {
+      "policy": true,
+      "schema": true
+    },
+    "policy_digest": "c0326cbd85987e13de94e8f7a26a7f984292d89222d3f65365d4abdbdb954019",
+    "policy_version": "1.1.0",
+    "ref": "CARD21-B-LEDGER-2026-12-29/policy-patch/POLICY-PATCH-RECEIPT.json",
+    "sha256": "9d1585feae41fe872d5797d6efc3b7224950d5e1848726b5bc423cf7a85a2446"
+  },
+  "receipt_digest": "f5817090c19fa9f89db2c4d6e8f169297a7608611734f0da36fdff79d297d723",
+  "schema_version": 1,
+  "second_seat_forgery_attempt": {
+    "ref": "CARD21-B-LEDGER-2026-12-29/verification/SECOND-SEAT-FORGERY-ATTEMPT.md",
+    "same_model_bounded": true
+  },
+  "subject_digest_at_receipt": "21c079d2ea6a9ddeb6c5e5017e04cff9bce44311fe7dcc8576c618af904ae990",
+  "subject_file_count_at_receipt": 1130,
+  "ticket": "CARD21-B-LEDGER-2026-12-29"
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PA-ASES task checkpoint",
+  "type": "object",
+  "required": ["task", "status", "attempt", "input_digest"],
+  "properties": {
+    "task": {"type": "string"},
+    "status": {"enum": ["APPLIED", "FAILED", "UNKNOWN"]},
+    "attempt": {"type": "integer", "minimum": 1},
+    "input_digest": {"type": "string"}
+  }
+}

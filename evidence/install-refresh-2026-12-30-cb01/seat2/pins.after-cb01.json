@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "kind": "AES_THIN_ADAPTER_PINS",
+  "adapter": "aes_thin_adapter",
+  "adapter_version": "1.0.0",
+  "seat_id": "seat2-claude-code",
+  "mode": "STABLE_THIN_ADAPTER_READ_ONLY_MOUNT",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "stable_release": "1.1.2",
+  "ambp_revision": "2026.12.26-r20-ckrs-0.9.0-fullstack-promotion",
+  "release_status": "OWNER_ACCEPTED_V1_1_2_P2_20261229_PRIVATE_LOCAL_TEST_ENV_ONLY",
+  "stable_pin_rule": "Only the four sealed local artifacts of AES v1.1.2 p2 baseline + CB01 baseline patch (baseline tag v1.1.2-p2-20261229, sealed P2 commit b21af0ed2a2554ba186b1cab2a4f4b4900dbc223, CB01 subject 70486e493cbfcb84087a0db85100fd3677da2b47b4758d2ef73f4fcdabe3c837, build p2-20261229-cb01; Owner accepted ticket 48 closure 2026-12-30 00:20 per Owner ticket 60 statement) may be mounted: AES 1.1.2 p2-20261229-cb01 (AES/release/aes-1.1.2-p2-20261229-cb01-plugin.zip, zip sha256 77036bef70549846a2c599da952fec54b3cf3a3d8ee50ead978992011e621119, 911 files, sealed tree 5f601f94cebe6c37e74df7481aff36a1cf9cad8112701ff0a72e4f5ddb518dd6), CKRS 0.9.0 p1-20261228 (AES-CKRS/releases/p1-20261228/ckrs-0.9.0-skills-plugin.zip, 59 files), PA-ASES Blueprint Compiler 0.6.1 r23-20261227 (62 files), PA-ASES FDE Stack 0.5.1 r23-20261227 (64 files). The per-component tree_canonical_sha256, sealed_tree_sha256, buildRevision and file counts in this file are the pin; any extra, missing or modified file fails closed. The global Codex plugin cache (C:/Users/user/.codex/plugins/cache) is read-only observation only and is never a runtime source for this seat. The superseded AES r23 candidate zip AES/release/aes-1.1.2-r23-20261227-plugin.zip and the superseded r20/r19 bundles are excluded and must never be mounted by this adapter. claim_ceiling=TEST_ENV_ONLY; host_authenticity_verified=false.",
+  "source_bundle": {
+    "mode": "DISTRIBUTED_SEALED_P2_ARTIFACTS",
+    "reference": "AES/evidence/p2/OWNER-ACCEPTANCE-2026-12-29.json",
+    "note": "Four per-component sealed ZIPs at the workspace-relative paths in components[].source_zip_relpath; AES component swapped to the CB01 sealed ZIP (p2-20261229-cb01) per Owner ticket 60; see also OWNER-ACCEPTANCE-2026-12-29.json (P2 baseline, tag v1.1.2-p2-20261229, sealed commit b21af0e) and LOCAL-SEALED-READBACK.json (CB01).",
+    "cb01_seal_reference": "construction/AES-CB01-2026-12-29/evidence/seal/LOCAL-SEALED-READBACK.json"
+  },
+  "excluded_sources": [
+    {
+      "path": "C:\\\\Users\\\\user\\\\.codex\\\\plugins\\\\cache",
+      "reason": "Global Codex plugin cache is read-only observation only, never a runtime source for this seat."
+    },
+    {
+      "path": "C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\AES\\\\release\\\\aes-1.1.2-r23-20261227-plugin.zip",
+      "reason": "Superseded candidate/r23 AES build; excluded by the p2 pin rule (PA/FDE r23 ZIPs are separate official components)."
+    },
+    {
+      "path": "C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\AES\\\\gpt-upgrade-2026-12-26-v112",
+      "reason": "Superseded r20 bundle; replaced by the sealed p2 artifacts."
+    }
+  ],
+  "mount": {
+    "root_relative_to_seat": "mount/aes-stable-1.1.2",
+    "aes_cli_relpath": "aes/scripts/aes_cli.py",
+    "aes_runtime_root_relpath": "aes/runtime",
+    "ckrs_root_relpath": "ckrs",
+    "pa_ases_root_relpath": "pa-ases-blueprint-compiler/src",
+    "pa_ases_root_verified_present": true
+  },
+  "tree_hash_algorithm": {
+    "mapping": "relative POSIX path (relative to the component root) -> sha256 hex of raw file bytes, for every file in the component tree",
+    "digest": "sha256(json.dumps(mapping, sort_keys=True, separators=(\",\", \":\")).encode())",
+    "reference": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/scripts/install_codex_aes112.py"
+  },
+  "components": [
+    {
+      "name": "aes",
+      "version": "1.1.2",
+      "files": 911,
+      "tree_canonical_sha256": "f25037da6f689d9f10c6e639004ca4b9dd18644124dde22c52d155840e51ba31",
+      "source_zip": "aes-1.1.2-p2-20261229-cb01-plugin.zip",
+      "source_zip_sha256": "77036bef70549846a2c599da952fec54b3cf3a3d8ee50ead978992011e621119",
+      "zip_layout": "top_dir",
+      "mount_relpath": "aes",
+      "plugin_json_relpath": "plugin.json",
+      "build_revision": "p2-20261229-cb01",
+      "sealed_tree_sha256": "5f601f94cebe6c37e74df7481aff36a1cf9cad8112701ff0a72e4f5ddb518dd6",
+      "source_zip_relpath": "AES/release/aes-1.1.2-p2-20261229-cb01-plugin.zip",
+      "source_zip_absolute_reference": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES\\release\\aes-1.1.2-p2-20261229-cb01-plugin.zip"
+    },
+    {
+      "name": "ckrs",
+      "version": "0.9.0",
+      "files": 59,
+      "tree_canonical_sha256": "a9f208eeece0cf5dd06f19081c8c202fa92bfc0ce55b538649d5aea20ee63fca",
+      "source_zip": "ckrs-0.9.0-skills-plugin.zip",
+      "source_zip_sha256": "58d98e19376e05ddc47d32c02be5b7105b7a91d48418a728d19ee46aebd591f3",
+      "zip_layout": "flat",
+      "mount_relpath": "ckrs",
+      "plugin_json_relpath": "plugin.json",
+      "build_revision": "p1-20261228",
+      "sealed_tree_sha256": "656278032f96737084e482d6beb7125b9865e663371d252d5a2c99f9d0c32ed3",
+      "source_zip_relpath": "AES-CKRS/releases/p1-20261228/ckrs-0.9.0-skills-plugin.zip",
+      "source_zip_absolute_reference": "C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\AES-CKRS\\\\releases\\\\p1-20261228\\\\ckrs-0.9.0-skills-plugin.zip"
+    },
+    {
+      "name": "pa-ases-blueprint-compiler",
+      "version": "0.6.1",
+      "files": 62,
+      "tree_canonical_sha256": "d5b94f2544d91d169b973a659813732a068042f6e0bffc98fdc4c222f90086fc",
+      "source_zip": "pa-ases-blueprint-compiler-0.6.1-r23-20261227.zip",
+      "source_zip_sha256": "cf7d494ed5fdc88509a2f4aea2a0e87b3edd0f42eece253dab70315174eaf4a8",
+      "zip_layout": "top_dir",
+      "mount_relpath": "pa-ases-blueprint-compiler",
+      "plugin_json_relpath": "plugin.json",
+      "build_revision": "r23-20261227",
+      "sealed_tree_sha256": "dee0b7609436f6887766d2b2b3a7d5e567bc8727538a425a3d9803bb6d4d726a",
+      "source_zip_relpath": "AES-PA-ASES/plugin-dist/pa-ases-blueprint-compiler-0.6.1-r23-20261227.zip",
+      "source_zip_absolute_reference": "C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\AES-PA-ASES\\\\plugin-dist\\\\pa-ases-blueprint-compiler-0.6.1-r23-20261227.zip"
+    },
+    {
+      "name": "pa-ases-fde-stack",
+      "version": "0.5.1",
+      "files": 64,
+      "tree_canonical_sha256": "43b7d012765d0e5ff984a841d7a7a5f9efb672579d93ef66d4bea2b4f2216c9f",
+      "source_zip": "pa-ases-fde-stack-0.5.1-r23-20261227.zip",
+      "source_zip_sha256": "7c7b8f9a2cb2401b3dd5fa7983e114cb218fda91707fff61e096752a54cc29b7",
+      "zip_layout": "top_dir",
+      "mount_relpath": "pa-ases-fde-stack",
+      "plugin_json_relpath": "plugin.json",
+      "build_revision": "r23-20261227",
+      "sealed_tree_sha256": "4ad4f9ba3ad3786e88e442e8511a7a02373ddb5df4f3532f170c5a6ec6022594",
+      "source_zip_relpath": "AES-PA-ASES/plugin-dist/pa-ases-fde-stack-0.5.1-r23-20261227.zip",
+      "source_zip_absolute_reference": "C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\AES-PA-ASES\\\\plugin-dist\\\\pa-ases-fde-stack-0.5.1-r23-20261227.zip"
+    }
+  ],
+  "build_revision": "p2-20261229-cb01",
+  "p2_revision": "2026.12.29-p2-upgrade",
+  "baseline_tag": "v1.1.2-p2-20261229",
+  "owner_acceptance": "ACCEPTED",
+  "private_deliverable_accepted": true,
+  "public_release": false,
+  "total_files": 1096,
+  "cb01_baseline_patch": "FAKE_COMPLETION_FAMILY_BREAKER_CHECKPOINT",
+  "cb01_seal_readback_reference": "construction/AES-CB01-2026-12-29/evidence/seal/LOCAL-SEALED-READBACK.json"
+}

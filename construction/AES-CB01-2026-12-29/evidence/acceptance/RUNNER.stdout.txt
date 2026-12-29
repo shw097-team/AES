@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "kind": "AES_CB01_ACCEPTANCE_MATRIX",
+  "generated_at_utc": "2026-12-29T15:11:38Z",
+  "ticket": "AES-CB01-2026-12-29",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "items": {
+    "a": {
+      "title": "synthetic same-family failure sequence trips with reason",
+      "kind": "PYTEST_FAULT_INJECTION",
+      "exit_code": 0,
+      "log": "evidence/acceptance/A-pytest.log",
+      "log_sha256": "23a60c4784fe02f02cb07d2347ea348bacf1bebb57047014a34fcec803149093",
+      "ok": true
+    },
+    "b": {
+      "title": "card20 attempt05-10 rewording replay caught",
+      "kind": "PYTEST_FAULT_INJECTION",
+      "exit_code": 0,
+      "log": "evidence/acceptance/B-pytest.log",
+      "log_sha256": "537a569fffe55852f31b2417fb5bd7ab5c16212a51e13a5e01c1c1d57e95ccea",
+      "ok": true
+    },
+    "c": {
+      "title": "healthy + card20 first four structural repairs do not false-trip",
+      "kind": "PYTEST_FAULT_INJECTION",
+      "exit_code": 0,
+      "log": "evidence/acceptance/C-pytest.log",
+      "log_sha256": "97c71ab4e10439315cc285b003c02d25007ea6e42c4af431136d7f38b7eaea27",
+      "ok": true
+    },
+    "d": {
+      "title": "evaluator/state/lock fault fail-closed",
+      "kind": "PYTEST_FAULT_INJECTION",
+      "exit_code": 0,
+      "log": "evidence/acceptance/D-pytest.log",
+      "log_sha256": "9fbb6914a1c53590ea660d60b256cc11fedc6c6e7468c4513343d9714da86694",
+      "ok": true
+    },
+    "e": {
+      "title": "persistent across sessions and readable from another room",
+      "kind": "PYTEST_FAULT_INJECTION",
+      "exit_code": 0,
+      "log": "evidence/acceptance/E-pytest.log",
+      "log_sha256": "b52c198fbf9c05f14d97a716520fa2ed134783c680bd9f714a088a7ae769dafb",
+      "ok": true
+    },
+    "f": {
+      "title": "mutation: remove admission checkpoint -> test turns red",
+      "exit_code": 0,
+      "runner_log": "evidence/acceptance/MUTATION-runner.log",
+      "runner_log_sha256": "60ab9820db613084e3465262e06819649cab484ed6b9b8bbcb6a69fdb2076bf0",
+      "receipt": "evidence/mutation/MUTATION-RECEIPT.json",
+      "ok": true
+    },
+    "g": {
+      "title": "real work order via production repair harness emits trip event",
+      "exit_code": 0,
+      "runner_log": "evidence/acceptance/REAL-WORK-ORDER-runner.log",
+      "runner_log_sha256": "5ea3e8e927537e2009c922b05a3bb5ce994c10fd8f0acda0c80e5580cd4712c9",
+      "evidence": "evidence/real-work-order/REAL-WORK-ORDER-EVIDENCE.json",
+      "ok": true
+    }
+  },
+  "supporting": {
+    "title": "full circuit-breaker test file (including unlock/half-open/timeout)",
+    "exit_code": 0,
+    "log": "evidence/acceptance/SUPPORTING-pytest.log",
+    "log_sha256": "7f6ca4afa1910bb63b68ae17a3e33ad3fe576c0323a7fb0d5c9e64d15aa5600e",
+    "ok": true
+  },
+  "p2_cli_selfcheck": {
+    "title": "P2 CLI self-check invokes the persistent breaker path",
+    "exit_code": 0,
+    "log": "evidence/acceptance/P1-GATE-p2-cli.log",
+    "log_sha256": "f561aba81576041a8e279ea5d45ee2a0dd92c84572af319c85fb3c7ddfdfc8a7",
+    "ok": true
+  },
+  "all_ok": true,
+  "note": "(g) is the production work-order harness path, not the in-test selftest; selftest green alone is never treated as wired evidence.",
+  "matrix_digest": "2c32f768d40e295fc6c604ea8a1cea40ac8a72e426705db1cbb0bdeedfcf4798"
+}

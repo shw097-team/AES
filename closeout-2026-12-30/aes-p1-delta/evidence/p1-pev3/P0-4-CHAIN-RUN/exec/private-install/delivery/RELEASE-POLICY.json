@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "kind": "PAASES_RELEASE_POLICY",
+  "maker": "maker-pa-ases",
+  "max_age_hours": 72,
+  "trusted_principals": [],
+  "required_gates": [
+    "CTRL01:G01", "CTRL01:G02", "CTRL01:G03", "CTRL01:G04", "CTRL01:G05",
+    "CTRL01:G06", "CTRL01:G07", "CTRL01:G10",
+    "SRC05:G1", "SRC05:G3", "SRC05:G4", "SRC05:G8", "SRC05:GQ", "SRC05:GS",
+    "SRC06:G-INTENT", "SRC06:G-BASELINE", "SRC06:G-HOST",
+    "SRC06:G-INDEPENDENCE", "SRC06:G-VERIFY", "SRC06:G-EVIDENCE",
+    "SRC06:G-PROVIDER", "SRC06:G-RECOVERY", "SRC06:G-UX", "SRC06:G-PILOTS",
+    "SRC06:G-QUANT", "SRC06:G-SEM", "SRC06:G-CROSS", "SRC06:G-OPS",
+    "SRC06:G-RELEASE", "SRC06:T-JQ", "SRC06:T-PIN", "SRC06:T-CI",
+    "SRC04:T20", "SRC04:T22", "SRC05:T17"
+  ],
+  "note": "Empty trusted_principals is intentional: no independent principal has been provisioned, so every formal release evaluation refuses. The isolated authorized management surface must supply a policy with the admitted signer identities; the tool never accepts them from the caller."
+}

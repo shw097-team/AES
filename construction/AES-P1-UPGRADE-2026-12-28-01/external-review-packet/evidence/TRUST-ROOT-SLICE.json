@@ -1,0 +1,117 @@
+{
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "created_at": "2026-12-28T00:00:00Z",
+  "credential_account_convergence": "no credential values read/printed/moved/written; nonexportable keys untouched",
+  "dispositions_ref": "evidence/p1-pev3/R-04..R-14-DISPOSITION.tsv",
+  "host_authenticity_verified": false,
+  "kind": "AES_P1_TRUST_ROOT_SLICE",
+  "owner_permission_gate_required_for_elevation": true,
+  "p1_freeze_protocol": "trust_root_slice.freeze_before_review + verify_freeze_binding",
+  "phase0_readonly_check": {
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "errors": [],
+    "ok": true,
+    "phase": "PHASE0_READ_ONLY",
+    "writes_performed": 0
+  },
+  "preflight": {
+    "checks": [
+      {
+        "blocker": null,
+        "check_id": "BOOTSTRAP_FILES_PRESENT",
+        "detail": "16 files",
+        "ok": true
+      },
+      {
+        "blocker": null,
+        "check_id": "REPO_PLUGIN_TREE_PARITY",
+        "detail": "drift_total=0",
+        "ok": true
+      },
+      {
+        "blocker": null,
+        "check_id": "NO_PYC_IN_CANONICAL_TREES",
+        "detail": "",
+        "ok": true
+      },
+      {
+        "blocker": null,
+        "check_id": "FREEZE_BINDING_VALID",
+        "detail": "",
+        "ok": true
+      }
+    ],
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "elevation_required": false,
+    "failed_checks": [],
+    "host_authenticity_verified": false,
+    "kind": "AES_PEV3_TRUST_PREFLIGHT",
+    "ok": true,
+    "policy_version": "PEV3-P1-TRUST-1",
+    "preflight_digest": "caf098cae74897e7a519a2355f1899e85f14730e6be17b9f13c18b0501c9e8e8",
+    "schema_version": 1,
+    "tree_drift": {
+      "drift_total": 0,
+      "ok": true,
+      "pairs": [
+        {
+          "drift": [],
+          "drift_count": 0,
+          "left": "src/aes",
+          "ok": true,
+          "right": "plugin-dist/aes/runtime/src/aes"
+        },
+        {
+          "drift": [],
+          "drift_count": 0,
+          "left": "bootstrap",
+          "ok": true,
+          "right": "plugin-dist/aes/runtime/bootstrap"
+        }
+      ]
+    }
+  },
+  "preverified_install_package": {
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "created_at": "2026-12-28T00:00:00Z",
+    "elevation_permitted": true,
+    "errors": [],
+    "host_authenticity_verified": false,
+    "kind": "AES_PEV3_PREVERIFIED_INSTALL_PACKAGE",
+    "max_uac_elevations": 1,
+    "operations": [
+      {
+        "backup_target": "C:/ProgramData/AES/p1/backup/run_custody_worker.py",
+        "expected_post_hash": null,
+        "expected_pre_hash": null,
+        "op_id": "P1-OP-01",
+        "requires_admin": true,
+        "source": "bootstrap/run_custody_worker.py",
+        "source_sha256": "9ceb23395fc50cf9c1b033f4cfdcb00aa3c782dee3bcbe00f0138bd50885aa68",
+        "target": "C:/ProgramData/AES/p1/run_custody_worker.py"
+      },
+      {
+        "backup_target": "C:/ProgramData/AES/p1/backup/AES.lock.json",
+        "expected_post_hash": null,
+        "expected_pre_hash": null,
+        "op_id": "P1-OP-02",
+        "requires_admin": true,
+        "source": "core/AES.lock.json",
+        "source_sha256": "41c1b7fb418b1f99ec8f3d57bc2413566fe2703eb39c21a1f7facf952087ad1e",
+        "target": "C:/ProgramData/AES/p1/AES.lock.json"
+      }
+    ],
+    "package_digest": "07acc1af963d3356e6307d2649936beb1deaf100c4ac71818a16034397d4c68b",
+    "phase0": "READ_ONLY_VERIFY_ALL_BEFORE_FIRST_WRITE",
+    "preflight_digest": "caf098cae74897e7a519a2355f1899e85f14730e6be17b9f13c18b0501c9e8e8",
+    "preflight_ok": true,
+    "refuse_elevation_if_preflight_fails": true,
+    "schema_version": 1
+  },
+  "schema_version": 1,
+  "signing_acl_chain": "P0 reviewer accounts/CNG/trust-store frozen standby; guardian routine pipeline retired timer not repaired",
+  "single_uac": "at most one elevation; phase0 read-only all checks before first write; refuse if preflight fails",
+  "status": "PACKAGE_PREVERIFIED_ELEVATION_NOT_EXECUTED_OWNER_GATE",
+  "uac_elevations_executed": 0,
+  "write_probe_mechanism": "real OS attempt with nonce+tree unchanged; marker-only rejected"
+}

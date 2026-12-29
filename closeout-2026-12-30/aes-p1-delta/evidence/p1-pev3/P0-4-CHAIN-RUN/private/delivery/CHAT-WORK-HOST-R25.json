@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "kind": "CHAT_WORK_HOST_R25",
+  "recorded_at_taipei": "2026-12-09T01:50:00+08:00",
+  "work_host": {
+    "surface": "ChatGPT web Work mode (Chrome extension browser)",
+    "model_label": "GPT-6.2 Sol 高",
+    "conversation_reference": "retained locally; not published",
+    "response_sha256": "6b7ae8a7064bd194bb9a0405a2c635b004f8069e75179d3c8392885a354b53da",
+    "response_bytes": 2513
+  },
+  "task": {
+    "project": "bmk",
+    "scope": "local CLI bookmark tool, stdlib + SQLite, A1-A3, no network"
+  },
+  "work_result": {
+    "created_files": [
+      "bmk.py",
+      "test_bmk.py",
+      "README.md"
+    ],
+    "test_command": "python3 -m unittest discover -s tests -v",
+    "tests_passed": 6,
+    "additional": "8 concurrent inserts of the same URL returned the same id and left one row",
+    "reported_summary": "add/list/export --json implemented; duplicate URL returns existing id; empty export []; offline only"
+  },
+  "cross_check": {
+    "local_chat_native_builder": "CHAT-COMPILER-NATIVE-R25.json produced a working bmk with A1-A3 3/3 PASS",
+    "same_behavior": true
+  },
+  "limitations": [
+    "ChatGPT web Work mode was used; plugin-specific same-version private install is not proven.",
+    "Work host reported 6 passing tests; the three files were not downloaded and byte-verified locally."
+  ],
+  "verdict": "PASS_REAL_WORK_HOST_BUILD"
+}

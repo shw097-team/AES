@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "kind": "R57_PRIVATE_INSTALL_EVIDENCE",
+  "formal": false,
+  "qualification": "TEST_ENV_ONLY",
+  "created_taipei": "2026-12-12",
+  "build": {
+    "version": "0.2.0",
+    "core_version": "core/2026.12.12-r2",
+    "dist_digest": "0224b6b956db9997d4c829995c5eec46d59094fe322667f56bd2b23d91b1d465",
+    "file_count": 199,
+    "source_commit": "1336100492d3badc93e1bf8c1319539f5ed877e5"
+  },
+  "install": {
+    "dist_digest": "0224b6b956db9997d4c829995c5eec46d59094fe322667f56bd2b23d91b1d465",
+    "version": "0.2.0",
+    "file_count": 199,
+    "readback_all_ok": true,
+    "release_class": "candidate",
+    "formal": false,
+    "previous_lkg_version": "0.1.0",
+    "previous_lkg_dist": "7f2a394f4f7a104a1151d18677295b5685e87ed31a75d9dd539658ccd9ac5ac2",
+    "previous_lkg_file_count": 177,
+    "first_0_2_0_build_file_count": 199,
+    "final_build_file_count": 200,
+    "file_count_note": "199 was the build before this evidence file existed; adding install.json makes the final build 200"
+  },
+  "verify": {
+    "ok": true,
+    "version": "0.2.0",
+    "file_count": 199
+  },
+  "rollback_round_trip": {
+    "rolled_back_to": "0.1.0",
+    "dist_digest": "7f2a394f4f7a104a1151d18677295b5685e87ed31a75d9dd539658ccd9ac5ac2",
+    "readback_ok": true,
+    "verify_ok": true,
+    "candidate_kept_as_failed": true
+  },
+  "final_state": {
+    "version": "0.2.0",
+    "dist_digest": "f95a302db522ac1c64beab7a6552935730db47c5bea1fc5a9c225d7f4024a0fe",
+    "file_count": 200,
+    "lkg_version": "0.1.0"
+  },
+  "plugin_package": {
+    "fde_stack": {
+      "package_digest": "03b05874acf219bde6fe02f34a46e36472e4d118daf23f2df43a367698bd8eb9",
+      "file_count": 9,
+      "installed_name": "pa-ases-fde-stack",
+      "verify_ok": true,
+      "verify_package_digest": "03b05874acf219bde6fe02f34a46e36472e4d118daf23f2df43a367698bd8eb9"
+    },
+    "blueprint_compiler": {
+      "package_digest": "e9db8638bfe0ab7e43f7dbf4a06736f8ef27da127357cca56006b13a7d2f495e",
+      "file_count": 5,
+      "verify_ok": true
+    },
+    "installed_skills_equal_core": true
+  },
+  "serve_smoke": {
+    "http_status": 200,
+    "chinese_ui": true,
+    "documents_created": 3,
+    "list_count": 3,
+    "export_doc": 1,
+    "export_sha256": "fcc8e8c453958ef8c0e6fd12dac186ddb0fcdff8c229d5ee13b2ad39bb48dcf4",
+    "backup_restore_documents": 3,
+    "restore_verified": true,
+    "integrity": "ok",
+    "documents_active_after_restore": 3
+  },
+  "guide_check": {
+    "verdict": "PASS",
+    "checks": {
+      "documents_present": true,
+      "has_launcher_reference": true,
+      "product_has_scripts": true,
+      "product_has_referenced_docs": true,
+      "dist_has_scripts": true,
+      "dist_has_referenced_docs": true
+    }
+  },
+  "limits": [
+    "candidate release class; no formal gate, no qualification",
+    "Codex host only; Work HOLD; Chat compiler inherited from R49",
+    "agent-run evidence, not an independent authority",
+    "installed plugin cache of the desktop app is not replaced by this run; the package install and plugin zips are verified artifacts"
+  ],
+  "build_final": {
+    "version": "0.2.0",
+    "core_version": "core/2026.12.12-r2",
+    "dist_digest": "f95a302db522ac1c64beab7a6552935730db47c5bea1fc5a9c225d7f4024a0fe",
+    "file_count": 200,
+    "source_commit": "b7a72ecf9470e27b07224d88c6ee9b486064849c"
+  },
+  "install_final": {
+    "dist_digest": "f95a302db522ac1c64beab7a6552935730db47c5bea1fc5a9c225d7f4024a0fe",
+    "version": "0.2.0",
+    "file_count": 200,
+    "readback_all_ok": true,
+    "release_class": "candidate",
+    "formal": false
+  },
+  "final_install_smoke": {
+    "http_up": true,
+    "doc_created": 1,
+    "list_count": 1
+  },
+  "defects_found_and_fixed": [
+    {
+      "id": "R57-F01",
+      "severity": "HIGH",
+      "state": "FIXED",
+      "what": "snapshot_state used one cursor for the outer loop and a nested tag query, so state/backup saw only the first document while counts reported the true total",
+      "red": "RED-state-docs.txt: 2 failed (snapshot 1 != 3; restore documents 1 != 3)",
+      "green": "GREEN-state-docs.txt: 39 PoC0 tests passed",
+      "fix_commit": "1336100492d3badc93e1bf8c1319539f5ed877e5"
+    },
+    {
+      "id": "R57-F02",
+      "severity": "HIGH",
+      "state": "FIXED",
+      "what": "install/readback and read_json treated long Windows destinations as absent; dest.parent.mkdir also failed past MAX_PATH",
+      "red": "tests-suite-final.txt: test_chain_completes_with_s10_packaging_the_product FAILED, STORAGE_FAILED on deep delivery/evidence paths",
+      "green": "GREEN-deep-path.txt: chain + >260-char destination install/readback/verify pass; 637 passed, 1 skipped",
+      "fix_commit": "b7a72ecf9470e27b07224d88c6ee9b486064849c"
+    }
+  ],
+  "v3_note": {
+    "status": "PARTIAL",
+    "what": "the installed 0.2.0 path was dogfooded, two real defects found and fixed, rebuilt and reinstalled; this is vN->vN+1 of the integration layer on one host, not an independent re-acceptance"
+  }
+}

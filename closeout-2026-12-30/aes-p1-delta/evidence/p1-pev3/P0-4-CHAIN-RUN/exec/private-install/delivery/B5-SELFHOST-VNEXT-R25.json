@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "kind": "B5_SELFHOST_VNEXT_R25",
+  "recorded_at_taipei": "2026-12-09T01:00:00+08:00",
+  "vn": {
+    "candidate": "c86e658234d050f2262f52d8ac030074f9b6503d",
+    "install_dest": "C:\\Projects\\Agent_Workspace\\PA-ASES_Workspace\\_construction\\PA-ASES-NATIVE-CONSTRUCTION\\work\\b5-vn\\home",
+    "install_dist_digest": "4a132429f011bbd514b833a997df48bf353acf6701b5814980c7cc4fc92e6a01",
+    "entry": "PYTHONPATH=<vn-home>/src python -m pa_ases execute --registry registry_selfupdate.py"
+  },
+  "self_update_bundle": {
+    "bundle_digest": "48a7f1fce25a61eb4b95e0822a511da14e58455efd104336ae155ad894cf577d",
+    "revision": "2026.12.09-selfupdate-1"
+  },
+  "vn_entry_run": {
+    "checkpoints": [
+      "T01 APPLIED",
+      "T02 APPLIED"
+    ],
+    "status": "COMPLETE",
+    "wrote": [
+      "src/pa_ases/bundle_info.py",
+      "tests/test_bundle_info.py",
+      "src/pa_ases/cli.py"
+    ]
+  },
+  "vn_plus_one": {
+    "candidate": "5a4fa07cd2ec592ab885b039fb1f5fe4ab7ac62e",
+    "branch": "candidate-r25-vnext",
+    "behavior_change": "new observable `pa_ases bundle-info --bundle <dir>` command",
+    "tests": "full pytest PASS (72 tests, 1 skip)",
+    "vN_behavior": "bundle-info is absent; CLI exits 2 invalid choice",
+    "vN_plus_one_behavior": "bundle-info prints mission/revision/bundle_digest/file_count",
+    "protected_run": {
+      "id": 48105580467,
+      "attempt": 1,
+      "scope": "product-r25-vnext",
+      "verdict": "PASS",
+      "product_subject": {
+        "required": true,
+        "ok": true,
+        "required_checks_ok": true,
+        "rejected_cases": []
+      },
+      "jq": {
+        "J1_exact_set": true,
+        "J2_oracle_immutable": true,
+        "J3_raw_adjudication": true,
+        "J4_required_checks": true,
+        "J5_independent_authority": "PENDING_INDEPENDENT_SIGNOFF"
+      }
+    }
+  },
+  "artifacts": {
+    "candidate-result": {
+      "bytes": 6078,
+      "sha256": "bc2608b035c024077e9b7b9f7b391b35a88bac105a5dd1201869db911451539c"
+    },
+    "product-subject": {
+      "bytes": 17235843,
+      "sha256": "3fadf29a3aac50de325a9e279c1d8590c52ec98a30193b038d06c348e3750935"
+    },
+    "attested-result": {
+      "bytes": 6078,
+      "sha256": "fd092b4817843467365b764c671c4d9c6540e8a475f0c88d1299cb6f5d5649b1"
+    }
+  },
+  "receipt": {
+    "sha256": "5bea97ba28980159793402a2788dfb5a1c0b684910f9a0ea047d5c792041a822",
+    "checked_count": 291,
+    "structural_errors": [],
+    "status": "ATTESTED_STRUCTURAL"
+  },
+  "vN_preserved": true,
+  "verdict": "B5_PASS_LOCAL_AND_PROTECTED_VNEXT",
+  "limitations": [
+    "J5 independent authority signoff remains pending.",
+    "65 remaining cases outside the 226 harness remain unadjudicated.",
+    "Formal promotion/required check still requires the isolated management surface."
+  ]
+}

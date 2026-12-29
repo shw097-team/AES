@@ -1,0 +1,15 @@
+task_id	phase	grade	title	depends_on	write_scope	status	evidence
+T00	P00	S	真相層唯讀、輸入凍結、九維簡表、原始對照核銷、設計三問	-	construction/AES-CB01-2026-12-29/**	DONE	evidence/lanes/R1-SOURCE-AUDIT.json; NINE-DIM-BASELINE.md; SOURCE-RECONCILIATION.tsv; DESIGN-THREE-QUESTIONS.md
+T01	P01	M	多子代理 parallel lanes：卡20 replay fixture、原始 cross-check、MAKER/card 回寫草案	T00	construction/AES-CB01-2026-12-29/evidence/lanes/**	DONE	evidence/lanes/R1-SOURCE-AUDIT.json; R2-CARD20-REPLAY.json; R3-MAKER-CARD-WRITEBACK.json
+T02	P02	S	持久計數＋blocking/family 雙鍵＋結構化 fingerprint＋原子狀態	T00	AES/src/aes/p2/circuit_breaker.py; AES/tests/test_p2_circuit_breaker.py	DONE	evidence/acceptance/ACCEPTANCE-MATRIX.json
+T03	P02	S	Trip 事件＋證據包＋總管凍結/派副手欄位；fail-closed	T02	AES/src/aes/p2/circuit_breaker.py	DONE	evidence/acceptance/ACCEPTANCE-MATRIX.json; evidence/real-work-order/WO-CB01-REAL-001/circuit-breaker/trip-events/
+T04	P03	S	唯一 harness 修補入口；審查 gate／P2 CLI 真呼叫；half-open 解鎖	T02	AES/src/aes/p2/repair_harness.py; AES/src/aes/p2/p1_wiring.py; AES/src/aes/p2/p2_cli.py; AES/scripts/work_order_repair_harness.py	DONE	evidence/ENFORCEMENT-POINT-PROOF.json; evidence/real-work-order/REAL-WORK-ORDER-EVIDENCE.json
+T05	P04	S	故障注入 (a)(b)(c)(d)(e)(f) 全過；mutation 紅轉綠	T03,T04	AES/tests/test_p2_circuit_breaker.py; construction/AES-CB01-2026-12-29/evidence/**	DONE	evidence/acceptance/ACCEPTANCE-MATRIX.json; evidence/mutation/MUTATION-RECEIPT.json
+T06	P04	S	真實工單路徑跑出 trip 紀錄 (g)	T04	construction/AES-CB01-2026-12-29/work-orders/**	DONE	evidence/real-work-order/REAL-WORK-ORDER-EVIDENCE.json
+T07	P05	S	MAKER 佇列登記（封閉生成/fuzz/嚴重度地板）＋同套故障注入判準	T00	construction/AES-CB01-2026-12-29/MAKER-QUEUE-REGISTRATION.*	DONE	MAKER-QUEUE-REGISTRATION.json; MAKER-QUEUE-REGISTRATION.tsv
+T08	P05	M	卡21 B 帳本 PATCH_BASE 對帳；不雙寫、不重開出口門	T00	construction/AES-CB01-2026-12-29/CARD21-RECONCILIATION.json	DONE	CARD21-RECONCILIATION.json
+T09	P06	S	基線 patch、delta 重驗、LKG rollback、封存 ZIP/readback	T05,T06	AES/release/**; construction/AES-CB01-2026-12-29/evidence/seal/**	DONE	evidence/delta/DELTA-REVALIDATION-RECEIPT.json; evidence/delta/PATCH-RECEIPT.json; evidence/delta/BASELINE-PATCH-GATE-RECEIPT.json; evidence/rollback/ROLLBACK-VERIFY.json; evidence/seal/LOCAL-SEALED-READBACK.json
+T10	P06	M	安裝版／plugin-dist 指紋如實對照；未刷新明標	T09	construction/AES-CB01-2026-12-29/evidence/install/**	DONE	evidence/install/INSTALL-DISPOSITION.json
+T11	P07	S	全量回歸＋secret scan＋文件收斂	T09	AES/evidence/p2/CB01-*; construction/AES-CB01-2026-12-29/**	DONE	evidence/regression/PYTEST-FULL-FINAL.log; PYTEST-FULL-FINAL.exit.txt; evidence/security/SECRET-SCAN-SUMMARY.json
+T12	P07	S	第二席 fresh-context 審查；blocking 修到 0	T11	construction/AES-CB01-2026-12-29/evidence/second-seat/**	DONE	evidence/second-seat/SECOND-SEAT-REVIEW.json; evidence/second-seat/SECOND-SEAT-REVIEW.md
+T13	P08	S	五條件對帳、原始對照核銷表、結案報告、卡48/46 回寫建議	T12	construction/AES-CB01-2026-12-29/**	DONE	CLOSEOUT-REPORT.md; FIVE-CONDITIONS-RECONCILIATION.json; SOURCE-RECONCILIATION.tsv

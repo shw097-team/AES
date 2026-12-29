@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "kind": "D01_D18_MATRIX",
+  "items": {
+    "D01": {
+      "item": "Chat Blueprint Compiler private install/trigger",
+      "status": "PROVEN_LOCAL",
+      "evidence": "Real ChatGPT web Chat produced four PACKs+dag; bundle ad6e62... imported PASS; plugin-specific install not proven"
+    },
+    "D02": {
+      "item": "Work/Codex Builder private install/trigger",
+      "status": "PROVEN_LOCAL",
+      "evidence": "Real ChatGPT Work built bmk with 6 passing tests; Codex TaskRef built bmk 3/3; plugin-specific same-version install not proven"
+    },
+    "D03": {
+      "item": "single Portable Core version",
+      "status": "PROVEN",
+      "evidence": "core/manifest.json"
+    },
+    "D04": {
+      "item": "four skills real function",
+      "status": "PROVEN_LOCAL",
+      "evidence": "harness thin cases + package manifests"
+    },
+    "D05": {
+      "item": "GPT adapter differences and fallback",
+      "status": "PROVEN_LOCAL",
+      "evidence": "Real Chat web PACK JSON -> chat_bundle fallback; Work web workspace build; Codex TaskRef build; host probe differences recorded (Chat/Work LIMITED, Codex VERIFIED)"
+    },
+    "D06": {
+      "item": "approved blueprint + native spec/ADR/trace",
+      "status": "PROVEN",
+      "evidence": "openspec imported from AMBP local.4"
+    },
+    "D07": {
+      "item": "private repo/source commit, hash, license/NOTICE",
+      "status": "PROVEN",
+      "evidence": "LICENSE, NOTICE, git head"
+    },
+    "D08": {
+      "item": "dependencies, versions, uninstall/restore",
+      "status": "PROVEN",
+      "evidence": "DELIVERY-CLOSURE.json + INSTALL-VERIFY.json; stdlib-only runtime"
+    },
+    "D09": {
+      "item": "PoC0 full function and 50 cases",
+      "status": "PROVEN",
+      "evidence": "QUALIFICATION-B5-FORMAL.json / QUALIFICATION-V34B-R23.json (226 cases incl. P0-01..50)"
+    },
+    "D10": {
+      "item": "PoC1/2 or explicit no-qualification",
+      "status": "PROVEN",
+      "evidence": "D10-SCOPE-DECISION.json (synthetic IN_SCOPE, live OUT_OF_SCOPE)"
+    },
+    "D11": {
+      "item": "real vN to vN+1",
+      "status": "PROVEN",
+      "evidence": "vN c86e658 installed -> vN+1 5a4fa07 via TaskRef self-update; B5-SELFHOST-VNEXT-R25; protected run 48105580467 PASS"
+    },
+    "D12": {
+      "item": "BX readback",
+      "status": "PROVEN_LOCAL",
+      "evidence": "BX-D-CROSSWALK.json"
+    },
+    "D13": {
+      "item": "delivery/START-HERE.md private entry",
+      "status": "PROVEN",
+      "evidence": "delivery/START-HERE.md + GUIDE-CHECK.json"
+    },
+    "D14": {
+      "item": "USER-GUIDE three modes, stop and cost",
+      "status": "PROVEN",
+      "evidence": "delivery/USER-GUIDE.md + GUIDE-CHECK.json"
+    },
+    "D15": {
+      "item": "ACCEPTANCE-REPORT bound to exact set/JQ/raw",
+      "status": "PROVEN_LOCAL",
+      "evidence": "ACCEPTANCE-REPORT.md + RESULT-MANIFEST"
+    },
+    "D16": {
+      "item": "KNOWN-LIMITATIONS",
+      "status": "PROVEN",
+      "evidence": "delivery/KNOWN-LIMITATIONS.md"
+    },
+    "D17": {
+      "item": "ROLLBACK with LKG and readback",
+      "status": "PROVEN",
+      "evidence": "ROLLBACK.md + DELIVERY-CLOSURE.json + INSTALL-VERIFY.json"
+    },
+    "D18": {
+      "item": "CLOSURE-REPORT",
+      "status": "PROVEN",
+      "evidence": "delivery/CLOSURE-REPORT.md"
+    }
+  },
+  "summary": {
+    "proven": 12,
+    "proven_local": 6,
+    "partial": 0,
+    "hold": 0
+  },
+  "note": "Chat/Work count as PROVEN only with functional_evidence; metadata-only triggers are PARTIAL"
+}

@@ -1,0 +1,185 @@
+{
+  "active_trip_by_family": {
+    "612b2ac7796f4989b2434dd56a4f46786bbd48eab64c1e3c9a426fdc3efc8a84": {
+      "blocking_id": "B-05",
+      "event_digest": "fd1bcef597037adaa2ed1b0be211d76e85208ea7b927cf6afb311f2e64eba496",
+      "event_id": "TRIP-0001-612b2ac7796f",
+      "event_path": "circuit-breaker/trip-events/TRIP-0001-612b2ac7796f.json",
+      "evidence_bundle_digest": "ca1c80d7d351afe59461d40498ec9ced5904f777eca6d3bab7a1e7d13e909b73",
+      "evidence_bundle_path": "circuit-breaker/evidence/trip-evidence-0001-612b2ac7796f.json",
+      "reason_codes": [
+        "SAME_BLOCKING_ID_GE_3_ROUNDS",
+        "CONSECUTIVE_INSTANCE_REPAIRS_NO_BLOCKING_DROP"
+      ]
+    }
+  },
+  "admission_seq": 2,
+  "admissions": [
+    {
+      "action_id": "smoke-instance-allow-1",
+      "admission_id": "ADM-0001",
+      "allowed": true,
+      "blocking_id": "B-05",
+      "code": "INSTANCE_REPAIR_ALLOWED",
+      "family_fingerprint": "612b2ac7796f4989b2434dd56a4f46786bbd48eab64c1e3c9a426fdc3efc8a84",
+      "receipt_digest": "e484b6e0ec1c57454376db9d0df6bbfce35af188cc692412b61676bfa38a6d92",
+      "recorded_at_utc": "2026-12-29T16:59:30Z",
+      "strategy_class": "INSTANCE"
+    },
+    {
+      "action_id": "smoke-instance-deny-trip",
+      "admission_id": "ADM-0002",
+      "allowed": false,
+      "blocking_id": "B-05",
+      "code": "CIRCUIT_BREAKER_TRIPPED",
+      "family_fingerprint": "612b2ac7796f4989b2434dd56a4f46786bbd48eab64c1e3c9a426fdc3efc8a84",
+      "receipt_digest": "f45fb467f4c4c94cd065d84cd2c2734119865957aa7f2ea3b7b440ef844df1bc",
+      "recorded_at_utc": "2026-12-29T16:59:31Z",
+      "strategy_class": "INSTANCE"
+    }
+  ],
+  "blocking_index": {
+    "B-05": {
+      "family_fingerprints": [
+        "612b2ac7796f4989b2434dd56a4f46786bbd48eab64c1e3c9a426fdc3efc8a84"
+      ],
+      "round_ids": [
+        "R1",
+        "R2",
+        "R3"
+      ]
+    }
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "clearances_by_blocking": {},
+  "clearances_by_family": {},
+  "created_at_utc": "2026-12-29T16:59:30Z",
+  "deputy_rulings": [],
+  "family_index": {
+    "612b2ac7796f4989b2434dd56a4f46786bbd48eab64c1e3c9a426fdc3efc8a84": {
+      "blocking_ids": [
+        "B-05"
+      ],
+      "family_name": "t60-installed-cb01-synthetic-family",
+      "mechanism_named_round_id": null,
+      "mechanism_named_round_seq": null,
+      "mechanism_root_cause_keys": [],
+      "round_ids": [
+        "R1",
+        "R2",
+        "R3"
+      ]
+    }
+  },
+  "half_open": null,
+  "host_authenticity_verified": false,
+  "kind": "AES_CIRCUIT_BREAKER_STATE",
+  "last_strategy_class": "INSTANCE",
+  "mode": "TRIPPED",
+  "round_seq": 3,
+  "rounds": [
+    {
+      "blocking_total": 1,
+      "content_digest": "67218add61771c8e39360abb2bce0c7bbbe99d72b376b10c0bf48da8b4c0bfb1",
+      "findings": [
+        {
+          "blocking_id": "B-05",
+          "family_fingerprint": "612b2ac7796f4989b2434dd56a4f46786bbd48eab64c1e3c9a426fdc3efc8a84",
+          "family_identity": {
+            "control_point": "claim_gate.validate_claim",
+            "failure_mode": "FAIL_OPEN_TARGET_DETECTION",
+            "invariant_id": "INV-T60-INSTALLED-TRIP-SMOKE",
+            "rule_id": "RULE-T60-INSTALLED-TRIP-SMOKE",
+            "schema": "AES_CB_FAMILY_V1"
+          },
+          "family_name": "t60-installed-cb01-synthetic-family",
+          "mechanism_root_cause_key": null,
+          "mechanism_root_cause_named": false,
+          "message_excerpt": "synthetic finding for installed circuit-breaker checkpoint proof (wording ignored)"
+        }
+      ],
+      "probe_batch_result": null,
+      "recorded_at_utc": "2026-12-29T16:59:30Z",
+      "repair_kind_before": "INITIAL",
+      "round_id": "R1",
+      "round_seq": 1
+    },
+    {
+      "blocking_total": 1,
+      "content_digest": "06a71df82fa5abb48d6de2df4e1fa6f74fb5f9748e3af3298d3f49c042dccb4b",
+      "findings": [
+        {
+          "blocking_id": "B-05",
+          "family_fingerprint": "612b2ac7796f4989b2434dd56a4f46786bbd48eab64c1e3c9a426fdc3efc8a84",
+          "family_identity": {
+            "control_point": "claim_gate.validate_claim",
+            "failure_mode": "FAIL_OPEN_TARGET_DETECTION",
+            "invariant_id": "INV-T60-INSTALLED-TRIP-SMOKE",
+            "rule_id": "RULE-T60-INSTALLED-TRIP-SMOKE",
+            "schema": "AES_CB_FAMILY_V1"
+          },
+          "family_name": "t60-installed-cb01-synthetic-family",
+          "mechanism_root_cause_key": null,
+          "mechanism_root_cause_named": false,
+          "message_excerpt": "synthetic finding for installed circuit-breaker checkpoint proof (wording ignored)"
+        }
+      ],
+      "probe_batch_result": null,
+      "recorded_at_utc": "2026-12-29T16:59:31Z",
+      "repair_kind_before": "INSTANCE",
+      "round_id": "R2",
+      "round_seq": 2
+    },
+    {
+      "blocking_total": 1,
+      "content_digest": "cd99cb95b1f79d4b88720b6201f6abe31a3b522c80b9b0970e675c372555c7b3",
+      "findings": [
+        {
+          "blocking_id": "B-05",
+          "family_fingerprint": "612b2ac7796f4989b2434dd56a4f46786bbd48eab64c1e3c9a426fdc3efc8a84",
+          "family_identity": {
+            "control_point": "claim_gate.validate_claim",
+            "failure_mode": "FAIL_OPEN_TARGET_DETECTION",
+            "invariant_id": "INV-T60-INSTALLED-TRIP-SMOKE",
+            "rule_id": "RULE-T60-INSTALLED-TRIP-SMOKE",
+            "schema": "AES_CB_FAMILY_V1"
+          },
+          "family_name": "t60-installed-cb01-synthetic-family",
+          "mechanism_root_cause_key": null,
+          "mechanism_root_cause_named": false,
+          "message_excerpt": "synthetic finding for installed circuit-breaker checkpoint proof (wording ignored)"
+        }
+      ],
+      "probe_batch_result": null,
+      "recorded_at_utc": "2026-12-29T16:59:31Z",
+      "repair_kind_before": "INSTANCE",
+      "round_id": "R3",
+      "round_seq": 3
+    }
+  ],
+  "schema_version": 1,
+  "state_digest": "681b2a93a8869c7cb37ee662d84a84c9a107d46c39bde5cf9fd34531028f22b1",
+  "ticket": "AES-INSTALL-REFRESH-2026-12-30-CB01",
+  "trip_event_head": "fd1bcef597037adaa2ed1b0be211d76e85208ea7b927cf6afb311f2e64eba496",
+  "trip_seq": 1,
+  "trips": [
+    {
+      "attempted_strategy_class": "INSTANCE",
+      "blocking_id": "B-05",
+      "emitted_at_utc": "2026-12-29T16:59:31Z",
+      "event_digest": "fd1bcef597037adaa2ed1b0be211d76e85208ea7b927cf6afb311f2e64eba496",
+      "event_id": "TRIP-0001-612b2ac7796f",
+      "event_path": "circuit-breaker/trip-events/TRIP-0001-612b2ac7796f.json",
+      "evidence_bundle_digest": "ca1c80d7d351afe59461d40498ec9ced5904f777eca6d3bab7a1e7d13e909b73",
+      "evidence_bundle_path": "circuit-breaker/evidence/trip-evidence-0001-612b2ac7796f.json",
+      "family_fingerprint": "612b2ac7796f4989b2434dd56a4f46786bbd48eab64c1e3c9a426fdc3efc8a84",
+      "reason_codes": [
+        "SAME_BLOCKING_ID_GE_3_ROUNDS",
+        "CONSECUTIVE_INSTANCE_REPAIRS_NO_BLOCKING_DROP"
+      ],
+      "state": "OPEN_TRIPPED"
+    }
+  ],
+  "updated_at_utc": "2026-12-29T16:59:31Z",
+  "work_order": "WO-T60-INSTALLED-SMOKE-001"
+}

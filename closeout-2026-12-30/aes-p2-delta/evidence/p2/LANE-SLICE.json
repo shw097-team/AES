@@ -1,0 +1,45 @@
+{
+  "acceptance_digest": "7d1d1a1cf25a2b410776ec6a11795220926d237a856f97ceb946701178f457cb",
+  "allowed_tools": [
+    "glob",
+    "grep",
+    "read"
+  ],
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "constraints": [
+    "read-only tools only",
+    "compact JSON return only",
+    "never include full source text",
+    "TEST_ENV_ONLY"
+  ],
+  "context_hash": "6df6297577bcf731b6494bd52acffbccb12d45f08190b9ff4fee072c355522fb",
+  "default_full_context_fork": false,
+  "digest": "3185b58fcd60be163b00966a0f83c3e01a80c461c82e43dc000990317afe4a6b",
+  "dropped_full_context_bytes": 6400,
+  "fork_mode": "TASK_SLICE_ONLY",
+  "full_context_dropped": true,
+  "intent": "read the listed source and return a compact lane-return JSON only",
+  "kind": "AES_R21_LANE_TASK_SLICE",
+  "known_sources": [
+    {
+      "path": "AES/AMBP/governance/FOUR-TRANSITION-POINTS.json",
+      "sha256": "6e293df1f50b107035205be8729a4de0ea7c20ca1e1b2a6cb9c8b945482dc9e6"
+    }
+  ],
+  "lane_input_bytes": 1120,
+  "lane_role": "read_only",
+  "main_agent_full_text_readback_allowed": false,
+  "objective": "P2 lane: read-only compact check of a pinned governance manifest",
+  "output_schema": {
+    "evidence_refs": "list of known source path strings",
+    "verdict": "PASS|FAIL|PARTIAL|BLOCKED"
+  },
+  "required_schemas": [
+    "tool",
+    "security"
+  ],
+  "schema_version": 1,
+  "scope": [
+    "AES/AMBP/governance/FOUR-TRANSITION-POINTS.json"
+  ]
+}

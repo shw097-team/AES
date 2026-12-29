@@ -1,0 +1,150 @@
+{
+  "fixtures": [
+    {
+      "expected_error_codes": [
+        "R_QUOTE_HASH_MISMATCH:C1"
+      ],
+      "fixture_id": "NEG-R-01",
+      "gate_id": "GATE-R",
+      "target": "gate_r_research",
+      "test_node": "tests/test_pev3_gate_antiritual.py::test_gate_r_negatives"
+    },
+    {
+      "expected_error_codes": [
+        "A_PRESERVED_PROJECTION_NOT_VERBATIM:REQ-1"
+      ],
+      "fixture_id": "NEG-A-01",
+      "gate_id": "GATE-A",
+      "target": "gate_a_ambp",
+      "test_node": "tests/test_pev3_gate_antiritual.py::test_gate_a_negatives"
+    },
+    {
+      "expected_error_codes": [
+        "A_AI_DERIVED_UPGRADED_TO_OWNER_EXPLICIT:REQ-1"
+      ],
+      "fixture_id": "NEG-A-02",
+      "gate_id": "GATE-A",
+      "target": "gate_a_ambp",
+      "test_node": "tests/test_pev3_gate_antiritual.py::test_gate_a_negatives"
+    },
+    {
+      "expected_error_codes": [
+        "A_HARD_GATE_GENERIC_AUTO_FORBIDDEN"
+      ],
+      "fixture_id": "NEG-A-03",
+      "gate_id": "GATE-A",
+      "target": "gate_a_ambp",
+      "test_node": "tests/test_pev3_gate_antiritual.py::test_gate_a_negatives"
+    },
+    {
+      "expected_error_codes": [
+        "I_EFFECT_DIRECT_BYPASS:E1"
+      ],
+      "fixture_id": "NEG-I-01",
+      "gate_id": "GATE-I",
+      "target": "gate_i_implementation",
+      "test_node": "tests/test_pev3_gate_antiritual.py::test_gate_i_negatives"
+    },
+    {
+      "expected_error_codes": [
+        "I_INSTALLED_SOURCE_DIGEST_MISMATCH"
+      ],
+      "fixture_id": "NEG-I-02",
+      "gate_id": "GATE-I",
+      "target": "gate_i_implementation",
+      "test_node": "tests/test_pev3_gate_antiritual.py::test_gate_i_negatives"
+    },
+    {
+      "expected_error_codes": [
+        "V_CV_IN_PASS_NUMERATOR:R1"
+      ],
+      "fixture_id": "NEG-V-01",
+      "gate_id": "GATE-V",
+      "target": "gate_v_acceptance",
+      "test_node": "tests/test_pev3_gate_antiritual.py::test_gate_v_negatives"
+    },
+    {
+      "expected_error_codes": [
+        "V_PRIVATE_ACCEPTED_WITHOUT_TECHNICAL_PASS_AND_OWNER_ACCEPT"
+      ],
+      "fixture_id": "NEG-V-02",
+      "gate_id": "GATE-V",
+      "target": "gate_v_acceptance",
+      "test_node": "tests/test_pev3_gate_antiritual.py::test_gate_v_negatives"
+    },
+    {
+      "expected_error_codes": [
+        "V_TERMINAL_ACCEPTANCE_MUST_RUN_FULL_SUITE"
+      ],
+      "fixture_id": "NEG-V-03",
+      "gate_id": "GATE-V",
+      "target": "gate_v_acceptance",
+      "test_node": "tests/test_pev3_gate_antiritual.py::test_gate_v_negatives"
+    },
+    {
+      "expected_error_codes": [
+        "OWNER_GRANT_MISSING"
+      ],
+      "fixture_id": "NEG-REL-01",
+      "gate_id": "GATE-RELEASE",
+      "target": "evaluate_release_action",
+      "test_node": "tests/test_pev3_release_gate.py::test_public_destination_requires_valid_owner_grant_and_signed_readback"
+    },
+    {
+      "expected_error_codes": [
+        "OBJECTIVE_FACT_UNKNOWN:repository_visibility"
+      ],
+      "fixture_id": "NEG-REL-02",
+      "gate_id": "GATE-RELEASE",
+      "target": "evaluate_release_action",
+      "test_node": "tests/test_pev3_release_gate.py::test_missing_or_unknown_facts_hold_never_auto"
+    },
+    {
+      "expected_error_codes": [
+        "CARD_DIGEST_MISMATCH"
+      ],
+      "fixture_id": "NEG-OWN-01",
+      "gate_id": "GATE-OWNER-ACCEPTANCE",
+      "target": "verify_consequence_card",
+      "test_node": "tests/test_pev3_owner_split.py::test_consequence_card_eight_fields_and_quality_negatives"
+    },
+    {
+      "expected_error_codes": [
+        "S_DOWNGRADE_REQUIRES_TWO_INDEPENDENT_COUNTERSIGNS"
+      ],
+      "fixture_id": "NEG-DOWN-01",
+      "gate_id": "GATE-DOWNGRADE",
+      "target": "validate_downgrade",
+      "test_node": "tests/test_pev3_countersign_sampling.py::test_dual_independent_countersigns_and_distinct_keys"
+    },
+    {
+      "expected_error_codes": [
+        "PROTECTED_S_SURFACE_CANNOT_DOWNGRADE"
+      ],
+      "fixture_id": "NEG-DOWN-02",
+      "gate_id": "GATE-DOWNGRADE",
+      "target": "validate_downgrade",
+      "test_node": "tests/test_pev3_countersign_sampling.py::test_s_surface_cannot_be_downgraded_even_with_two_signers"
+    },
+    {
+      "expected_error_codes": [
+        "RESIDUAL_SELF_ACCEPT_FORBIDDEN"
+      ],
+      "fixture_id": "NEG-RES-01",
+      "gate_id": "GATE-RESIDUAL-PREFLIGHT",
+      "target": "residual_ledger.accept",
+      "test_node": "tests/test_pev3_residual_ledger.py::test_self_accept_same_key_expired_and_roles_rejected"
+    },
+    {
+      "expected_error_codes": [
+        "DEADLINE_EXPIRED"
+      ],
+      "fixture_id": "NEG-RES-02",
+      "gate_id": "GATE-RESIDUAL-PREFLIGHT",
+      "target": "residual_ledger.preflight",
+      "test_node": "tests/test_pev3_residual_ledger.py::test_event_driven_preflight_reopens_expired_and_trigger_and_blocks"
+    }
+  ],
+  "kind": "AES_AMBP_R23_NEGATIVE_FIXTURES",
+  "schema_version": 1
+}

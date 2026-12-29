@@ -1,0 +1,698 @@
+{
+  "schema_version": 1,
+  "kind": "AES_CB01_MAKER_CARD_RECONCILIATION",
+  "captured_at_utc": "2026-12-29T14:20:29Z",
+  "ticket": "AES-CB01-2026-12-29",
+  "lane": "R3-MAKER-CARD-WRITEBACK",
+  "role": "MAKER 佇列登記草案＋看板卡回寫草案＋card21 PATCH_BASE 對帳（全程唯讀，僅寫本 room 兩檔）",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "formal_qualification": false,
+  "production_release": false,
+  "public_release": false,
+  "published": false,
+  "write_scope": {
+    "written_files": [
+      "construction/AES-CB01-2026-12-29/evidence/lanes/R3-MAKER-CARD-WRITEBACK.json",
+      "construction/AES-CB01-2026-12-29/evidence/lanes/R3-MAKER-CARD-WRITEBACK.md"
+    ],
+    "everything_else_read_only": true,
+    "card21_dir_written": false,
+    "running_rooms_or_subjects_touched": false
+  },
+  "sources_verified": [
+    {"path": "C:/Projects/Agent_Workspace/AES_Workspace/CARD21-B-LEDGER-2026-12-29/queues/MAKER-INPUT-QUEUE.tsv", "sha256": "137e62bc87e60cedb168982b8681e1176bd722589c97676429b12ec669b01036", "role": "card21 MAKER queue lookup (67 data rows = 66 active + 1 withdrawn)"},
+    {"path": "C:/Projects/Agent_Workspace/AES_Workspace/CARD21-B-LEDGER-2026-12-29/queues/RESIDUAL-QUEUE.tsv", "sha256": "72f755cbc28492839e4974b65f8ce8ac77b88d4e2e84040d97fd9206ca4e1959", "role": "residual queue lookup (61 rows; 2 rows UPGRADED_TO_PATCH_BASE)"},
+    {"path": "C:/Projects/Agent_Workspace/AES_Workspace/CARD21-B-LEDGER-2026-12-29/queues/FLEET-HANDOFF-QUEUE.tsv", "sha256": "497d32f5473584a60a66021a25db3654484ccf132897e420bfaca57276319c57", "role": "fleet handoff queue lookup (3 rows; 0 PATCH_BASE ids)"},
+    {"path": "C:/Projects/Agent_Workspace/AES_Workspace/CARD21-B-LEDGER-2026-12-29/queues/OWNER-TRUE-GATE-QUEUE.tsv", "sha256": "dc7b2e63b34f694318b647197336886138c8af335c802de17c24b24ad825ee55", "role": "owner true gate queue lookup (7 rows; 0 PATCH_BASE ids)"},
+    {"path": "C:/Projects/Agent_Workspace/AES_Workspace/CARD21-B-LEDGER-2026-12-29/CLOSEOUT-REPORT.md", "sha256": "f569585ddf75224ae15faa7fff517f3b400984da916441ef49ef284d4d222e65", "role": "card21 closure report §3 buckets, §4 PATCH_BASE repair, §5 regression, §8 limits"},
+    {"path": "C:/Projects/Agent_Workspace/AES_Workspace/CARD21-B-LEDGER-2026-12-29/211-ROW-MAP.tsv", "sha256": "3851276496ca85f8548ff2006125fb44df1daf0b2ba3f3f96d1821c9e2aa7024", "role": "per-row bucket_before/bucket_after/rule_id/target_id for 211 rows"},
+    {"path": "C:/Projects/Agent_Workspace/AES_Workspace/CARD21-B-LEDGER-2026-12-29/DECISION-MATRIX.tsv", "sha256": "416a8fa999d05a08850f526dcae4431b1cf365ebd1fc6f117d3f57577ccb3788", "role": "truth_classifier x disposition_classifier tie-break rule matrix"},
+    {"path": "C:/Projects/Agent_Workspace/AES_Workspace/CARD21-B-LEDGER-2026-12-29/DECISION-RULES.json", "sha256": "4250d2aee03608f447f84c9fc6f41620489431f444a930590d441c91a6e8476e", "role": "rule definitions incl. C21-R-CONDITIONAL-UPGRADE-GUARDIAN-FORGERY / R1A1-FORGERY"},
+    {"path": "C:/Projects/Agent_Workspace/AES_Workspace/CARD21-B-LEDGER-2026-12-29/DEDUP-KEYS.tsv", "sha256": "d662d6a1463b15d91b33979c83838041d86687e8f2982ad01d7a40340708d127", "role": "211 dedup keys (4 PATCH_BASE keys confirmed; no AE-P1-02/CG/FZ/severity floor row)"},
+    {"path": "C:/Projects/Agent_Workspace/AES_Workspace/CARD21-B-LEDGER-2026-12-29/PATCH_BASE-REPAIR/PATCH-RECEIPT.json", "sha256": "6828a7641e6fd4f55f05c438d54dafcb15dfdcf8e1544122b59c5bb8b2e48094", "role": "PATCH_BASE repair receipt (4 patch rows)"},
+    {"path": "C:/Projects/Agent_Workspace/AES_Workspace/CARD21-B-LEDGER-2026-12-29/PATCH_BASE-REPAIR/RCA.md", "sha256": "2505d7c156940e63cf11384928ffdaeefb82a7516947d6c836f2df4c7ee9249e", "role": "RCA-C21-01..03 and card30 boundary"},
+    {"path": "C:/Projects/Agent_Workspace/AES_Workspace/CARD21-B-LEDGER-2026-12-29/PATCH_BASE-REPAIR/NEGATIVE-MATRIX-RECEIPT.json", "sha256": "d2900559df91167f34d567ff3f47c6b7a23c397bb53913b22c50292f3ea3c749", "role": "48-row negative matrix all ok"},
+    {"path": "C:/Projects/Agent_Workspace/AES_Workspace/CARD21-B-LEDGER-2026-12-29/policy-patch/POLICY-PATCH-RECEIPT.json", "sha256": "9d1585feae41fe872d5797d6efc3b7224950d5e1848726b5bc423cf7a85a2446", "role": "policy v1.1 receipt; old r21 bytes untouched"},
+    {"path": "C:/Projects/Agent_Workspace/AES_Workspace/CARD21-B-LEDGER-2026-12-29/PATCH-BASE-MUTATION-RECEIPT.json", "sha256": "50ac24cf39529f78be9efa8574f9da681aadfd5a289b8db8a1c51dc73e1385e7", "role": "3-case mutation red then restored green"},
+    {"path": "C:/Projects/Agent_Workspace/AES_Workspace/CARD21-B-LEDGER-2026-12-29/DELTA-REVALIDATION-RECEIPT.json", "sha256": "120ddde8f5b37ba6199247ff4bab5aa1f720b7f44da372cf5b273af20e865a97", "role": "delta revalidation blocking=0 subject 21c079d2..."},
+    {"path": "C:/Projects/Agent_Workspace/AES_Workspace/CARD21-B-LEDGER-2026-12-29/verification/BASELINE-PATCH-GATE-RECEIPT.json", "sha256": "4bf73451a64c706defb7340e335f4ec2ee10cfd7e45dbc340494e642f4825787", "role": "baseline patch gate ALLOW 67 paths; defect_ids = 4 patch rows"},
+    {"path": "C:/Projects/Agent_Workspace/AES_Workspace/CARD21-B-LEDGER-2026-12-29/SHARED-RECEIPT-APPEND-RECEIPT.json", "sha256": "6973addafa65fae91b56b4a54908e53588aef5449f388e92a5356f3f1d22068c", "role": "shared U1 receipt append seq=2; prefix preserved; duplicate on rerun"},
+    {"path": "C:/Projects/Agent_Workspace/AES_Workspace/CARD21-B-LEDGER-2026-12-29/verification/SECOND-SEAT-REVIEW-RESULT.json", "sha256": "770a6606c0c12a63370e01557700d0485aeb1ad6dc0960629b1a703540e18ada", "role": "second-seat review result; five_conditions all met; same_model_bounded true"},
+    {"path": "C:/Projects/Agent_Workspace/AES_Workspace/AES/AMBP/governance/P1-BACKLOG.tsv", "sha256": "8792e4bca0860e20af3301a67374b70b5dfc90e9c36e1b67d169cdac68fb7825", "role": "AE-P1-02 row (DISPOSITIONED_P1, NONE) at line 3"},
+    {"path": "C:/Projects/Agent_Workspace/AES_Workspace/AES/AMBP/governance/P1-P2-CLASSIFICATION.tsv", "sha256": "8b2f598a5715a54961e792aeb586953edc921e71981939ce275c495c56130204", "role": "AE-P1-02 classification at line 3"},
+    {"path": "C:/Projects/Agent_Workspace/AES_Workspace/CARD21-B-LEDGER-2026-12-29/install-surface/aes/runtime/AMBP/governance/P1-P2-CLASSIFICATION.tsv", "sha256": "8b2f598a5715a54961e792aeb586953edc921e71981939ce275c495c56130204", "role": "same AE-P1-02 classification in card21 install surface"},
+    {"path": "C:/Projects/Agent_Workspace/AES_Workspace/construction/AES-CB01-2026-12-29/OWNER-TICKET-CARD48.md", "sha256": "57c6e1b3866b9c84a04f97ae4b281c5b8f94076a54bdcff1ff6aa509a3edbe9f", "role": "Owner ticket summary for card48 (not board face)"},
+    {"path": "C:/Projects/Agent_Workspace/AES_Workspace/construction/AES-CB01-2026-12-29/GOAL.md", "sha256": "d6e3265b9babdaf5b5f3b38e1c3861b2310893cabbb39785a3fe0a6e7abab79e", "role": "room GOAL success conditions 1-7, stop point"},
+    {"path": "C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/baseline/NINE-DIM-BASELINE-v1.md", "sha256": "9c608b08621ba716c3c17639dbca8caea64e8906143a3fd202497964b20ffa3e", "role": "ND-R7-007 line 77, ND-R8-006 line 88, ND-R9-007 line 100 (live; drifted vs TRACK3 frozen snapshot per card54-live-drift.json)"},
+    {"path": "C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/delta/AMBP-DELTA-v0.1.md", "sha256": "b838bb913d00905e1dfa4ba359dd70250136037fa73c2d12df57ef48b2d44a25", "role": "D-09 line 61, D-11 line 84, D-17 line 113 (clause 5 line 119), D-18 line 124, D-08 line 162"},
+    {"path": "C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/ledger/QUEUE-ROW-ADJUDICATION.tsv", "sha256": "643f89361c878e0b1867430b309f6e054a54cc4cafed20ade734af18bd3b4620", "role": "C21-EXTRA-CG-01 line 69, C21-EXTRA-FZ-01 line 70, C21-VT-11..15 lines 71-75, 29 write-off rows"},
+    {"path": "C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/ledger/DENOMINATOR-FREEZE.json", "sha256": "1f493f78ccbd80930d31f0b4fb764ba324b5084a3c9d2451a6bbc308480cbfc9", "role": "denominator 73 = 66 active + 5 VT + 2 extra (candidate freeze pending Owner acceptance)"},
+    {"path": "C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/baseline/MUSE-APPENDIX-RECONCILIATION.md", "sha256": "3739d73d205366ebeb2957d17277dff1f54681e29d79c6de31a14052ed5e2fae", "role": "Muse report UNLOCATED (line 13); VT/CG/FZ only ticket-relayed (lines 10-11)"}
+  ],
+  "other_read_only_sources": [
+    "E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/ledger/REVERSE-GAP-REGISTER.tsv:13 (RGP-12 promotion 避窗與主體重綁：卡42 ±72h、卡46/48 hotfix; OWNER_ACCEPTANCE_THEN_NEXT_QUEUE; NOT_IN_THIS_BATCH)",
+    "E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/FINAL-REPORT.md:18 (item 10; D-17 includes 艦隊副手外部 RCA; D-18)",
+    "E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/research/ckrs-run/research-report.md:18,76",
+    "E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/review/PRELIMINARY-AUDIT.md:28",
+    "E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/RESIDUAL-REGISTER.tsv (R-01 OPEN_TRIGGER; R-02; R-05; R-08)",
+    "E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/ledger/EXTRA-VT-FIX-SHAPE.tsv (CG/FZ/VT fix shapes)",
+    "E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/TRACK3-BASELINE-ACTIVATION-2026-12-29/evidence/truth-layer-audit/card54-live-drift.json (drift vs frozen snapshot; generated 2026-12-29T14:12:50Z)",
+    "C:/Projects/Agent_Workspace/AES_Workspace/construction/AES-CB01-2026-12-29/PLAN.md, TASKS.tsv, TASK-LIST.md, LOOP-LOG.md",
+    "C:/Projects/Agent_Workspace/AES_Workspace/CARD21-B-LEDGER-2026-12-29/queues/QUEUE-CARRIERS.json, QUEUE-CONSUMER-SIGNIN.json"
+  ],
+  "maker_three_items": [
+    {
+      "item": "封閉生成改造（Wave 2 打地鼠四件套之一；AE-P1-02）",
+      "existing_card21_or_card54_anchor": {
+        "card21_maker_input_queue_lookup": {
+          "queue_path": "CARD21-B-LEDGER-2026-12-29/queues/MAKER-INPUT-QUEUE.tsv",
+          "queue_sha256": "137e62bc87e60cedb168982b8681e1176bd722589c97676429b12ec669b01036",
+          "rows_total": 67,
+          "rows_active": 66,
+          "rows_withdrawn": 1,
+          "matching_rows": 0,
+          "matched_carrier_ids": [],
+          "lookup_result": "NOT_PRESENT"
+        },
+        "card21_other_anchors": [
+          "AES/AMBP/governance/P1-P2-CLASSIFICATION.tsv:3 (AE-P1-02; Wave 2：打地鼠四件套（封閉生成/同族熔斷/嚴重度地板/fuzz）; touch_surfaces=classifier, severity floor, oracle, gate, fuzz corpus; upgrade_trigger=flat severity/unsafe downgrade/bypass/unknown; min_verification=fuzz + family-breaker + floor negative tests; second blocking escalates; notes=不可把 severity 改成普通欄位而無 hard floor)",
+          "CARD21-B-LEDGER-2026-12-29/install-surface/aes/runtime/AMBP/governance/P1-P2-CLASSIFICATION.tsv:3 (same AE-P1-02 row; sha256 8b2f598a5715a54961e792aeb586953edc921e71981939ce275c495c56130204)",
+          "AES/AMBP/governance/P1-BACKLOG.tsv:3 (AE-P1-02; status=DISPOSITIONED_P1; residual_status=NONE; stage=實作/驗收; risk_grade=S)",
+          "CARD21-B-LEDGER-2026-12-29/211-ROW-MAP.tsv: no row for AE-P1-02 / 封閉生成 / fuzz / 嚴重度 (lookup 0 hits)"
+        ],
+        "card54_muse_report": {
+          "located": false,
+          "status": "UNVERIFIED_NOT_LOCATED",
+          "note": "Muse 初步報告本體 CKRS_【卡54】GENIE-MAKER九維基線覆蓋與擴編研究形狀 未檢得；只在 Owner 票面轉述與 MUSE-APPENDIX-RECONCILIATION.md 出現"
+        },
+        "swfn_expansion_ledger_anchor": {
+          "ticket": "GENIE-MAKER-EXPANSION-2026-12-29 (SWNF_Workspace)",
+          "denominator_id": "C21-EXTRA-CG-01",
+          "work_order_id": "C21-EXTRA-CG-01",
+          "stable_id": "EXTRA-CLOSED-GENERATION",
+          "dedup_key": "MAKER_EXPANSION|verification|closed_generation|NEW",
+          "batch": "BATCH-1",
+          "carrier_status": "READY_BY_EXPANSION_TICKET",
+          "expiry": "BATCH1_GATE_2027-01-05",
+          "baseline_ids": "ND-R8-006;ND-R9-004",
+          "intent_landing": "AMBP_CLAUSE:D-07;D-08",
+          "file_line": "GENIE-MAKER-EXPANSION-2026-12-29/ledger/QUEUE-ROW-ADJUDICATION.tsv:69"
+        }
+      },
+      "duplicate_status": "NO_ROW_IN_CARD21_MAKER_INPUT_QUEUE; CROSS_TICKET_OVERLAP_WITH_SWFN_EXPANSION_LEDGER_ROW_C21_EXTRA_CG_01 (must dedupe/cross-reference before any additive append; do not count twice)",
+      "registration": {
+        "registration_kind": "ADDITIVE_MAKER_QUEUE_REGISTRATION_PROPOSAL_IN_THIS_ROOM_ONLY",
+        "dedup_key": "AE_P1_02_WAVE2|verification|closed_generation_retrofit|CB01-2026-12-29",
+        "dedup_key_checks": {
+          "card21_maker_queue": "no match",
+          "card21_dedup_keys_tsv": "no match",
+          "swfn_expansion_ledger": "semantic overlap: C21-EXTRA-CG-01 dedup_key MAKER_EXPANSION|verification|closed_generation|NEW (different carrier/ticket; not same key string)"
+        },
+        "title": "Wave 2 封閉生成改造（AE-P1-02；四件套之一）：factory artifact schema 封閉，未知欄位／錯型別／缺必填一律拒絕；附正負生成收據；禁 open-world 猜補",
+        "why_not_this_ticket": "本票 AES-CB01-2026-12-29（卡48）只施工『同族熔斷／熔斷查核點真接線』（GOAL 成功條件 1-6）；Owner 票面『不做什麼』明示不擴四件套其餘三件；GOAL 成功條件 7 明定其餘三件套只登記 MAKER 佇列並附同一套故障注入判準、不施工；本票寫入邊界不含 schema 封閉生成改造面。",
+        "same_fault_injection_acceptance": [
+          "合成失敗序列真的跳：同號 blocking >=3 輪／審查已命名機制根因後同族再重演 1 次／連 2 輪實例修補 blocking 不降，任一成立即真拒絕逐實例修補",
+          "歷史換詞回放：卡20 attempt05–10 換詞／換名／換敘事／換例句仍由結構化 family_fingerprint 命中，不重置",
+          "健康序列不誤跳：前四輪真結構修補致 blocking 下降時不得誤觸 trip",
+          "判定器故障 fail-closed：逾時／空回傳／狀態檔損毀／讀取失敗一律拒絕，不得 fail-open",
+          "跨 session 持久：計數寫工單目錄，雙鍵 blocking_id + family_fingerprint，跨 session／跨房可讀不重置",
+          "mutation red→green：停用查核點／守門必紅，還原必綠，附 exit code 與還原 SHA 對照",
+          "真實路徑 trip 紀錄：真工單走 harness 修補入口留下 trip 事件（工單、blocking 編號、缺陷族、計數軌跡、證據包路徑＋digest；指示總管凍結同族＋派副手；AES 不內嵌 RCA 模板）"
+        ],
+        "upgrade_trigger": [
+          "事件：next MAKER ticket for AE-P1-02 / C21-EXTRA-CG-01（封閉生成改造）；到期日：2027-01-31；到期未做：自動呈報 Owner 並升級為 HALF_SET_MASQUERADING blocker",
+          "事件：GENIE-MAKER-EXPANSION BATCH-1 gate 2027-01-05 前未進施工批（C21-EXTRA-CG-01）；觸發自動呈報 Owner",
+          "事件：若二席或 Owner 判定此缺口屬 FAKE_COMPLETION（生產路徑接受錯誤/未封閉 artifact）→ 立即升級 PATCH_BASE，由後續票修復，不由本票施工"
+        ],
+        "owner_ticket": "AES-CB01-2026-12-29",
+        "owner_ticket_source": "construction/AES-CB01-2026-12-29/OWNER-TICKET-CARD48.md（本次 Owner 票面摘要；非看板卡面；sha256 57c6e1b3866b9c84a04f97ae4b281c5b8f94076a54bdcff1ff6aa509a3edbe9f）",
+        "status": "REGISTERED_FOR_MAKER_NOT_CONSTRUCTED",
+        "carrier": {
+          "written_into_card21_directory": false,
+          "room_anchor": "construction/AES-CB01-2026-12-29/evidence/lanes/R3-MAKER-CARD-WRITEBACK.json#maker_three_items[0]",
+          "suggested_downstream_position": "CARD21-B-LEDGER-2026-12-29/queues/MAKER-INPUT-QUEUE.tsv additive new row (downstream owner only; read-only for this ticket) OR GENIE-MAKER-EXPANSION next-batch queue; reconcile against C21-EXTRA-CG-01 before append",
+          "do_not_write_now": true
+        },
+        "proposed_row_metadata_suggested_only": {
+          "severity": "MEDIUM",
+          "priority": "P2",
+          "expiry": "2027-01-31",
+          "expiry_note": "cross-ref GENIE-MAKER-EXPANSION BATCH1_GATE_2027-01-05 for C21-EXTRA-CG-01; queue expiry 2027-01-31 is suggested pending downstream owner",
+          "baseline_ids": ["ND-R8-006", "ND-R9-004"],
+          "post_expiry_consequence": "到期未做：自動呈報 Owner 並升級為 HALF_SET_MASQUERADING blocker"
+        }
+      },
+      "fault_injection_acceptance": [
+        "合成失敗序列真的跳：同號 blocking >=3 輪／審查已命名機制根因後同族再重演 1 次／連 2 輪實例修補 blocking 不降，任一成立即真拒絕逐實例修補",
+        "歷史換詞回放：卡20 attempt05–10 換詞／換名／換敘事／換例句仍由結構化 family_fingerprint 命中，不重置",
+        "健康序列不誤跳：前四輪真結構修補致 blocking 下降時不得誤觸 trip",
+        "判定器故障 fail-closed：逾時／空回傳／狀態檔損毀／讀取失敗一律拒絕，不得 fail-open",
+        "跨 session 持久：計數寫工單目錄，雙鍵 blocking_id + family_fingerprint，跨 session／跨房可讀不重置",
+        "mutation red→green：停用查核點／守門必紅，還原必綠，附 exit code 與還原 SHA 對照",
+        "真實路徑 trip 紀錄：真工單走 harness 修補入口留下 trip 事件（工單、blocking 編號、缺陷族、計數軌跡、證據包路徑＋digest；指示總管凍結同族＋派副手；AES 不內嵌 RCA 模板）"
+      ],
+      "upgrade_trigger": [
+        "事件：next MAKER ticket for AE-P1-02 / C21-EXTRA-CG-01（封閉生成改造）；到期日：2027-01-31；到期未做：自動呈報 Owner 並升級為 HALF_SET_MASQUERADING blocker",
+        "事件：GENIE-MAKER-EXPANSION BATCH-1 gate 2027-01-05 前未進施工批（C21-EXTRA-CG-01）；觸發自動呈報 Owner",
+        "事件：若二席或 Owner 判定此缺口屬 FAKE_COMPLETION（生產路徑接受錯誤/未封閉 artifact）→ 立即升級 PATCH_BASE，由後續票修復，不由本票施工"
+      ]
+    },    {
+      "item": "fuzz 擴面（Wave 2 打地鼠四件套之一；AE-P1-02）",
+      "existing_card21_or_card54_anchor": {
+        "card21_maker_input_queue_lookup": {
+          "queue_path": "CARD21-B-LEDGER-2026-12-29/queues/MAKER-INPUT-QUEUE.tsv",
+          "queue_sha256": "137e62bc87e60cedb168982b8681e1176bd722589c97676429b12ec669b01036",
+          "rows_total": 67,
+          "matching_rows": 0,
+          "matched_carrier_ids": [],
+          "lookup_result": "NOT_PRESENT"
+        },
+        "card21_other_anchors": [
+          "AES/AMBP/governance/P1-P2-CLASSIFICATION.tsv:3 (AE-P1-02; touch_surfaces=classifier, severity floor, oracle, gate, fuzz corpus; min_verification=fuzz + family-breaker + floor negative tests)",
+          "CARD21-B-LEDGER-2026-12-29/install-surface/aes/runtime/AMBP/governance/P1-P2-CLASSIFICATION.tsv:3 (same AE-P1-02 row)",
+          "AES/AMBP/governance/P1-BACKLOG.tsv:3 (AE-P1-02; status=DISPOSITIONED_P1; residual_status=NONE)",
+          "AES/AMBP/governance/P1-P2-THREE-AXIS.tsv:3 (AE-P1-02; P1; S; NONE; TEST_ENV_ONLY; P1-P2-CLASSIFICATION)",
+          "GENIE-MAKER-EXPANSION-2026-12-29/baseline/NINE-DIM-BASELINE-v1.md:88 (ND-R8-006; 新增 property/fuzz curated promotion; evidence anchor cites AES/evidence/r22/AMBP/r22/governance/WP-COVERAGE.tsv:33 WP-02D property/fuzz curated promotion)",
+          "CARD21-B-LEDGER-2026-12-29/211-ROW-MAP.tsv: no row for fuzz / AE-P1-02 (lookup 0 hits)"
+        ],
+        "card54_muse_report": {
+          "located": false,
+          "status": "UNVERIFIED_NOT_LOCATED",
+          "note": "Muse 初步報告本體未檢得；Owner 票面只說『fuzz 擴面』一件與封閉生成成組"
+        },
+        "swfn_expansion_ledger_anchor": {
+          "ticket": "GENIE-MAKER-EXPANSION-2026-12-29 (SWNF_Workspace)",
+          "denominator_id": "C21-EXTRA-FZ-01",
+          "work_order_id": "C21-EXTRA-FZ-01",
+          "stable_id": "EXTRA-PROPERTY-FUZZ",
+          "dedup_key": "MAKER_EXPANSION|verification|property_fuzz|NEW",
+          "batch": "BATCH-1",
+          "depends_on": "C21-EXTRA-CG-01",
+          "carrier_status": "READY_BY_EXPANSION_TICKET",
+          "expiry": "BATCH1_GATE_2027-01-05",
+          "baseline_ids": "ND-R8-006;ND-R9-004",
+          "intent_landing": "AMBP_CLAUSE:D-07;D-08",
+          "file_line": "GENIE-MAKER-EXPANSION-2026-12-29/ledger/QUEUE-ROW-ADJUDICATION.tsv:70"
+        }
+      },
+      "duplicate_status": "NO_ROW_IN_CARD21_MAKER_INPUT_QUEUE; CROSS_TICKET_OVERLAP_WITH_SWFN_EXPANSION_LEDGER_ROW_C21_EXTRA_FZ_01 (must dedupe/cross-reference before any additive append; do not count twice)",
+      "registration": {
+        "registration_kind": "ADDITIVE_MAKER_QUEUE_REGISTRATION_PROPOSAL_IN_THIS_ROOM_ONLY",
+        "dedup_key": "AE_P1_02_WAVE2|verification|fuzz_expansion|CB01-2026-12-29",
+        "dedup_key_checks": {
+          "card21_maker_queue": "no match",
+          "card21_dedup_keys_tsv": "no match",
+          "swfn_expansion_ledger": "semantic overlap: C21-EXTRA-FZ-01 dedup_key MAKER_EXPANSION|verification|property_fuzz|NEW (different carrier/ticket; not same key string)"
+        },
+        "title": "Wave 2 fuzz 擴面（AE-P1-02；四件套之一）：seeded 可重現 property/fuzz campaign；findings 先 PROPOSED，curated 後才升 deterministic regression，不可 auto-block；負測 seeded mutant 必抓",
+        "why_not_this_ticket": "本票 AES-CB01-2026-12-29（卡48）只施工『同族熔斷／熔斷查核點真接線』；Owner 票面『不做什麼』明示不擴四件套其餘三件；GOAL 成功條件 7 明定其餘三件套只登記 MAKER 佇列並附同一套故障注入判準、不施工；fuzz campaign 面不在本票寫入邊界。",
+        "same_fault_injection_acceptance": [
+          "合成失敗序列真的跳：同號 blocking >=3 輪／審查已命名機制根因後同族再重演 1 次／連 2 輪實例修補 blocking 不降，任一成立即真拒絕逐實例修補",
+          "歷史換詞回放：卡20 attempt05–10 換詞／換名／換敘事／換例句仍由結構化 family_fingerprint 命中，不重置",
+          "健康序列不誤跳：前四輪真結構修補致 blocking 下降時不得誤觸 trip",
+          "判定器故障 fail-closed：逾時／空回傳／狀態檔損毀／讀取失敗一律拒絕，不得 fail-open",
+          "跨 session 持久：計數寫工單目錄，雙鍵 blocking_id + family_fingerprint，跨 session／跨房可讀不重置",
+          "mutation red→green：停用查核點／守門必紅，還原必綠，附 exit code 與還原 SHA 對照",
+          "真實路徑 trip 紀錄：真工單走 harness 修補入口留下 trip 事件（工單、blocking 編號、缺陷族、計數軌跡、證據包路徑＋digest；指示總管凍結同族＋派副手；AES 不內嵌 RCA 模板）"
+        ],
+        "upgrade_trigger": [
+          "事件：next MAKER ticket for AE-P1-02 / C21-EXTRA-FZ-01（fuzz 擴面）；到期日：2027-01-31；到期未做：自動呈報 Owner 並升級為 HALF_SET_MASQUERADING blocker",
+          "事件：GENIE-MAKER-EXPANSION BATCH-1 gate 2027-01-05 前未進施工批（C21-EXTRA-FZ-01；depends_on C21-EXTRA-CG-01）；觸發自動呈報 Owner",
+          "事件：若二席或 Owner 判定此缺口屬 FAKE_COMPLETION（生產路徑接受未 curated/不可重現 fuzz finding）→ 立即升級 PATCH_BASE，由後續票修復，不由本票施工"
+        ],
+        "owner_ticket": "AES-CB01-2026-12-29",
+        "owner_ticket_source": "construction/AES-CB01-2026-12-29/OWNER-TICKET-CARD48.md（本次 Owner 票面摘要；非看板卡面）",
+        "status": "REGISTERED_FOR_MAKER_NOT_CONSTRUCTED",
+        "carrier": {
+          "written_into_card21_directory": false,
+          "room_anchor": "construction/AES-CB01-2026-12-29/evidence/lanes/R3-MAKER-CARD-WRITEBACK.json#maker_three_items[1]",
+          "suggested_downstream_position": "CARD21-B-LEDGER-2026-12-29/queues/MAKER-INPUT-QUEUE.tsv additive new row (downstream owner only; read-only for this ticket) OR GENIE-MAKER-EXPANSION next-batch queue; reconcile against C21-EXTRA-FZ-01 before append",
+          "do_not_write_now": true
+        },
+        "proposed_row_metadata_suggested_only": {
+          "severity": "MEDIUM",
+          "priority": "P2",
+          "expiry": "2027-01-31",
+          "expiry_note": "cross-ref GENIE-MAKER-EXPANSION BATCH1_GATE_2027-01-05 for C21-EXTRA-FZ-01; queue expiry 2027-01-31 is suggested pending downstream owner",
+          "baseline_ids": ["ND-R8-006", "ND-R9-004"],
+          "dependencies": "cross-ref C21-EXTRA-CG-01 / C21-EXTRA-FZ-01 (grouped with closed-generation)",
+          "post_expiry_consequence": "到期未做：自動呈報 Owner 並升級為 HALF_SET_MASQUERADING blocker"
+        }
+      },
+      "fault_injection_acceptance": [
+        "合成失敗序列真的跳：同號 blocking >=3 輪／審查已命名機制根因後同族再重演 1 次／連 2 輪實例修補 blocking 不降，任一成立即真拒絕逐實例修補",
+        "歷史換詞回放：卡20 attempt05–10 換詞／換名／換敘事／換例句仍由結構化 family_fingerprint 命中，不重置",
+        "健康序列不誤跳：前四輪真結構修補致 blocking 下降時不得誤觸 trip",
+        "判定器故障 fail-closed：逾時／空回傳／狀態檔損毀／讀取失敗一律拒絕，不得 fail-open",
+        "跨 session 持久：計數寫工單目錄，雙鍵 blocking_id + family_fingerprint，跨 session／跨房可讀不重置",
+        "mutation red→green：停用查核點／守門必紅，還原必綠，附 exit code 與還原 SHA 對照",
+        "真實路徑 trip 紀錄：真工單走 harness 修補入口留下 trip 事件（工單、blocking 編號、缺陷族、計數軌跡、證據包路徑＋digest；指示總管凍結同族＋派副手；AES 不內嵌 RCA 模板）"
+      ],
+      "upgrade_trigger": [
+        "事件：next MAKER ticket for AE-P1-02 / C21-EXTRA-FZ-01（fuzz 擴面）；到期日：2027-01-31；到期未做：自動呈報 Owner 並升級為 HALF_SET_MASQUERADING blocker",
+        "事件：GENIE-MAKER-EXPANSION BATCH-1 gate 2027-01-05 前未進施工批（C21-EXTRA-FZ-01；depends_on C21-EXTRA-CG-01）；觸發自動呈報 Owner",
+        "事件：若二席或 Owner 判定此缺口屬 FAKE_COMPLETION（生產路徑接受未 curated/不可重現 fuzz finding）→ 立即升級 PATCH_BASE，由後續票修復，不由本票施工"
+      ]
+    },
+    {
+      "item": "嚴重度地板（Wave 2 打地鼠四件套之一；AE-P1-02）",
+      "existing_card21_or_card54_anchor": {
+        "card21_maker_input_queue_lookup": {
+          "queue_path": "CARD21-B-LEDGER-2026-12-29/queues/MAKER-INPUT-QUEUE.tsv",
+          "queue_sha256": "137e62bc87e60cedb168982b8681e1176bd722589c97676429b12ec669b01036",
+          "rows_total": 67,
+          "matching_rows": 0,
+          "matched_carrier_ids": [],
+          "lookup_result": "NOT_PRESENT"
+        },
+        "card21_other_anchors": [
+          "AES/AMBP/governance/P1-P2-CLASSIFICATION.tsv:3 (AE-P1-02; touch_surfaces=classifier, severity floor, oracle, gate, fuzz corpus; upgrade_trigger=flat severity/unsafe downgrade/bypass/unknown; notes=不可把 severity 改成普通欄位而無 hard floor)",
+          "CARD21-B-LEDGER-2026-12-29/install-surface/aes/runtime/AMBP/governance/P1-P2-CLASSIFICATION.tsv:3 (same AE-P1-02 row)",
+          "AES/AMBP/governance/P1-BACKLOG.tsv:3 (AE-P1-02; status=DISPOSITIONED_P1; residual_status=NONE)",
+          "AES/AMBP/governance/P1-P2-THREE-AXIS.tsv:3 (AE-P1-02; P1; S; NONE; TEST_ENV_ONLY; P1-P2-CLASSIFICATION)",
+          "CARD21-B-LEDGER-2026-12-29/211-ROW-MAP.tsv: no row for 嚴重度地板 / AE-P1-02 (lookup 0 hits)",
+          "CARD21-B-LEDGER-2026-12-29/queues/RESIDUAL-QUEUE.tsv:50 (C21-RQ-050 / HCS-S8-016 / R1-A5 blocking_severity_recount_case-sensitive_exact_lowercase tuned.py:973-975/997-998) — 相鄰但不同範圍：仅 severity recount 大小寫缺陷，不是 severity floor 能力"
+        ],
+        "card54_muse_report": {
+          "located": false,
+          "status": "UNVERIFIED_NOT_LOCATED",
+          "note": "Muse 初步報告本體未檢得；嚴重度地板在 GENIE-MAKER-EXPANSION 分母與 ledger 中亦無獨立列（僅在 AE-P1-02 分類列與 ND-R8-006 錨點中出現）"
+        },
+        "swfn_expansion_ledger_anchor": {
+          "located": false,
+          "note": "C21-EXTRA-CG-01 / C21-EXTRA-FZ-01 / C21-VT-11..15 皆不是嚴重度地板；PROPERTY 無對應列"
+        }
+      },
+      "duplicate_status": "NO_ROW_IN_CARD21_MAKER_INPUT_QUEUE; NO_CORRESPONDING_ROW_IN_SWFN_EXPANSION_LEDGER; ADJACENT_NOT_DUPLICATE_C21_RQ_050_HCS_S8_016 (R1-A5 severity recount case-sensitivity in tuned.py — distinct narrower defect, do not merge)",
+      "registration": {
+        "registration_kind": "ADDITIVE_MAKER_QUEUE_REGISTRATION_PROPOSAL_IN_THIS_ROOM_ONLY",
+        "dedup_key": "AE_P1_02_WAVE2|policy_gate|severity_floor_hard_floor|CB01-2026-12-29",
+        "dedup_key_checks": {
+          "card21_maker_queue": "no match",
+          "card21_dedup_keys_tsv": "no match (adjacent key S8_...R1-A5 severity recount is different item)",
+          "swfn_expansion_ledger": "no corresponding row"
+        },
+        "title": "Wave 2 嚴重度地板（AE-P1-02；四件套之一）：severity 不得降成普通欄位而無 hard floor；flat severity／unsafe downgrade／bypass／unknown 必須被擋",
+        "why_not_this_ticket": "本票 AES-CB01-2026-12-29（卡48）只施工『同族熔斷／熔斷查核點真接線』；Owner 票面『不做什麼』明示不擴四件套其餘三件；GOAL 成功條件 7 明定其餘三件套只登記 MAKER 佇列並附同一套故障注入判準、不施工；severity floor／classifier／gate hard-floor 面不在本票寫入邊界（本票只改 p2 circuit breaker 與 harness 修補入口）。",
+        "same_fault_injection_acceptance": [
+          "合成失敗序列真的跳：同號 blocking >=3 輪／審查已命名機制根因後同族再重演 1 次／連 2 輪實例修補 blocking 不降，任一成立即真拒絕逐實例修補",
+          "歷史換詞回放：卡20 attempt05–10 換詞／換名／換敘事／換例句仍由結構化 family_fingerprint 命中，不重置",
+          "健康序列不誤跳：前四輪真結構修補致 blocking 下降時不得誤觸 trip",
+          "判定器故障 fail-closed：逾時／空回傳／狀態檔損毀／讀取失敗一律拒絕，不得 fail-open",
+          "跨 session 持久：計數寫工單目錄，雙鍵 blocking_id + family_fingerprint，跨 session／跨房可讀不重置",
+          "mutation red→green：停用查核點／守門必紅，還原必綠，附 exit code 與還原 SHA 對照",
+          "真實路徑 trip 紀錄：真工單走 harness 修補入口留下 trip 事件（工單、blocking 編號、缺陷族、計數軌跡、證據包路徑＋digest；指示總管凍結同族＋派副手；AES 不內嵌 RCA 模板）"
+        ],
+        "upgrade_trigger": [
+          "事件：next MAKER ticket for AE-P1-02／severity floor（嚴重度地板）；到期日：2027-01-31；到期未做：自動呈報 Owner 並升級為 HALF_SET_MASQUERADING blocker",
+          "事件：flat severity／unsafe downgrade／bypass／unknown 任一在生產 gate 被實測到（AE-P1-02 upgrade_trigger）→ 立即升級 PATCH_BASE 並呈報 Owner，不由本票施工",
+          "事件：若二席或 Owner 判定此缺口屬 FAKE_COMPLETION → 立即升級 PATCH_BASE"
+        ],
+        "owner_ticket": "AES-CB01-2026-12-29",
+        "owner_ticket_source": "construction/AES-CB01-2026-12-29/OWNER-TICKET-CARD48.md（本次 Owner 票面摘要；非看板卡面）",
+        "status": "REGISTERED_FOR_MAKER_NOT_CONSTRUCTED",
+        "carrier": {
+          "written_into_card21_directory": false,
+          "room_anchor": "construction/AES-CB01-2026-12-29/evidence/lanes/R3-MAKER-CARD-WRITEBACK.json#maker_three_items[2]",
+          "suggested_downstream_position": "CARD21-B-LEDGER-2026-12-29/queues/MAKER-INPUT-QUEUE.tsv additive new row (downstream owner only; read-only for this ticket); if routed to GENIE-MAKER-EXPANSION next-batch queue, add baseline mapping per ND-R7-003/ND-R7-007 check gate first (no ND id currently mapped in located originals)",
+          "do_not_write_now": true
+        },
+        "proposed_row_metadata_suggested_only": {
+          "severity": "HIGH (suggested; AE-P1-02 risk_grade=S in P1-P2-CLASSIFICATION.tsv:3)",
+          "priority": "P2",
+          "expiry": "2027-01-31",
+          "baseline_ids": [],
+          "baseline_ids_note": "no ND baseline id mapped for severity floor in located originals; upstream anchor is AE-P1-02 only",
+          "dependencies": "adjacent but distinct: C21-RQ-050 / HCS-S8-016 (R1-A5 severity recount) must NOT be treated as duplicate",
+          "post_expiry_consequence": "到期未做：自動呈報 Owner 並升級為 HALF_SET_MASQUERADING blocker"
+        }
+      },
+      "fault_injection_acceptance": [
+        "合成失敗序列真的跳：同號 blocking >=3 輪／審查已命名機制根因後同族再重演 1 次／連 2 輪實例修補 blocking 不降，任一成立即真拒絕逐實例修補",
+        "歷史換詞回放：卡20 attempt05–10 換詞／換名／換敘事／換例句仍由結構化 family_fingerprint 命中，不重置",
+        "健康序列不誤跳：前四輪真結構修補致 blocking 下降時不得誤觸 trip",
+        "判定器故障 fail-closed：逾時／空回傳／狀態檔損毀／讀取失敗一律拒絕，不得 fail-open",
+        "跨 session 持久：計數寫工單目錄，雙鍵 blocking_id + family_fingerprint，跨 session／跨房可讀不重置",
+        "mutation red→green：停用查核點／守門必紅，還原必綠，附 exit code 與還原 SHA 對照",
+        "真實路徑 trip 紀錄：真工單走 harness 修補入口留下 trip 事件（工單、blocking 編號、缺陷族、計數軌跡、證據包路徑＋digest；指示總管凍結同族＋派副手；AES 不內嵌 RCA 模板）"
+      ],
+      "upgrade_trigger": [
+        "事件：next MAKER ticket for AE-P1-02／severity floor（嚴重度地板）；到期日：2027-01-31；到期未做：自動呈報 Owner 並升級為 HALF_SET_MASQUERADING blocker",
+        "事件：flat severity／unsafe downgrade／bypass／unknown 任一在生產 gate 被實測到（AE-P1-02 upgrade_trigger）→ 立即升級 PATCH_BASE 並呈報 Owner，不由本票施工",
+        "事件：若二席或 Owner 判定此缺口屬 FAKE_COMPLETION → 立即升級 PATCH_BASE"
+      ]
+    }
+  ],  "card21_patch_base": {
+    "source_ticket": "CARD21-B-LEDGER-2026-12-29",
+    "rsc": {
+      "rows": [
+        {
+          "stable_id": "HCS-S6-012",
+          "dedup_key": "S6_POLICY_PACK|policy_decision_class|dc-push-research-branch_—_非_force_推送_owner_自有_repo_的研究／任務分支（非_main、非發布）|POLICY-DC:DC-PUSH-RESEARCH-BRANCH",
+          "target_id": "C21-PATCH-01",
+          "owner_ticket": "PATCH-BASE-CLASS-R-01-VISIBILITY",
+          "bucket_before": "PATCH_BASE",
+          "bucket_after": "PATCH_BASE",
+          "migrated": false,
+          "rule_id": "C21-R-PATCH-BASE",
+          "severity": "HIGH",
+          "patch_group": "visibility_guard_same_root_cause",
+          "result": "REPAIRED_IN_CARD21_FAKE_COMPLETION_CLASS",
+          "summary": "CLASS-R-01 policy facts missing visibility/remote_owner/audience; GIT_PUSH_BRANCH OWNER_BRANCH could evaluate AUTO for public repo; fixed once across policy_engine + release_gate_pev3 via policy v1.1.0"
+        },
+        {
+          "stable_id": "HCS-S6-040",
+          "dedup_key": "S6_POLICY_PACK|policy_gap|class-r-01_release/outward_action_class_(public_repo_branch_push_visibility_gap)|CLASS-R-01",
+          "target_id": "C21-PATCH-02",
+          "owner_ticket": "PATCH-BASE-POLICY-CLASS-R-01",
+          "bucket_before": "PATCH_BASE",
+          "bucket_after": "PATCH_BASE",
+          "migrated": false,
+          "rule_id": "C21-R-PATCH-BASE",
+          "severity": "HIGH",
+          "patch_group": "visibility_guard_same_root_cause",
+          "result": "REPAIRED_IN_CARD21_FAKE_COMPLETION_CLASS",
+          "summary": "Same CLASS-R-01 root cause as HCS-S6-012; fixed once across both entry points"
+        },
+        {
+          "stable_id": "HCS-S6-046",
+          "dedup_key": "S6_POLICY_PACK|guardian_review_gap|caller_make_guardian_review|NEW",
+          "target_id": "C21-PATCH-03",
+          "owner_ticket": "RESIDUAL-NEW-GUARDIAN-SELFGEN",
+          "bucket_before": "RESIDUAL_LEDGER",
+          "bucket_after": "PATCH_BASE",
+          "migrated": true,
+          "rule_id": "C21-R-CONDITIONAL-UPGRADE-GUARDIAN-FORGERY",
+          "severity": "HIGH",
+          "patch_group": "conditional_upgrade_guardian_forgery",
+          "result": "REPAIRED_IN_CARD21_FAKE_COMPLETION_CLASS",
+          "summary": "make_guardian_review self-mintable and accepted by two production consumers; mint helper draft-only + verifier requires pinned external anchor, Ed25519 signature, issuer/key id, author!=reviewer, subject/version/digest/freshness; governance.policy_amendment shares verifier"
+        },
+        {
+          "stable_id": "HCS-S8-012",
+          "dedup_key": "S8_EVIDENCE_LEDGER|round5_advisory|r1-a1_—_provider_pin/capability_inputs_not_evidence-bound_(tuned.py_671-672/710-711/1120-1122)|R1-A1",
+          "target_id": "C21-PATCH-04",
+          "owner_ticket": "RESIDUAL-NEW-R1-A1",
+          "bucket_before": "RESIDUAL_LEDGER",
+          "bucket_after": "PATCH_BASE",
+          "migrated": true,
+          "rule_id": "C21-R-CONDITIONAL-UPGRADE-R1A1-FORGERY",
+          "severity": "MEDIUM",
+          "patch_group": "conditional_upgrade_r1a1_forgery",
+          "result": "REPAIRED_IN_CARD21_FAKE_COMPLETION_CLASS",
+          "summary": "R1-A1 TUNED provider pin/capability inputs not evidence-bound; forged provider pin/capability inputs accepted by validate_tuned_package; _bind_tuned_evidence enforced in build_tuned_package and validate_tuned_package"
+        }
+      ],
+      "count": 4,
+      "status": "PATCH_BASE (final) = 4 rows: HCS-S6-012, HCS-S6-040, HCS-S8-012, HCS-S6-046; confirmed in 211-ROW-MAP.tsv (bucket_after=PATCH_BASE) and CLOSEOUT-REPORT.md §3.1 (PATCH_BASE 2->4) / §4 (4 rows repaired under FAKE_COMPLETION class).",
+      "reconciled": true,
+      "decision_matrix_verified": true,
+      "queues_verified": true,
+      "receipts_verified": true,
+      "queue_scan": {
+        "MAKER-INPUT-QUEUE.tsv": {"rows": 67, "sha256": "137e62bc87e60cedb168982b8681e1176bd722589c97676429b12ec669b01036", "hits": 0, "hits_detail": []},
+        "FLEET-HANDOFF-QUEUE.tsv": {"rows": 3, "sha256": "497d32f5473584a60a66021a25db3654484ccf132897e420bfaca57276319c57", "hits": 0, "hits_detail": []},
+        "OWNER-TRUE-GATE-QUEUE.tsv": {"rows": 7, "sha256": "dc7b2e63b34f694318b647197336886138c8af335c802de17c24b24ad825ee55", "hits": 0, "hits_detail": []},
+        "RESIDUAL-QUEUE.tsv": {
+          "rows": 61,
+          "sha256": "72f755cbc28492839e4974b65f8ce8ac77b88d4e2e84040d97fd9206ca4e1959",
+          "hits": 2,
+          "hits_detail": [
+            {"carrier_id": "C21-RQ-046", "stable_id": "HCS-S8-012", "line": 47, "account_status": "MOVED_TO_PATCH_BASE", "status": "UPGRADED_TO_PATCH_BASE"},
+            {"carrier_id": "C21-RQ-058", "stable_id": "HCS-S6-046", "line": 59, "account_status": "MOVED_TO_PATCH_BASE", "status": "UPGRADED_TO_PATCH_BASE"}
+          ]
+        },
+        "sha256_matches_queue_carriers_json": true,
+        "queue_consumer_signin_ok": true
+      },
+      "decision_matrix_check": {
+        "matrix_file": "CARD21-B-LEDGER-2026-12-29/DECISION-MATRIX.tsv",
+        "matrix_sha256": "416a8fa999d05a08850f526dcae4431b1cf365ebd1fc6f117d3f57577ccb3788",
+        "matrix_nature": "truth_classifier x disposition_classifier tie-break rule grid (C21-R-TIE-*, C21-R-BOUNDARY-* etc.), not a per-row list",
+        "per_row_decision_source": "CARD21-B-LEDGER-2026-12-29/211-ROW-MAP.tsv (bucket_before/bucket_after/rule_id/target_id)",
+        "row_rule_ids_observed": [
+          "C21-R-PATCH-BASE (HCS-S6-012, HCS-S6-040; migrated=false)",
+          "C21-R-CONDITIONAL-UPGRADE-R1A1-FORGERY (HCS-S8-012; migrated=true)",
+          "C21-R-CONDITIONAL-UPGRADE-GUARDIAN-FORGERY (HCS-S6-046; migrated=true)"
+        ],
+        "decision_rules_json_sha256": "4250d2aee03608f447f84c9fc6f41620489431f444a930590d441c91a6e8476e",
+        "conditional_upgrade_rules_defined_in_decision_rules_json": ["C21-R-CONDITIONAL-UPGRADE-GUARDIAN-FORGERY", "C21-R-CONDITIONAL-UPGRADE-R1A1-FORGERY"],
+        "dedup_keys_tsv_4_rows_present": true,
+        "dedup_keys_tsv_sha256": "d662d6a1463b15d91b33979c83838041d86687e8f2982ad01d7a40340708d127"
+      },
+      "receipts": [
+        {"path": "CARD21-B-LEDGER-2026-12-29/PATCH_BASE-REPAIR/PATCH-RECEIPT.json", "file_sha256": "6828a7641e6fd4f55f05c438d54dafcb15dfdcf8e1544122b59c5bb8b2e48094", "observed": {"kind": "CARD21_PATCH_BASE_REPAIR_RECEIPT", "classification": "FAKE_COMPLETION", "patch_rows": 4, "receipt_digest": "f5817090c19fa9f89db2c4d6e8f169297a7608611734f0da36fdff79d297d723", "subject_digest_at_receipt": "21c079d2ea6a9ddeb6c5e5017e04cff9bce44311fe7dcc8576c618af904ae990", "subject_file_count_at_receipt": 1130, "negative_matrix_rows": 48, "negative_matrix_ok": true, "mutation_ok": true, "mutation_red": true, "mutation_restored_green": true, "policy_version": "1.1.0", "policy_digest": "c0326cbd85987e13de94e8f7a26a7f984292d89222d3f65365d4abdbdb954019", "full_regression": "989 passed / 5 skipped / 0 failed"}},
+        {"path": "CARD21-B-LEDGER-2026-12-29/PATCH_BASE-REPAIR/NEGATIVE-MATRIX-RECEIPT.json", "file_sha256": "d2900559df91167f34d567ff3f47c6b7a23c397bb53913b22c50292f3ea3c749", "observed": {"kind": "CARD21_PATCH_BASE_NEGATIVE_MATRIX", "all_cells_ok": true, "rows": 48, "row_counts_by_entry": {"policy_engine.evaluate": 27, "release_gate_pev3.evaluate_release_action": 21}, "grid_rows": 42, "special_rows": 6, "forgery_cases": 2, "receipt_digest": "1d4b2d3efb64c549ec58dd73a5b1fce51e7137f2c69805a951ada7ad7ded97a9"}},
+        {"path": "CARD21-B-LEDGER-2026-12-29/PATCH-BASE-MUTATION-RECEIPT.json", "file_sha256": "50ac24cf39529f78be9efa8574f9da681aadfd5a289b8db8a1c51dc73e1385e7", "observed": {"kind": "CARD21_MUTATION_RED_RESTORE_GREEN_RECEIPT", "ok": true, "mutation_red": true, "restored_green": true, "cases": ["visibility_guard_disabled", "guardian_verifier_disabled", "r1a1_evidence_binding_disabled"], "each_case_restored_sha_equals_original": true, "receipt_digest": "22956697c70096845d156db3b5ce65d7fdd9779a5f332828e76ad3bc5f2fce4d"}},
+        {"path": "CARD21-B-LEDGER-2026-12-29/policy-patch/POLICY-PATCH-RECEIPT.json", "file_sha256": "9d1585feae41fe872d5797d6efc3b7224950d5e1848726b5bc423cf7a85a2446", "observed": {"kind": "CARD21_POLICY_PATCH_RECEIPT", "policy_ref": "AES/core/policies/aes-owner-policy-pack.v1.1.json", "policy_digest": "c0326cbd85987e13de94e8f7a26a7f984292d89222d3f65365d4abdbdb954019", "prior_policy_digest": "95f3faf4ea033a4fbb82faba74609aec6f221aba6f4fbe52be9195f7ed015938", "old_r21_bytes_untouched": {"policy": true, "schema": true}, "schema_errors": []}},
+        {"path": "CARD21-B-LEDGER-2026-12-29/DELTA-REVALIDATION-RECEIPT.json", "file_sha256": "120ddde8f5b37ba6199247ff4bab5aa1f720b7f44da372cf5b273af20e865a97", "observed": {"kind": "CARD21_DELTA_REVALIDATION_RECEIPT", "ok": true, "blocking": 0, "subject_digest": "21c079d2ea6a9ddeb6c5e5017e04cff9bce44311fe7dcc8576c618af904ae990", "negative_matrix_ok": true, "mutation_red": true, "full_suite_counts": {"passed": 989, "failed": 0, "skipped": 5, "exit_code": 0}, "receipt_digest": "b23eb52b8bd2e0f5e4af673c7626f8753bbc68b00e44cc707a3d7b472e2c1d1c"}},
+        {"path": "CARD21-B-LEDGER-2026-12-29/verification/BASELINE-PATCH-GATE-RECEIPT.json", "file_sha256": "4bf73451a64c706defb7340e335f4ec2ee10cfd7e45dbc340494e642f4825787", "observed": {"kind": "AES_BASELINE_PATCH_GATE_RECEIPT", "verdict": "ALLOW", "allowed": true, "ok": true, "changed_paths_count": 67, "defect_ids": ["HCS-S6-012", "HCS-S6-040", "HCS-S6-046", "HCS-S8-012"], "defect_class": "FAKE_COMPLETION", "rule": "ONLY_FAKE_COMPLETION_CLASS_PATCHES_BASELINE_WITH_DELTA_REVALIDATION", "receipt_digest": "90aea06b92caceb9610911c93be8827310bae31dfc667158997b172774a39791"}},
+        {"path": "CARD21-B-LEDGER-2026-12-29/SHARED-RECEIPT-APPEND-RECEIPT.json", "file_sha256": "6973addafa65fae91b56b4a54908e53588aef5449f388e92a5356f3f1d22068c", "observed": {"kind": "CARD21_SHARED_RECEIPT_APPEND_RECEIPT", "ok": true, "first_append_seq_0_based": 2, "line_hash": "775cc975c8fdc5a737329d2a4e00ccf7e89db2c8a1a9df375d55a0f0e1b028a6", "prefix_unchanged": true, "second_same_key_duplicate": true}},
+        {"path": "CARD21-B-LEDGER-2026-12-29/verification/SECOND-SEAT-REVIEW-RESULT.json", "file_sha256": "770a6606c0c12a63370e01557700d0485aeb1ad6dc0960629b1a703540e18ada", "observed": {"kind": "CARD21_SECOND_SEAT_REVIEW_RESULT", "five_conditions_all_met": true, "same_model_bounded": true, "claim_ceiling": "TEST_ENV_ONLY"}},
+        {"path": "CARD21-B-LEDGER-2026-12-29/PATCH_BASE-REPAIR/RCA.md", "file_sha256": "2505d7c156940e63cf11384928ffdaeefb82a7516947d6c836f2df4c7ee9249e", "observed": {"sections": ["RCA-C21-01 visibility", "RCA-C21-02 guardian forgery", "RCA-C21-03 R1-A1 forgery", "card30 boundary: no card30 dir found; no merged writes"]}}
+      ],
+      "closeout_report_summary": "CLOSEOUT-REPORT.md (sha256 f569585ddf75224ae15faa7fff517f3b400984da916441ef49ef284d4d222e65): 完整結案成立（限於 TEST_ENV_ONLY、same-model bounded 第二席複核之範圍）；§3.1 PATCH_BASE 2->4；§4 4 列 FAKE_COMPLETION 同票修補；§5 全量回歸 989 passed / 5 skipped / 0 failed exit 0；§8 誠實揭露限制；§9 五條件全 met."
+    },
+    "double_write": false,
+    "gate_reopen": false,
+    "double_write_statement": "本票不雙寫卡21 B 帳本：不寫入 CARD21-B-LEDGER-2026-12-29/**（queues、receipts、verification、policy-patch、PATCH_BASE-REPAIR）、不改 211-ROW-MAP/DECISION-MATRIX/DEDUP-KEYS、不 append AES/AMBP/governance/CARD21-RESIDUAL-LEDGER.jsonl 或 AES/evidence/p2/U1-FETCH-RECEIPTS.jsonl；三個新增登記只是本票 room 內草案，未進卡21。",
+    "gate_reopen_statement": "不重開卡21出口門／不重算卡21五條件／不把本票視為卡21補件；卡21結案狀態與其 TEST_ENV_ONLY 宣稱上限不變。",
+    "ae_p1_02_is_different_fake_completion_gap": {
+      "ae_p1_02_anchors": [
+        "AES/AMBP/governance/P1-BACKLOG.tsv:3 (AE-P1-02; status=DISPOSITIONED_P1; residual_status=NONE; stage=實作/驗收; risk_grade=S; title=Wave 2：打地鼠四件套（封閉生成/同族熔斷/嚴重度地板/fuzz）)",
+        "AES/AMBP/governance/P1-P2-CLASSIFICATION.tsv:3 (AE-P1-02; risk_grade=S; touch_surfaces=classifier, severity floor, oracle, gate, fuzz corpus; upgrade_trigger=flat severity/unsafe downgrade/bypass/unknown; min_verification=fuzz + family-breaker + floor negative tests; second blocking escalates; notes=不可把 severity 改成普通欄位而無 hard floor)",
+        "AES/AMBP/governance/P1-P2-THREE-AXIS.tsv:3 (AE-P1-02; P1; S; NONE; TEST_ENV_ONLY; P1-P2-CLASSIFICATION)"
+      ],
+      "card21_patch_base_scope": "卡21的4列假完成級缺口是既有控制面的政策/驗證接收偽造或自填事實：(1)(2) CLASS-R-01/DC-PUSH-RESEARCH-BRANCH policy facts 缺 visibility/remote_owner/audience → public remote 可被判 AUTO（HCS-S6-012、HCS-S6-040）；(3) make_guardian_review 可自簽 hash-only receipt、兩消費者接受偽造 PASS（HCS-S6-046）；(4) TUNED provider pin/capability inputs 未綁 evidence、偽造 receipt 被接受（HCS-S8-012）。",
+      "this_ticket_gap": "本票屬於 AE-P1-02『同族熔斷』（Wave 2 四件套之一）的施工：熔斷查核點真接線＝持久計數＋逐實例修補前判斷＋trip 事件＋fail-closed＋half-open；核心是 harness 修補入口唯一強制點與 blocking/family 雙鍵計數；與卡21 4 列不同缺口、不同檔案面、不同失效模式。",
+      "conclusion": "本票不是重開或補寫卡21 PATCH_BASE，不共用其 receipt／列／核准；不得把本票當卡21續作或改寫卡21結案狀態。本票完成也不等於 AE-P1-02 四件套完成（其餘三件只登記不施工；P1-BACKLOG 仍載 DISPOSITIONED_P1/NONE 之落差由 Owner／總管處置，見 blockers BLK-R3-05）。"
+    },
+    "citation_guidance": [
+      "以唯讀方式引用：格式 `CARD21-B-LEDGER-2026-12-29/<相對路徑>` 並附檔案 SHA-256（例：`CARD21-B-LEDGER-2026-12-29/PATCH_BASE-REPAIR/PATCH-RECEIPT.json` sha256 `6828a7641e6fd4f55f05c438d54dafcb15dfdcf8e1544122b59c5bb8b2e48094`）；不得改寫、搬移或重簽卡21收據。",
+      "引用範圍限 card21 已結案事實：4 列 PATCH_BASE（HCS-S6-012/040/046、HCS-S8-012；target C21-PATCH-01..04）已以 FAKE_COMPLETION 類修補；負測矩陣 48 列 all ok；mutation 3/3 red→green；baseline gate ALLOW 67 paths；subject `21c079d2ea6a9ddeb6c5e5017e04cff9bce44311fe7dcc8576c618af904ae990`（1130 檔）。",
+      "主體綁定：上述收據皆綁 card21 最終 subject `21c079d2…`／1130 檔。本票 CB01 若修改 AES bytes，subject 必再變；不得把 card21 綠燈、gate ALLOW 或二席結果當成本票當前 subject 的新鮮證據；CB01 須自行產出 delta 重驗、rollback、seal readback、二席收據。",
+      "不可用 card21 收據替代本票驗收：card21 結案範圍是『入帳收尾＋4 列假完成修補』，不是 AE-P1-02 四件套完成；引用時不得寫成 card21 已做封閉生成／fuzz／嚴重度地板／同族熔斷。",
+      "不雙寫、不重開：不在 `CARD21-B-LEDGER-2026-12-29/**` 新增或修改任何檔，不改 `AES/AMBP/governance/CARD21-RESIDUAL-LEDGER.jsonl`、不 append `AES/evidence/p2/U1-FETCH-RECEIPTS.jsonl`、不改 queues/211-ROW-MAP/DECISION-MATRIX、不重開卡21出口門或五條件。",
+      "如需引卡21佇列作『無對應列』證據：引用 `CARD21-B-LEDGER-2026-12-29/queues/MAKER-INPUT-QUEUE.tsv`（sha256 `137e62bc87e60cedb168982b8681e1176bd722589c97676429b12ec669b01036`，67 列）並註明係本 R3 捕獲時點讀取。",
+      "若日後 Owner 授權跨票共用收據帳回寫，只依卡21已公開的 append 契約（冪等 key、前綴 bytes 不變、line_hash/prev_hash chain）追加、不覆寫；本票目前授權不含該寫入。"
+    ]
+  },  "derivative_status": [
+    {
+      "source": "Muse 初步報告本體：CKRS_【卡54】GENIE-MAKER九維基線覆蓋與擴編研究形狀",
+      "located": false,
+      "anchor_if_any": null,
+      "status": "UNVERIFIED_NOT_LOCATED",
+      "evidence_for_not_located": "GENIE-MAKER-EXPANSION-2026-12-29/baseline/MUSE-APPENDIX-RECONCILIATION.md:13 (報告可得性=UNLOCATED；授權根搜尋 0 命中；殘餘 R-01 OPEN_TRIGGER)；RESIDUAL-REGISTER.tsv R-01 OPEN_TRIGGER；本 R3 在授權磁碟有限搜尋（標題關鍵字 + 卡54/CARD54/MUSE）亦未檢得報告本體"
+    },
+    {
+      "source": "衍生 Muse 報告中之『艦隊副手外部 RCA 機制』",
+      "located": true,
+      "anchor_if_any": [
+        "E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/baseline/NINE-DIM-BASELINE-v1.md:77 (ND-R7-007; live sha256 9c608b08621ba716c3c17639dbca8caea64e8906143a3fd202497964b20ffa3e)",
+        "E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/delta/AMBP-DELTA-v0.1.md:119 (D-17 §5; D-17 section starts line 113; sha256 b838bb913d00905e1dfa4ba359dd70250136037fa73c2d12df57ef48b2d44a25)",
+        "E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/FINAL-REPORT.md:18 (item 10)",
+        "E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/research/ckrs-run/research-report.md:76"
+      ],
+      "status": "LOCATED_AND_RECONCILED_FROM_ORIGINALS_AS_MAKER_NINE_DIM_BASELINE_CHECK_GATE_ESCALATION; MUSE_REPORT_BODY_STILL_UNVERIFIED_NOT_LOCATED; DISTINCT_FROM_THIS_TICKET_RUNTIME_TRIP_TO_DEPUTY_FLOW",
+      "reconciled_original_clause": "ND-R7-007 及 AMBP-DELTA D-17 §5『阻斷與升級』：品質爭議不得退回（登記殘餘或走裁決通道）；同族理由第二次退回觸發艦隊副手外部 RCA 機制裁決、不停工；誤退率／退回延遲只作預登記門健康指標，待首月校準。D-17 屬 AMBP 條款、非佇列列、不計 73 分母；本票未以其作 trip 後流程。",
+      "difference_from_this_ticket": {
+        "original_mechanism": "MAKER 九維基線查核門（ND-R7-007／D-17）在『結構化退回』流程中，同一族理由第二次退回時觸發艦隊副手外部 RCA 機制裁決（不停工）。觸發點是 MAKER 編制／施工前的基線查核退回；屬 SWNF GENIE-MAKER-EXPANSION 候選 delta條款（未經 Owner 接受生效）。",
+        "this_ticket_runtime_flow": "AES-CB01-2026-12-29（卡48）runtime 熔斷 trip 後流程：副手診＋裁、總管轉、施工房修、第二席驗；解鎖＝副手裁決回交＋換機制實作經一輪審查（half-open 先過量測探針批）；逾時維持擋、總管呈報，不推 Owner 裁決；來源為 Owner 2026-12-29 本次票面（OWNER-TICKET-CARD48.md），非 Muse 報告。",
+        "do_not_conflate": true,
+        "why_not_conflate": "觸發條件（三 trip 條件 vs 同族理由第二次退回）、流程階段、角色（總管/副手/施工房/第二席 vs 退回單/總管看板/艦隊副手）、授權來源與主體皆不同；不得把 D-17 當本票 trip 後流程的母法，也不得把本票 trip 事件欄位／流程寫成 D-17 的實作證據或完成證明。"
+      },
+      "residual_disclosure": "因 Muse 報告本體未取得（R-01），本項只能以 ND-R7-007／D-17 原件核銷；不宣稱 Muse 報告原文如此說。"
+    },
+    {
+      "source": "衍生 Muse 報告轉述之『封閉生成／fuzz 兩件』與『VT-11..15』",
+      "located": true,
+      "anchor_if_any": [
+        "E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/ledger/QUEUE-ROW-ADJUDICATION.tsv:69-70 (C21-EXTRA-CG-01, C21-EXTRA-FZ-01)",
+        "E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/ledger/QUEUE-ROW-ADJUDICATION.tsv:71-75 (C21-VT-11..15)",
+        "E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/baseline/MUSE-APPENDIX-RECONCILIATION.md:10-11"
+      ],
+      "status": "RECONCILED_IN_SWFN_EXPANSION_LEDGER_AND_AE_P1_02; MUSE_REPORT_BODY_AND_VT_EXACT_LABELS_UNVERIFIED (R-02)"
+    },
+    {
+      "source": "Muse 報告轉述之九維覆蓋 0/5/4、佇列 66 列（約 38 核銷／29 實質）、到期分布 12/55",
+      "located": false,
+      "anchor_if_any": [
+        "GENIE-MAKER-EXPANSION-2026-12-29/baseline/MUSE-APPENDIX-RECONCILIATION.md (只作附錄對帳，不作共享前提)",
+        "CARD21-B-LEDGER-2026-12-29/queues/MAKER-INPUT-QUEUE.tsv (磁碟 67 列=66 active+1 withdrawn 與轉述數字相符)",
+        "GENIE-MAKER-EXPANSION-2026-12-29/ledger/DENOMINATOR-FREEZE.json (active 66=29 SUBSTANTIVE+37 WRITE_OFF；+5 VT+2 CG/FZ=73)"
+      ],
+      "status": "TREATED_AS_APPENDIX_ONLY_RECONCILED_TO_DISK; MUSE_REPORT_BODY_UNVERIFIED_NOT_LOCATED"
+    }
+  ],
+  "card_writeback_recommendations": {
+    "board_face_search_common": {
+      "scope": "C:/Projects/Agent_Workspace/AES_Workspace 與 C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace（含 SWNF_Workspace、E12-CRE_Workspace、research；排除 node_modules/.git/重複 snapshot 與 restore-drill 副本）之檔名與文本內容（.md/.tsv/.json/.txt/.jsonl/.csv，限制大小）",
+      "searched_terms": ["卡46", "卡47", "卡48", "CARD46", "CARD47", "CARD48", "CARD-46", "CARD-47", "CARD-48", "一號看板", "看板卡", "卡 46", "卡 48"],
+      "board_card_face_files_found": [],
+      "conclusion": "卡48、卡46、卡47 的看板卡面均 UNVERIFIED_NOT_LOCATED；授權磁碟上未檢得任何看板卡面檔案。卡48 任務只由本次 Owner 票面（OWNER-TICKET-CARD48.md）得知，不得冒充看板卡面；卡46 僅有原件提及；卡47 零命中。"
+    },
+    "card48": {
+      "target": "1號看板 卡48",
+      "board_face_status": "UNVERIFIED_NOT_LOCATED",
+      "basis_sources": [
+        "construction/AES-CB01-2026-12-29/OWNER-TICKET-CARD48.md (sha256 57c6e1b3866b9c84a04f97ae4b281c5b8f94076a54bdcff1ff6aa509a3edbe9f；本次 Owner 授權原文摘要，本檔自述非衍生自看板或 Muse 報告)",
+        "construction/AES-CB01-2026-12-29/GOAL.md (sha256 d6e3265b9babdaf5b5f3b38e1c3861b2310893cabbb39785a3fe0a6e7abab79e)",
+        "construction/AES-CB01-2026-12-29/PLAN.md, TASKS.tsv, TASK-LIST.md, LOOP-LOG.md"
+      ],
+      "can_recommend_from_originals": {
+        "做什麼": "卡48 熔斷查核點真接線（計數＋擋＋trip 事件）：熔斷唯一強制點落在 harness 修補入口、逐實例修補前真查；持久計數寫工單目錄、雙鍵 blocking_id + 結構化 family_fingerprint（換名／換敘事／換例句不重置；跨 session 持久）；三個 trip 條件任一成立即拒絕逐實例修補（同號 blocking >=3 輪（Owner 2026-12-29 明定取代舊 >=2）／審查已命名機制根因後同族再重演 1 次／連 2 輪實例修補 blocking 不降）；判定器故障（逾時／空回傳／狀態檔損毀）fail-closed；trip 事件含工單、blocking 編號、缺陷族、計數軌跡、證據包路徑＋digest，並指示總管凍結同族實例修補及派副手（AES 不內嵌 RCA 模板）；驗收 (a)–(g) 全過（含卡20 attempt05–10 換詞回放、前四輪真結構修補不誤跳、mutation 紅→綠、真工單 trip 紀錄）；含基線 patch delta 重驗、可回滾 LKG、封存 ZIP 讀回、第二席 fresh-context blocking 0、結案前附原始對照核銷表。",
+        "停在哪": "驗收 (a)–(g) 全過＋第二席審查 blocking 0＋封存讀回＋結案報告交付即停；下一階段待 Owner 授權。三件套（封閉生成改造、fuzz 擴面、嚴重度地板）只登記 MAKER 佇列並附同一套故障注入判準，不施工。",
+        "目前證據狀態": "施工尚未完成，先草案。R3 捕獲初段 room 僅有開工文件（GOAL/PLAN/TASKS/TASK-LIST/LOOP-LOG）；R3 寫入期間並行施工已落部分 evidence 檔案（evidence/acceptance/A–E-pytest.log、ACCEPTANCE-MATRIX.json、P1-GATE-p2-cli.log、REAL-WORK-ORDER-runner.log、MUTATION-runner.log、SUPPORTING-pytest.log；evidence/mutation/MUTATION-RECEIPT.json、MUTATION-RED/GREEN.log；evidence/real-work-order/*；evidence/fixtures/card20-b05-attempt05-10.json；其他 lane R1/R2 產物）。截至 R3 收尾，未見 evidence/seal、evidence/second-seat、evidence/delta、evidence/install、evidence/regression 與 CLOSEOUT-REPORT.md；TASKS.tsv 上次讀取仍記 T00 IN_PROGRESS、T01–T13 PENDING。R3 未驗證上述並行施工產物。不得宣稱 (a)–(g) 全部通過、第二席 blocking 0、封存讀回或結案；看板回寫須保持『草案／施工尚未完成』。",
+        "不越權聲明": "卡48 不做：不上推發布（待 Owner 授權）、不施工四件套其餘三件（只登記 MAKER 佇列）、不改在跑房 subject、不碰 CARD21-B-LEDGER-2026-12-29/** 與卡30/31/44/54/17 目錄、不改歷史 r14–r23 bytes/tags/sealed evidence、不做真錢／憑證／公開推送／Owner 裁決推送。宣稱上限 TEST_ENV_ONLY；host_authenticity_verified=false；formal_qualification=false；public_release=false；published=false。trip 後流程與 half-open 解鎖依 Owner 票面已定案，不自行改寫、不推 Owner 裁決。",
+        "回報什麼": "強制點與無繞過路徑證據、指紋設計與卡20 回放結果、故障注入逐項證據、trip 事件格式、MAKER 登記錨點、看板卡48／卡46 回寫建議。",
+        "owner_threshold_and_flow_to_reflect": "Owner 2026-12-29 明定 threshold >=3（取代舊 r21 文件／FAMILY_LIMIT=2 的 >=2）；trip 後流程＝副手診＋裁、總管轉、施工房修、第二席驗；解鎖＝副手裁決回交＋換機制實作經一輪審查（half-open 先過量測探針批）；逾時維持擋、總管呈報；熔斷＝強制換策略類別後續跑，不是停等授權，不設輪次上限。"
+      },
+      "cannot_claim_due_to_unverified_board_face": [
+        "卡48 看板卡面原文、現行列、狀態欄位、負責人、優先序、到期日",
+        "卡48 看板上的 card_id／欄位是否與 Owner 票面摘要逐字一致",
+        "卡48 看板是否已記載 Owner 2026-12-29 threshold >=3 或 trip 後流程",
+        "任何『看板已更新』『Owner 已驗收』『卡48 已完成』的宣稱"
+      ],
+      "suggested_owner_or_steward_writeback_wording": "【草案】卡48 熔斷查核點真接線：做什麼＝熔斷唯一強制點、持久雙鍵計數、三 trip 條件、fail-closed、trip 事件、驗收 (a)–(g)、delta/rollback/seal/第二席；停在哪＝(a)–(g) 全過＋第二席 blocking 0＋封存讀回＋結案報告交付即停；目前證據狀態＝施工尚未完成，先草案（R3 收尾時僅見部分並行 acceptance/mutation/real-work-order 檔案，未見 seal/second-seat/CLOSEOUT-REPORT，R3 未驗其內容）；不越權聲明＝不上推發布、不擴其餘三件、不改在跑房、不雙寫卡21、不宣稱超過 TEST_ENV_ONLY（以上依 OWNER-TICKET-CARD48.md 與 room GOAL/PLAN；看板卡面未取得，請總管／Owner 核對後寫入）"
+    },
+    "card46": {
+      "target": "1號看板 卡46",
+      "board_face_status": "UNVERIFIED_NOT_LOCATED",
+      "traceable_original_anchors": [
+        "E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/delta/AMBP-DELTA-v0.1.md:84 (D-11 §1–§3; sha256 b838bb913d00905e1dfa4ba359dd70250136037fa73c2d12df57ef48b2d44a25): 卡46 hotfix 合併 與卡48 hotfix 合併、卡42 ±72h 窗結束、Owner 接受 delta、AES baseline 變更、任何 sealed artifact 變更同列為 subject 重綁事件；必重算 subject digest 並產 rebind receipt（old_subject/new_subject/changed_files/受影響 baseline IDs/受影響 delta 條款/重驗結果/claim ceiling）；舊 subject PASS 不沿用，未完成 rebind 與 delta 重驗前 fail-closed。",
+        "E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/delta/AMBP-DELTA-v0.1.md:61 (D-09 §3 promotion 避窗): 卡42 首啟／enforce 前後 ±72 小時窗內禁止任何 MAKER／delta／能力候選 promotion、升級、subject 重綁或排程切換；窗內只允許 fail-closed 觀察與緊急停機；緊急 hotfix 必須 Owner 明示授權、列 blocker 與 rollback，否則順延至窗後重算 subject 與 delta 重驗。",
+        "E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/ledger/REVERSE-GAP-REGISTER.tsv:13 (RGP-12): promotion 避窗與主體重綁：卡42 ±72h、卡46/48 hotfix → OWNER_ACCEPTANCE_THEN_NEXT_QUEUE；NOT_IN_THIS_BATCH。",
+        "E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/ledger/DENOMINATOR-FREEZE.json: reverse gaps RGP-01..18（下一批佇列，不塞入本批）；卡46/48 不在 73 分母。",
+        "E12 & SUNF-VNMCE_Workspace/SWNF_Workspace/GENIE-MAKER-EXPANSION-2026-12-29/review/PRELIMINARY-AUDIT.md:28、research/ckrs-run/research-report.md:18、FINAL-REPORT.md:18：D-11 摘要提及『卡46/48 subject 重綁』。"
+      ],
+      "what_originals_support": "在已檢得原件中，卡46 僅以『卡46 hotfix 合併』作為 SWNF GENIE-MAKER-EXPANSION delta D-11 的 subject 重綁觸發事件之一（與卡48 hotfix 並列），並受 D-09 卡42 ±72h promotion 避窗限制；RGP-12 明列下一批（Owner 接受後）且不在本批施工。以上皆屬 SWNF GENIE-MAKER-EXPANSION 候選 delta／帳本，不是本票 AES-CB01 的施工範圍，也未經卡46 卡面證實。",
+      "pending_owner_or_steward_action": [
+        "Owner／總管提供卡46 看板卡面或權威指標，確認卡46 與本票卡48 的實際關係（是否即 D-11 所指 hotfix，或僅為原件同名提及）",
+        "確認 D-11 subject rebind 觸發是否已發生、是否需在 Owner 接受 GENIE-MAKER-EXPANSION delta 後由下一批佇列 (RGP-12) 處理",
+        "確認 D-09 卡42 ±72h promotion 避窗是否生效、卡46 hotfix 是否落入窗內；如需緊急 hotfix，依 D-09 需 Owner 明示授權＋列 blocker＋rollback",
+        "由總管決定卡46 看板回寫文字；本 lane 不代寫、不宣稱其狀態，亦不對卡42/46/48 作排程或 subject 重綁操作"
+      ],
+      "cannot_claim_due_to_unverified_board_face": [
+        "卡46 卡面內容、狀態、負責人、優先序、到期日",
+        "卡46 是否即 D-11 所指同一張卡、其 hotfix 內容或是否已合併",
+        "卡46 與本票卡48 的正式關聯或依賴",
+        "任何『卡46 已更新／已重綁／已處理』的宣稱"
+      ]
+    },
+    "card47": {
+      "target": "1號看板 卡47",
+      "board_face_status": "UNVERIFIED_NOT_LOCATED",
+      "traceable_original_anchors": [],
+      "finding": "在授權磁碟有限搜尋（AES_Workspace 與 E12 & SUNF-VNMCE_Workspace 的 SWNF_Workspace、E12-CRE_Workspace、research 等文本檔）未檢得任何 卡47／CARD47／CARD-47 命中；亦無卡47 卡面檔案。",
+      "pending_owner_or_steward_action": [
+        "Owner／總管提供卡47 看板卡面或確認卡號是否存在；取得前本 lane 不對卡47 提出內容回寫或狀態宣稱。"
+      ],
+      "cannot_claim_due_to_unverified_board_face": [
+        "卡47 全部內容（工作項、狀態、關聯、負責人、優先序、到期日）"
+      ]
+    }
+  },  "blockers": [
+    {
+      "id": "BLK-R3-01",
+      "topic": "看板卡面 UNVERIFIED_NOT_LOCATED（卡48／卡46／卡47）",
+      "severity": "BLOCKING_FOR_AUTHORITATIVE_CARD_WRITEBACK_AND_CARD_FACE_QUOTES",
+      "blocks": "只能提出『可依原件提出的建議』草案；不能宣稱看板已更新、不能引用看板卡面原文或欄位現值、不能確認卡48 與卡46/47 的看板關係。",
+      "detail": "授權磁碟有限搜尋未檢得任何 1號看板卡48／卡46／卡47 的卡面檔案；卡48 只有本次 Owner 票面摘要（OWNER-TICKET-CARD48.md，自述非看板或 Muse 衍生），卡46 只有 GENIE-MAKER-EXPANSION delta D-11/D-09 與 RGP-12 提及，卡47 零命中。",
+      "needed_action": "Owner／總管提供看板卡48／46／47 卡面或授權以 OWNER-TICKET-CARD48.md 票面為寫回代理依據；由總管執行看板回寫並對帳。",
+      "owner": "OWNER_OR_STEWARD",
+      "blocks_this_lane_draft_delivery": false
+    },
+    {
+      "id": "BLK-R3-02",
+      "topic": "Muse 初步報告本體 UNVERIFIED_NOT_LOCATED",
+      "severity": "BLOCKING_FOR_MUSE_REPORT_BODY_BASED_RECONCILIATION",
+      "blocks": "不能以 Muse 報告原文核銷其轉述項（0/5/4、VT 逐字標籤、艦隊副手外部 RCA 等）；只能以已檢得原件（ND-R7-007、D-17、AE-P1-02、GENIE expansion ledger）佐證或標未驗。",
+      "detail": "MUSE-APPENDIX-RECONCILIATION.md:13 記報告可得性 UNLOCATED（授權根搜尋 0 命中，R-01 OPEN_TRIGGER）；本 R3 以標題關鍵字與卡54 搜尋亦未檢得報告本體。",
+      "needed_action": "Owner 或 Muse 提供 `CKRS_【卡54】GENIE-MAKER九維基線覆蓋與擴編研究形狀` 原檔後逐條對帳；不得由本票補造報告內容。",
+      "owner": "OWNER_OR_MUSE",
+      "blocks_this_lane_draft_delivery": false
+    },
+    {
+      "id": "BLK-R3-03",
+      "topic": "施工尚未完成、僅部分並行 evidence（R3 未驗；目前先草案）",
+      "severity": "BLOCKING_FOR_CLAIMING_CARD48_COMPLETION",
+      "blocks": "卡48 回寫只能寫『施工尚未完成，先草案』；不能宣稱驗收 (a)–(g) 通過、mutation red→green 已完成、真工單 trip 紀錄已產生、第二席 blocking 0、封存讀回或結案。",
+      "detail": "R3 捕獲初段 evidence/ 目錄不存在；R3 寫入期間並行施工已落部分檔案（evidence/acceptance/A–E-pytest.log、ACCEPTANCE-MATRIX.json、P1-GATE-p2-cli.log、REAL-WORK-ORDER-runner.log、MUTATION-runner.log；evidence/mutation/MUTATION-RECEIPT.json、MUTATION-RED/GREEN.log；evidence/real-work-order/*；evidence/fixtures/card20-b05-attempt05-10.json；其他 lane R1/R2 產物）。截至 R3 收尾仍無 evidence/seal、evidence/second-seat、evidence/delta、evidence/install、evidence/regression 或 CLOSEOUT-REPORT.md；TASKS.tsv 上次讀取仍 T00 IN_PROGRESS、T01–T13 PENDING。R3 未驗證並行施工內容。",
+      "needed_action": "待施工房完成 T02–T13 並產出 acceptance／mutation／real-work-order／seal／second-seat 收據後，再由 T13 依實據更新卡48。",
+      "owner": "CB01_MAKER_ROOM",
+      "blocks_this_lane_draft_delivery": false
+    },
+    {
+      "id": "BLK-R3-04",
+      "topic": "三件套僅本 room 草案登記；card21 唯讀且跨票重疊未裁",
+      "severity": "BLOCKING_FOR_ACTUAL_QUEUE_APPEND_OR_CONSTRUCTION_START",
+      "blocks": "不能宣稱三件套已正式寫入 card21 MAKER 佇列或被承接施工；不能重複計入 card21 與 SWNF 擴編兩邊分母。",
+      "detail": "卡21 MAKER-INPUT-QUEUE.tsv（sha256 137e62bc...）67 列中無封閉生成／fuzz／嚴重度地板／AE-P1-02 任何列；SWNF GENIE-MAKER-EXPANSION ledger 已有 C21-EXTRA-CG-01（封閉生成）與 C21-EXTRA-FZ-01（fuzz）兩列（BATCH-1，BATCH1_GATE_2027-01-05），嚴重度地板無對應列、僅 AE-P1-02 錨點；本票禁止寫 card21 目錄。",
+      "needed_action": "由 Owner／總管決定：在 card21 MAKER-INPUT-QUEUE.tsv additive 追加新列，或將三件導向 GENIE-MAKER-EXPANSION 下一批佇列並與 C21-EXTRA-CG-01／C21-EXTRA-FZ-01 去重（不得重複計數）；本票只提供本 room anchors。",
+      "owner": "OWNER_OR_STEWARD",
+      "blocks_this_lane_draft_delivery": false
+    },
+    {
+      "id": "BLK-R3-05",
+      "topic": "AE-P1-02 仍記 DISPOSITIONED_P1／NONE，與四件套實際未全施工之落差待裁",
+      "severity": "BLOCKING_FOR_AE_P1_02_COMPLETION_CLAIM",
+      "blocks": "不得宣稱 AE-P1-02 或 Wave 2 打地鼠四件套已完成；不得把本票完成等同 AE-P1-02 完成；不得自行改 P1-BACKLOG 狀態（唯讀且非本票寫入邊界）。",
+      "detail": "AES/AMBP/governance/P1-BACKLOG.tsv:3 載 AE-P1-02 status=DISPOSITIONED_P1、residual_status=NONE，title=Wave 2：打地鼠四件套（封閉生成/同族熔斷/嚴重度地板/fuzz）；AES/AMBP/governance/P1-P2-CLASSIFICATION.tsv:3 notes=不可把 severity 改成普通欄位而無 hard floor；實際四件套中本票只施工同族熔斷、其餘三件僅本草案登記不施工；同族熔斷施工中尚無驗收收據。",
+      "needed_action": "Owner／總管就 AE-P1-02 狀態與後續票（包含是否升 PATCH_BASE／是否重開分類）裁決；本票只唯讀引用 AE-P1-02 為 upstream 錨點。",
+      "owner": "OWNER_OR_STEWARD",
+      "blocks_this_lane_draft_delivery": false
+    },
+    {
+      "id": "BLK-R3-06",
+      "topic": "card21 收據 subject 綁定 21c079d2…／1130 檔，不能當本票新鮮證據",
+      "severity": "BLOCKING_FOR_REUSING_CARD21_GREEN_AS_CB01_EVIDENCE",
+      "blocks": "不能把 card21 的 989 passed、gate ALLOW、負測 48、mutation 3/3 或二席結果算成 CB01 當前 subject 的驗收證據，也不能引用來宣稱本票通過。",
+      "detail": "card21 收據全部綁 subject_digest 21c079d2ea6a9ddeb6c5e5017e04cff9bce44311fe7dcc8576c618af904ae990（1130 檔，c21 build）；本票基線 patch 後 AES subject 會再變；DELTA-REVALIDATION-RECEIPT 是 card21 主體的 delta，不是 CB01 的。",
+      "needed_action": "CB01 需自行產出 patch delta 重驗、rollback、seal readback、第二席收據；引用 card21 時按 citation_guidance 只引用其既成事實與 hash。",
+      "owner": "CB01_MAKER_ROOM",
+      "blocks_this_lane_draft_delivery": false
+    },
+    {
+      "id": "BLK-R3-07",
+      "topic": "卡46 與卡46／48 subject 重綁、promotion 避窗均屬 SWNF 候選 delta；卡46 狀態待 Owner／總管確認",
+      "severity": "BLOCKING_FOR_CLAIMING_CARD46_STATUS_OR_REBIND_ACTION",
+      "blocks": "不能宣稱卡46 的內容、狀態、是否已合併或是否與本票卡48 正式相關；本票不執行、不宣稱任何 subject 重綁或排程變更。",
+      "detail": "D-09 §3、D-11、RGP-12 屬 GENIE-MAKER-EXPANSION-2026-12-29 候選 delta/ledger（FINAL-REPORT: owner_acceptance=PENDING_OWNER；D-15 反向缺口不進本批；DENOMINATOR-FREEZE.json in not_in_denominator）；RGP-12 狀態 OWNER_ACCEPTANCE_THEN_NEXT_QUEUE／NOT_IN_THIS_BATCH；卡46 卡面未檢得。",
+      "needed_action": "Owner／總管提供卡46 卡面並確認是否已到 D-11 重綁觸發／是否落入卡42 ±72h 避窗；如需緊急 hotfix 依 D-09 由 Owner 明示授權、列 blocker 與 rollback；後續由下一批佇列承接。",
+      "owner": "OWNER_OR_STEWARD",
+      "blocks_this_lane_draft_delivery": false
+    }
+  ],
+  "non_blocking_notes": [
+    "Owner 2026-12-29 明定 threshold >=3 取代舊 r21 文件／FAMILY_LIMIT=2 的 >=2：本票 T02–T05 施工須依 >=3，不得靜默回落舊值；R3 只登記此實作前置，不裁決程式。",
+    "GENIE-MAKER-EXPANSION live baseline 已相對 TRACK3 card54 凍結快照漂移：card54-live-drift.json（generated 2026-12-29T14:12:50Z）記 6/14 檔 drifted；NINE-DIM-BASELINE-v1.md live sha256 9c608b08621ba716c3c17639dbca8caea64e8906143a3fd202497964b20ffa3e vs frozen ee40c22ed6f0b0bf4b11c48192ad19844d2ea107644e845a97ddb9999eb49646；NINE-DIM-BASELINE-v1.json live digest 6f96df472a1e6f3a62970711174c1def65782ee2f9f66ddff42784b622dd1240 與 AMBP-DELTA-v0.1.md baseline_v1 candidate digest 一致。本檔 sources_verified 記 live sha；引用時請以捕獲時點為準。",
+    "RESIDUAL-QUEUE.tsv 仍含 2 列 C21-RQ-046 (HCS-S8-012) 與 C21-RQ-058 (HCS-S6-046)，欄位為 account_status=MOVED_TO_PATCH_BASE、status=UPGRADED_TO_PATCH_BASE；此為規則遷移留痕，不是 open residual，不應重開或再列。",
+    "四個 queue 檔 SHA-256 與 QUEUE-CARRIERS.json／QUEUE-CONSUMER-SIGNIN.json 一致（MAKER 137e62bc…、RESIDUAL 72f755cb…、FLEET 497d32f5…、OWNER-TRUE-GATE dc7b2e63…）；R3 未寫任何卡21檔。",
+    "本檔三個新增登記的 dedup_key 係本票提案（AE_P1_02_WAVE2|...|CB01-2026-12-29）；若下游 carrier 採用不同命名，仍須保留與 C21-EXTRA-CG-01／C21-EXTRA-FZ-01 的去重註記。"
+  ],
+  "search_log": {
+    "searched_roots": [
+      "C:/Projects/Agent_Workspace/AES_Workspace",
+      "C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace"
+    ],
+    "methods": [
+      "檔名比對（卡48/卡46/卡47/CARD48/CARD46/CARD47/CARD-4x/看板/BOARD/一號 等）",
+      "文本內容比對（.md/.tsv/.json/.txt/.jsonl/.csv，排除 node_modules、.git、重複 snapshot/restore-drill 副本；部分大樹分次限制範圍）",
+      "直接實讀任務指定原件與 GENIE-MAKER-EXPANSION 主要 ledger/delta/baseline/final-report"
+    ],
+    "patterns": [
+      "卡46", "卡47", "卡48", "CARD46", "CARD47", "CARD48", "CARD-46", "CARD-47", "CARD-48", "一號看板", "看板卡",
+      "GENIE-MAKER九維基線覆蓋", "九維基線覆蓋與擴編研究形狀", "MUSE", "艦隊副手外部 RCA", "封閉生成", "fuzz", "嚴重度地板", "severity floor", "打地鼠", "同族熔斷"
+    ],
+    "key_results": {
+      "board_card_faces_found": [],
+      "muse_report_body_found": false,
+      "card48_mentions": ["construction/AES-CB01-2026-12-29/OWNER-TICKET-CARD48.md", "construction/AES-CB01-2026-12-29/GOAL.md", "construction/AES-CB01-2026-12-29/PLAN.md", "construction/AES-CB01-2026-12-29/TASKS.tsv", "construction/AES-CB01-2026-12-29/TASK-LIST.md", "GENIE-MAKER-EXPANSION-2026-12-29/delta/AMBP-DELTA-v0.1.md (D-11 卡 46／48 hotfix)", "GENIE-MAKER-EXPANSION-2026-12-29/ledger/REVERSE-GAP-REGISTER.tsv:13 (RGP-12)", "GENIE-MAKER-EXPANSION-2026-12-29/review/PRELIMINARY-AUDIT.md:28", "GENIE-MAKER-EXPANSION-2026-12-29/research/ckrs-run/research-report.md:18"],
+      "card46_mentions": ["GENIE-MAKER-EXPANSION-2026-12-29/delta/AMBP-DELTA-v0.1.md (D-11 卡 46／48 hotfix)", "GENIE-MAKER-EXPANSION-2026-12-29/ledger/REVERSE-GAP-REGISTER.tsv:13 (RGP-12)", "GENIE-MAKER-EXPANSION-2026-12-29/review/PRELIMINARY-AUDIT.md:28", "GENIE-MAKER-EXPANSION-2026-12-29/research/ckrs-run/research-report.md:18"],
+      "card47_mentions": [],
+      "card21_maker_queue_three_item_hits": 0,
+      "ae_p1_02_hits": ["AES/AMBP/governance/P1-P2-CLASSIFICATION.tsv:3", "AES/AMBP/governance/P1-BACKLOG.tsv:3", "AES/AMBP/governance/P1-P2-THREE-AXIS.tsv:3", "CARD21-B-LEDGER-2026-12-29/install-surface/aes/runtime/AMBP/governance/P1-P2-CLASSIFICATION.tsv:3"]
+    }
+  }
+}

@@ -1,0 +1,373 @@
+........................................................................ [  7%]
+........................................................................ [ 14%]
+........................................................................ [ 21%]
+.............................................FF.F....................... [ 28%]
+F.....................................ss.sF............................. [ 35%]
+........................................................................ [ 42%]
+........................................................................ [ 50%]
+............................................s........................... [ 57%]
+................F...................................................s... [ 64%]
+........................................................................ [ 71%]
+........................................................................ [ 78%]
+........................................................................ [ 85%]
+..............F.............F........................................... [ 93%]
+......................................................................   [100%]
+================================== FAILURES ===================================
+_______________________ test_r10_loop_audit_integrated ________________________
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/tmp/cb01-bt-72bddea907f9427995a67d1c3b366486/test_r10_loop_audit_integrated0')
+
+    def test_r10_loop_audit_integrated(tmp_path):
+        if not _has_external_anchor():
+            pytest.skip("external detached trust anchor is not provisioned in this environment")
+        r14_ev = ROOT / "evidence" / "r20"
+        audit = json.loads(_text(r14_ev / "loop-audit.json"))
+        assert audit["kind"] == "AES_LOOP_AUDIT_RECEIPT"
+        assert audit["ok"] is True and audit["status"] == "STRUCTURAL_PASS_ONLY"
+        assert audit["errors"] == [] and audit["revision"] == AMBP_REVISION
+        assert audit["version"] == __version__
+        assert set(audit["checks"]) == {"dop", "rcc", "trc", "jit", "edl", "fsoc"}
+        assert all(v["ok"] is True for v in audit["checks"].values())
+        assert audit["purpose"] == "PERSONAL_PRIVATE_COMMUNITY"
+        assert audit["owner_decision_required"] == []
+        assert audit["checks"]["rcc"]["requirements"] == 159
+        assert audit["checks"]["rcc"]["tasks"] == 238 and audit["checks"]["rcc"]["cases"] == 315
+        assert audit["checks"]["trc"]["tools"] == 8 and audit["checks"]["trc"]["active"] == 8
+        # live CLI
+>       r = _cli("loop", "status")
+            ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_ambp_r10_upgrade.py:267: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+expect = 0, args = ('loop', 'status')
+
+    def _cli(*args, expect=0):
+        env = dict(os.environ)
+        env["PYTHONPATH"] = str(ROOT / "src")
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
+        env["PYTHONUTF8"] = "1"
+        proc = subprocess.run([sys.executable, "-B", "-m", "aes", *args], cwd=str(ROOT),
+                              capture_output=True, text=True, encoding="utf-8", env=env, timeout=90)
+>       assert proc.returncode == expect, f"rc={proc.returncode} out={proc.stdout} err={proc.stderr}"
+E       AssertionError: rc=1 out={
+E           "ok": false,
+E           "status": "FAIL_CLOSED",
+E           "kind": "AES_LOOP_AUDIT_RECEIPT",
+E           "checks": {
+E             "dop": true,
+E             "rcc": true,
+E             "trc": true,
+E             "jit": true,
+E             "edl": true,
+E             "fsoc": false
+E           },
+E           "errors": [
+E             "FSOC:ANCHOR:ANCHOR_PYCACHE_PRESENT",
+E             "FSOC:ANCHOR:ANCHOR_TCB_MISMATCH:src/aes/binding_v1.py",
+E             "FSOC:ANCHOR:ANCHOR_TCB_MISMATCH:src/aes/release_gate_r16.py",
+E             "FSOC:R23:EXECUTION_SUBJECT_DIGEST_MISMATCH",
+E             "FSOC:R23:EXECUTION_SUBJECT_FILE_COUNT_MISMATCH",
+E             "FSOC:R23:PYTEST_RUN2:EXECUTION_SUBJECT_DIGEST_MISMATCH",
+E             "FSOC:R23:PYTEST_RUN2:EXECUTION_SUBJECT_FILE_COUNT_MISMATCH",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_BYTES_MISMATCH:tests/test_claim_receipt.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_BYTES_MISMATCH:tests/test_policy_amendment.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_BYTES_MISMATCH:tests/test_policy_decision_chain.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_BYTES_MISMATCH:tests/test_policy_engine.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_BYTES_MISMATCH:tests/test_policy_pin.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_BYTES_MISMATCH:tests/test_r23_p0.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_BYTES_MISMATCH:v1/tests/test_ambp_r16_final_audit.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_HASH_MISMATCH:tests/test_ambp_r8_upgrade.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_HASH_MISMATCH:tests/test_claim_receipt.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_HASH_MISMATCH:tests/test_cli_and_isolation.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_HASH_MISMATCH:tests/test_orchestration.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_HASH_MISMATCH:tests/test_policy_amendment.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_HASH_MISMATCH:tests/test_policy_decision_chain.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_HASH_MISMATCH:tests/test_policy_engine.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_HASH_MISMATCH:tests/test_policy_pin.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_HASH_MISMATCH:tests/test_r23_p0.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_HASH_MISMATCH:v1/tests/test_ambp_r16_final_audit.py",
+E             "FSOC:R23:R23_SELF_CHECK_FILE_COUNT_DRIFT",
+E             "FSOC:R23:R23_SELF_CHECK_SUBJECT_DRIFT",
+E             "FSOC:R23:RESIDUAL_LEDGER_NOT_BOUND",
+E             "FSOC:R23:TEST_FILE_BYTES_MISMATCH:tests/test_claim_receipt.py",
+E             "FSOC:R23:TEST_FILE_BYTES_MISMATCH:tests/test_policy_amendment.py",
+E             "FSOC:R23:TEST_FILE_BYTES_MISMATCH:tests/test_policy_decision_chain.py",
+E             "FSOC:R23:TEST_FILE_BYTES_MISMATCH:tests/test_policy_engine.py",
+E             "FSOC:R23:TEST_FILE_BYTES_MISMATCH:tests/test_policy_pin.py",
+E             "FSOC:R23:TEST_FILE_BYTES_MISMATCH:tests/test_r23_p0.py",
+E             "FSOC:R23:TEST_FILE_BYTES_MISMATCH:v1/tests/test_ambp_r16_final_audit.py",
+E             "FSOC:R23:TEST_FILE_HASH_MISMATCH:tests/test_ambp_r8_upgrade.py",
+E             "FSOC:R23:TEST_FILE_HASH_MISMATCH:tests/test_claim_receipt.py",
+E             "FSOC:R23:TEST_FILE_HASH_MISMATCH:tests/test_cli_and_isolation.py",
+E             "FSOC:R23:TEST_FILE_HASH_MISMATCH:tests/test_orchestration.py",
+E             "FSOC:R23:TEST_FILE_HASH_MISMATCH:tests/test_policy_amendment.py",
+E             "FSOC:R23:TEST_FILE_HASH_MISMATCH:tests/test_policy_decision_chain.py",
+E             "FSOC:R23:TEST_FILE_HASH_MISMATCH:tests/test_policy_engine.py",
+E             "FSOC:R23:TEST_FILE_HASH_MISMATCH:tests/test_policy_pin.py",
+E             "FSOC:R23:TEST_FILE_HASH_MISMATCH:tests/test_r23_p0.py",
+E             "FSOC:R23:TEST_FILE_HASH_MISMATCH:v1/tests/test_ambp_r16_final_audit.py",
+E             "FSOC:SUBJECT_TREE_DIGEST_MISMATCH"
+E           ],
+E           "purpose": "PERSONAL_PRIVATE_COMMUNITY",
+E           "owner_decision_required": []
+E         }
+E          err=
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64_...E_DIGEST_MISMATCH"\n  ],\n  "purpose": "PERSONAL_PRIVATE_COMMUNITY",\n  "owner_decision_required": []\n}\n', stderr='').returncode
+
+tests\test_ambp_r10_upgrade.py:48: AssertionError
+_______________________ test_r10_loop_audit_fail_closed _______________________
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/tmp/cb01-bt-72bddea907f9427995a67d1c3b366486/test_r10_loop_audit_fail_close0')
+
+    def test_r10_loop_audit_fail_closed(tmp_path):
+        if not _has_external_anchor():
+            pytest.skip("external detached trust anchor is not provisioned in this environment")
+        base = loop_audit.audit_loop(ROOT)
+>       assert base["ok"] is True
+E       assert False is True
+
+tests\test_ambp_r10_upgrade.py:304: AssertionError
+__________________________ test_r10_dop_and_no_hold ___________________________
+
+    def test_r10_dop_and_no_hold():
+        if not _has_external_anchor():
+            pytest.skip("external detached trust anchor is not provisioned in this environment")
+        forbidden = ("CANDIDATE", "UNVERIFIED", "PLANNED", "HOLD")
+        current_docs = [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "RELEASE-v1.0.0.md",
+                        AMBP / "GOAL.md", AMBP / "README.md", AMBP / "MASTER-BLUEPRINT.md",
+                        ROOT / "core" / "profiles" / "aes-joint.json",
+                        ROOT / "core" / "toolchains" / "r14-toolchain.json",
+                        EV / "capability-routing-decisions.json"]
+        r10 = AMBP / "r10"
+        current_docs += sorted(p for p in r10.rglob("*") if p.is_file())
+        for p in current_docs:
+            t = _text(p)
+            for token in forbidden:
+                assert not re.search(r"\b" + token + r"\b", t), f"{token} found in {p}"
+        prof = load_profile(ROOT)
+        assert prof["purpose"]["id"] == "PERSONAL_PRIVATE_COMMUNITY"
+        assert prof["toolchain"]["all_required"] == "QUALIFIED_ACTIVE_CONSUMED"
+        assert prof["toolchain"]["registry"] == "core/toolchains/r14-toolchain.json"
+        rows = closure.read_cases(AMBP / "acceptance" / "cases.tsv")[0]
+        assert len(rows) == 228
+        assert all(r["status"] in ("PASS_TESTED", "DOC_CONTRACT_TESTED") for r in rows)
+        # DOP optional items are never blocking/decisions
+>       r = _cli("loop", "status")
+            ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_ambp_r10_upgrade.py:402: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+expect = 0, args = ('loop', 'status')
+
+    def _cli(*args, expect=0):
+        env = dict(os.environ)
+        env["PYTHONPATH"] = str(ROOT / "src")
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
+        env["PYTHONUTF8"] = "1"
+        proc = subprocess.run([sys.executable, "-B", "-m", "aes", *args], cwd=str(ROOT),
+                              capture_output=True, text=True, encoding="utf-8", env=env, timeout=90)
+>       assert proc.returncode == expect, f"rc={proc.returncode} out={proc.stdout} err={proc.stderr}"
+E       AssertionError: rc=1 out={
+E           "ok": false,
+E           "status": "FAIL_CLOSED",
+E           "kind": "AES_LOOP_AUDIT_RECEIPT",
+E           "checks": {
+E             "dop": true,
+E             "rcc": true,
+E             "trc": true,
+E             "jit": true,
+E             "edl": true,
+E             "fsoc": false
+E           },
+E           "errors": [
+E             "FSOC:ANCHOR:ANCHOR_PYCACHE_PRESENT",
+E             "FSOC:ANCHOR:ANCHOR_TCB_MISMATCH:src/aes/binding_v1.py",
+E             "FSOC:ANCHOR:ANCHOR_TCB_MISMATCH:src/aes/release_gate_r16.py",
+E             "FSOC:R23:EXECUTION_SUBJECT_DIGEST_MISMATCH",
+E             "FSOC:R23:EXECUTION_SUBJECT_FILE_COUNT_MISMATCH",
+E             "FSOC:R23:PYTEST_RUN2:EXECUTION_SUBJECT_DIGEST_MISMATCH",
+E             "FSOC:R23:PYTEST_RUN2:EXECUTION_SUBJECT_FILE_COUNT_MISMATCH",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_BYTES_MISMATCH:tests/test_claim_receipt.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_BYTES_MISMATCH:tests/test_policy_amendment.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_BYTES_MISMATCH:tests/test_policy_decision_chain.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_BYTES_MISMATCH:tests/test_policy_engine.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_BYTES_MISMATCH:tests/test_policy_pin.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_BYTES_MISMATCH:tests/test_r23_p0.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_BYTES_MISMATCH:v1/tests/test_ambp_r16_final_audit.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_HASH_MISMATCH:tests/test_ambp_r8_upgrade.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_HASH_MISMATCH:tests/test_claim_receipt.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_HASH_MISMATCH:tests/test_cli_and_isolation.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_HASH_MISMATCH:tests/test_orchestration.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_HASH_MISMATCH:tests/test_policy_amendment.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_HASH_MISMATCH:tests/test_policy_decision_chain.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_HASH_MISMATCH:tests/test_policy_engine.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_HASH_MISMATCH:tests/test_policy_pin.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_HASH_MISMATCH:tests/test_r23_p0.py",
+E             "FSOC:R23:PYTEST_RUN2:TEST_FILE_HASH_MISMATCH:v1/tests/test_ambp_r16_final_audit.py",
+E             "FSOC:R23:R23_SELF_CHECK_FILE_COUNT_DRIFT",
+E             "FSOC:R23:R23_SELF_CHECK_SUBJECT_DRIFT",
+E             "FSOC:R23:RESIDUAL_LEDGER_NOT_BOUND",
+E             "FSOC:R23:TEST_FILE_BYTES_MISMATCH:tests/test_claim_receipt.py",
+E             "FSOC:R23:TEST_FILE_BYTES_MISMATCH:tests/test_policy_amendment.py",
+E             "FSOC:R23:TEST_FILE_BYTES_MISMATCH:tests/test_policy_decision_chain.py",
+E             "FSOC:R23:TEST_FILE_BYTES_MISMATCH:tests/test_policy_engine.py",
+E             "FSOC:R23:TEST_FILE_BYTES_MISMATCH:tests/test_policy_pin.py",
+E             "FSOC:R23:TEST_FILE_BYTES_MISMATCH:tests/test_r23_p0.py",
+E             "FSOC:R23:TEST_FILE_BYTES_MISMATCH:v1/tests/test_ambp_r16_final_audit.py",
+E             "FSOC:R23:TEST_FILE_HASH_MISMATCH:tests/test_ambp_r8_upgrade.py",
+E             "FSOC:R23:TEST_FILE_HASH_MISMATCH:tests/test_claim_receipt.py",
+E             "FSOC:R23:TEST_FILE_HASH_MISMATCH:tests/test_cli_and_isolation.py",
+E             "FSOC:R23:TEST_FILE_HASH_MISMATCH:tests/test_orchestration.py",
+E             "FSOC:R23:TEST_FILE_HASH_MISMATCH:tests/test_policy_amendment.py",
+E             "FSOC:R23:TEST_FILE_HASH_MISMATCH:tests/test_policy_decision_chain.py",
+E             "FSOC:R23:TEST_FILE_HASH_MISMATCH:tests/test_policy_engine.py",
+E             "FSOC:R23:TEST_FILE_HASH_MISMATCH:tests/test_policy_pin.py",
+E             "FSOC:R23:TEST_FILE_HASH_MISMATCH:tests/test_r23_p0.py",
+E             "FSOC:R23:TEST_FILE_HASH_MISMATCH:v1/tests/test_ambp_r16_final_audit.py",
+E             "FSOC:SUBJECT_TREE_DIGEST_MISMATCH"
+E           ],
+E           "purpose": "PERSONAL_PRIVATE_COMMUNITY",
+E           "owner_decision_required": []
+E         }
+E          err=
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64_...E_DIGEST_MISMATCH"\n  ],\n  "purpose": "PERSONAL_PRIVATE_COMMUNITY",\n  "owner_decision_required": []\n}\n', stderr='').returncode
+
+tests\test_ambp_r10_upgrade.py:48: AssertionError
+_____________________ test_loop_audit_is_structural_only ______________________
+
+    def test_loop_audit_is_structural_only():
+        from aes import trust_anchors
+        if not trust_anchors.anchor_path().is_file():
+            pytest.skip("external detached trust anchor is not provisioned in this environment")
+        r = loop_audit.audit_loop(ROOT)
+>       assert r["ok"] is True and r["status"] == "STRUCTURAL_PASS_ONLY"
+E       assert (False is True)
+
+tests\test_ambp_r11_upgrade.py:512: AssertionError
+__________ test_r12_loop_audit_recomputes_subject_and_snapshot_rows ___________
+
+tamper_copy = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/r12cand_kq_4hs1h/c')
+
+    def test_r12_loop_audit_recomputes_subject_and_snapshot_rows(tamper_copy):
+        """FSAR-R12-51: loop_audit must recompute the candidate subject tree and
+        validate snapshot MANIFEST rows/coverage, not trust binding self-reports."""
+        from aes import trust_anchors
+        ap = trust_anchors.anchor_path()
+        if not ap.is_file():
+            pytest.skip("external trust anchor is provisioned after the oracle run")
+        anchor = json.loads(ap.read_text(encoding="utf-8"))
+        if anchor.get("revision") != AMBP_REVISION or anchor.get("product_version") != __version__:
+            pytest.skip("historical sealed anchor is preserved; current r19 anchor is covered by r19 evidence")
+        mode = anchor.get("root_mode")
+        assert mode in ("snapshot", "repo")
+        dst = tamper_copy
+        if mode == "repo":
+            (dst / ".git").mkdir()
+        base = loop_audit.audit_loop(dst)
+>       assert base["ok"] is True and base["status"] == "STRUCTURAL_PASS_ONLY"
+E       assert (False is True)
+
+tests\test_ambp_r12_upgrade.py:1121: AssertionError
+______________ test_all_p2_cli_examples_execute_and_help_is_json ______________
+
+    def test_all_p2_cli_examples_execute_and_help_is_json():
+        env = dict(os.environ)
+        env["PYTHONPATH"] = str(ROOT / "src")
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
+        env["PYTHONUTF8"] = "1"
+        for name, spec in cc.P2_COMMANDS.items():
+            assert "--help" not in spec["example_argv"]
+            argv = [sys.executable, "-B", "-m", "aes", *spec["example_argv"][1:]]
+            cp = subprocess.run(
+                argv, cwd=str(WORKSPACE), env=env, capture_output=True, text=True,
+                encoding="utf-8", errors="replace", timeout=180)
+            expect_ok = spec.get("expect_ok", True)
+            expected_rc = 0 if expect_ok else 3
+>           assert cp.returncode == expected_rc, (
+                name, cp.returncode, cp.stdout[-2000:], cp.stderr[-1000:])
+E           AssertionError: ('entry-truth', 3, '",
+E                     "observed_total_files": 1086,
+E                     "root": "fleet/seat2-claude-code/mount/aes-stab...d6f1beb323b42",
+E                 "subject_file_count": 1134
+E               },
+E               "claim_ceiling": "TEST_ENV_ONLY",
+E               "exit_code": 3
+E             }
+E             ', '')
+E           assert 3 == 0
+E            +  where 3 = CompletedProcess(args=['C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64_...323b42",\n    "subject_file_count": 1134\n  },\n  "claim_ceiling": "TEST_ENV_ONLY",\n  "exit_code": 3\n}\n', stderr='').returncode
+
+tests\test_p2_cli_examples.py:27: AssertionError
+___________ test_p0_04_cross_repo_pa_chain_gates_real_and_tampered ____________
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/tmp/cb01-bt-72bddea907f9427995a67d1c3b366486/test_p0_04_cross_repo_pa_chain0')
+
+    def test_p0_04_cross_repo_pa_chain_gates_real_and_tampered(tmp_path):
+        pa_src = str(PA / "src")
+        if pa_src not in sys.path:
+            sys.path.insert(0, pa_src)
+        from pa_ases import chain, chain_gates  # noqa: PLC0415
+        from pa_ases.assure import tree_digest  # noqa: PLC0415
+        out = tmp_path / "chain"
+        res = chain.run_thin_chain(out, PA / "sources.json")
+>       assert res["status"] == "COMPLETE"
+E       AssertionError: assert 'FAILED' == 'COMPLETE'
+E         
+E         - COMPLETE
+E         + FAILED
+
+tests\test_r23_cross_repo.py:25: AssertionError
+__________________ test_p0_02_registry_and_orphan_detection ___________________
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/tmp/cb01-bt-72bddea907f9427995a67d1c3b366486/test_p0_02_registry_and_orphan0')
+
+    def test_p0_02_registry_and_orphan_detection(tmp_path):
+        reg = component_registry.build_registry(WS)
+        s = reg["summary"]
+        # P2 wired five formerly-orphan r21 helpers onto the current AES surface
+        # (evidence graph/receipt cache, controls, evaluation, convergence, policy
+        # runtime); the remaining five historical helpers stay declared orphans.
+        assert len(s["aes"]["r21_unreachable_files"]) == 5
+        assert s["aes"]["r21_unreachable_bytes_baseline"] == 152118
+        assert s["aes"]["r21_unreachable_bytes"] == 152118
+        # Card21 added two fail-closed guardian helpers to policy_runtime
+        # (_load_guardian_trust_anchor, _trusted_now_epoch).
+        assert s["policy_runtime"]["total_defs"] == 67
+        # P2 wires two more policy_runtime helpers onto the current surface
+        # (BudgetLedger reserve/charge via BudgetGate, and its family/severity
+        # supporting paths); the remaining orphan count is therefore 50.
+        # Card21 added two private guardian helpers; they are internal to
+        # policy_runtime and remain counted as orphan helpers by this registry.
+        assert s["policy_runtime"]["orphan_count"] == 52
+        assert s["ckrs"]["command_count"] == 73
+        assert s["ckrs"]["zero_literal_skill_mentions_baseline"] == 42
+        assert s["ckrs"]["zero_strict_skill_mentions_baseline"] == 45
+        assert s["ckrs"]["aikd_zero_skill_mentions_baseline"] == [
+            "aikd-evaluate", "aikd-preview", "aikd-replacement-check"]
+        assert s["ckrs"]["aikd_zero_skill_mentions"] == []
+        assert s["policy_runtime"]["orphan_count"] > 0
+        assert s["pa"]["zero_static_runtime_caller_count"] == 11
+        assert s["pa"]["zero_static_with_scripts_count"] == 9
+        assert s["pa"]["zero_runtime_caller_count"] == 8
+        minimized = ["r23", "registry", "validate"]
+>       assert s["unresolved_orphans"] == []
+E       AssertionError: assert ['aes_module:...pair_harness'] == []
+E         
+E         Left contains one more item: 'aes_module:aes.p2.repair_harness'
+E         Use -v to get more diff
+
+tests\test_r23_p0.py:386: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_ambp_r10_upgrade.py::test_r10_loop_audit_integrated - Asser...
+FAILED tests/test_ambp_r10_upgrade.py::test_r10_loop_audit_fail_closed - asse...
+FAILED tests/test_ambp_r10_upgrade.py::test_r10_dop_and_no_hold - AssertionEr...
+FAILED tests/test_ambp_r11_upgrade.py::test_loop_audit_is_structural_only - a...
+FAILED tests/test_ambp_r12_upgrade.py::test_r12_loop_audit_recomputes_subject_and_snapshot_rows
+FAILED tests/test_p2_cli_examples.py::test_all_p2_cli_examples_execute_and_help_is_json
+FAILED tests/test_r23_cross_repo.py::test_p0_04_cross_repo_pa_chain_gates_real_and_tampered
+FAILED tests/test_r23_p0.py::test_p0_02_registry_and_orphan_detection - Asser...
+8 failed, 993 passed, 5 skipped in 891.94s (0:14:51)

@@ -1,0 +1,63 @@
+# NOT_DEPLOYABLE (2026-12-11).
+#
+# This fragment posts the check with `github.token`, so GitHub attributes it to
+# the shared Actions app (15368).  qualified_check.py refuses 15368 as the
+# publisher; the authorised producer must instead use the dedicated publisher
+# App's installation token.  Kept as history only; see
+# delivery/OWNER-ACTION-PUBLISHER-APP.md for the current contract.
+  # 需先讓 evaluate job 增加輸出 sha: ${{ steps.resolve.outputs.sha }}
+  publish-qualified-check:
+    name: publish pa-ase/qualified
+    needs: [evaluate, attest]
+    if: needs.evaluate.outputs.verdict == 'PASS'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - name: Download the bound result
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: candidate-result
+          path: result
+      - name: Publish the qualified check on the exact subject
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SUBJECT: ${{ needs.evaluate.outputs.sha }}
+          RUN_ID: ${{ github.run_id }}
+          ATTEMPT: ${{ github.run_attempt }}
+          MANIFEST: ${{ needs.evaluate.outputs.manifest_sha256 }}
+          SCOPE: ${{ inputs.scope }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          repo = os.environ["REPO"]
+          subject = os.environ["SUBJECT"]
+          manifest_sha = os.environ["MANIFEST"]
+          scope = os.environ["SCOPE"] or "public-candidate"
+          doc = json.load(open("result/RESULT-MANIFEST.json"))
+          cases = len((doc.get("product_subject") or {}).get("case_details") or {})
+          ext = {"repo": repo, "subject": subject, "scope": scope,
+                 "run": int(os.environ["RUN_ID"]), "attempt": int(os.environ["ATTEMPT"]),
+                 "manifest_sha256": manifest_sha, "cases": cases, "verdict": "PASS"}
+          payload = {
+              "name": "pa-ase/qualified",
+              "head_sha": subject,
+              "status": "completed",
+              "conclusion": "success",
+              "external_id": json.dumps(ext, ensure_ascii=False, sort_keys=True, separators=(",", ":")),
+              "output": {"title": "PA-ASES qualified",
+                         "summary": f"subject {subject[:12]} - run {ext['run']}/{ext['attempt']} - {cases} cases"},
+          }
+          req = urllib.request.Request(
+              f"https://api.github.com/repos/{repo}/check-runs",
+              data=json.dumps(payload).encode(),
+              headers={"Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                       "Accept": "application/vnd.github+json",
+                       "User-Agent": "pa-ases-qualified-check"},
+              method="POST")
+          with urllib.request.urlopen(req, timeout=60) as resp:
+              out = json.loads(resp.read().decode())
+          print("check-run", out.get("id"), out.get("html_url"))
+          PY

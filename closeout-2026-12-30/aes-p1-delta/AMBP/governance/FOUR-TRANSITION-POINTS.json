@@ -1,0 +1,146 @@
+{
+  "authority": "PRIVATE-ENOUGH-STANDARD-v3 V3-08",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "external_wheels_policy": "shape_only_no_new_runtime_no_quality_from_stars",
+  "host_authenticity_verified": false,
+  "kind": "AES_FOUR_TRANSITION_POINTS",
+  "manifest_digest": "4c80b58aab27fb3b67f65cca217dcabffba48e662ca79598ce23841f9955bc19",
+  "schema_version": 1,
+  "transition_points": [
+    {
+      "activation_requires": [
+        "new_cr",
+        "version_and_digest_pin",
+        "shadow_parity_vs_aes_policy_engine",
+        "deny_bypass_negative",
+        "rollback",
+        "two_independent_reviews"
+      ],
+      "allowed_now": [
+        "ci_shadow",
+        "decision_log_analysis"
+      ],
+      "current_status": "SHADOW_ONLY",
+      "enabled": false,
+      "facts_only_grade": "M",
+      "independent_review_refs": [],
+      "lineage": [
+        "PRIVATE-ENOUGH-STANDARD-v3 V3-08",
+        "P1-P2-CLASSIFICATION.tsv T-01..T-04"
+      ],
+      "name": "OPA enforce",
+      "negative_fixture_ids": [],
+      "owner_authority_ref": null,
+      "policy_binding_id": "FOUR-TRANSITION-OPA",
+      "prohibited_now": [
+        "runtime_enforce",
+        "receipt_authority",
+        "replace_pinned_evaluator"
+      ],
+      "risk_if_enabled": "S",
+      "transition_id": "OPA_ENFORCE"
+    },
+    {
+      "activation_requires": [
+        "new_cr",
+        "equivalence_corpus",
+        "unknown_error_fail_closed",
+        "pin",
+        "rollback",
+        "two_independent_reviews"
+      ],
+      "allowed_now": [
+        "offline_analysis",
+        "shadow_proposal"
+      ],
+      "current_status": "NOT_INSTALLED_SHADOW_ANALYSIS_ONLY",
+      "enabled": false,
+      "facts_only_grade": "M",
+      "independent_review_refs": [],
+      "lineage": [
+        "PRIVATE-ENOUGH-STANDARD-v3 V3-08",
+        "P1-P2-CLASSIFICATION.tsv T-01..T-04"
+      ],
+      "name": "Cedar runtime",
+      "negative_fixture_ids": [],
+      "owner_authority_ref": null,
+      "policy_binding_id": "FOUR-TRANSITION-CEDAR",
+      "prohibited_now": [
+        "runtime_pdp_pep",
+        "authorization_authority"
+      ],
+      "risk_if_enabled": "S",
+      "transition_id": "CEDAR_RUNTIME"
+    },
+    {
+      "activation_requires": [
+        "external_evidence",
+        "independent_verification",
+        "input_digest",
+        "three_denominators",
+        "independent_semantic_check"
+      ],
+      "allowed_now": [
+        "facts_only_structural_contract",
+        "denominator_slots_report",
+        "non_gating_diagnostics"
+      ],
+      "current_status": "FACTS_ONLY_LOCAL_UNVERIFIED",
+      "decision_authority_grade": "S",
+      "enabled": false,
+      "facts_only_grade": "M",
+      "independent_review_refs": [],
+      "lineage": [
+        "PRIVATE-ENOUGH-STANDARD-v3 V3-08",
+        "P1-P2-CLASSIFICATION.tsv T-01..T-04"
+      ],
+      "local_unverified_never_pass": true,
+      "name": "AIKD decision authority",
+      "negative_fixture_ids": [],
+      "owner_authority_ref": null,
+      "policy_binding_id": "FOUR-TRANSITION-AIKD",
+      "prohibited_now": [
+        "decision_authority",
+        "acceptance_qualification",
+        "local_unverified_as_pass",
+        "self_signed_nrtv"
+      ],
+      "risk_if_enabled": "S",
+      "transition_id": "AIKD_DECISION"
+    },
+    {
+      "activation_requires": [
+        "existing_protected_amendment_path",
+        "policy_gate",
+        "two_independent_countersigns_or_owner_amendment",
+        "principal_receipt",
+        "negative_auto_promote"
+      ],
+      "allowed_now": [
+        "draft_proposal",
+        "read_only_diff_review"
+      ],
+      "current_status": "PROPOSAL_ONLY",
+      "enabled": false,
+      "facts_only_grade": "M",
+      "independent_review_refs": [],
+      "lineage": [
+        "PRIVATE-ENOUGH-STANDARD-v3 V3-08",
+        "P1-P2-CLASSIFICATION.tsv T-01..T-04"
+      ],
+      "name": "Hermes / external host policy write",
+      "negative_fixture_ids": [],
+      "owner_authority_ref": null,
+      "policy_binding_id": "FOUR-TRANSITION-HERMES",
+      "policy_write_grade": "S",
+      "prohibited_now": [
+        "active_policy_write",
+        "self_widening",
+        "auto_promote",
+        "classification_gate_ledger_schema_write"
+      ],
+      "risk_if_enabled": "S",
+      "transition_id": "HERMES_POLICY_WRITE"
+    }
+  ]
+}

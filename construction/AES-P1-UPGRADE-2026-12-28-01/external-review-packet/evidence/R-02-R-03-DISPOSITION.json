@@ -1,0 +1,47 @@
+{
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "created_at": "2026-12-28T00:00:00Z",
+  "errors": [],
+  "evidence_inputs": {
+    "external_review_evidence": {
+      "label": "未簽章外審/異 harness 複核",
+      "present": true,
+      "signed_verdict_claimed": false,
+      "unsigned": true
+    },
+    "five_conditions": {
+      "F1_no_fake_completion": true,
+      "F2_real_evidence": true,
+      "F3_traceable_rollback": true,
+      "F4_residual_honest": true,
+      "F5_claim_ceiling": true
+    },
+    "r02": {
+      "guardian_pipeline_retired": true,
+      "historical_raw_preserved": true,
+      "timer_not_repaired": true
+    },
+    "r03": {
+      "acceptance_split_verified": true,
+      "historical_red_output_preserved": true,
+      "historical_validate_exit_1": true,
+      "not_changed_to_green": true
+    }
+  },
+  "external_review_final_verdict_after_disposition": "REJECT (round 5, unsigned cross-harness)",
+  "global_all_five_met": false,
+  "global_reconciliation_ref": "evidence/p1-pev3/FIVE-CONDITIONS-RECONCILIATION.json",
+  "host_authenticity_verified": false,
+  "kind": "AES_P1_R02_R03_DISPOSITION",
+  "ok": true,
+  "r02_disposition": "SUPERSEDED_GUARDIAN_PIPELINE_RETIRED_TIMER_NOT_REPAIRED",
+  "r03_disposition": "SUPERSEDED_BY_V3_ACCEPTANCE_SPLIT_HISTORICAL_RED_PRESERVED",
+  "refs": {
+    "external_review": "evidence/p1-pev3/EXTERNAL-REVIEW-DELTA.json",
+    "historical_validate": "construction/AES-P0-RCA-2026-12-27-01/round3/VALIDATE-REQUIRE-REVIEW-RESULT.json",
+    "pipeline_shape": "AMBP/governance/EXTERNAL-REVIEW-PIPELINE-V3.md"
+  },
+  "schema_version": 1,
+  "scope_note": "The five_conditions booleans embedded in evidence_inputs are the scoped inputs required by trust_root_slice.dispose_r02_r03 for the R-02/R-03 disposition ONLY. They are NOT a global five-condition certification. Global status is in FIVE-CONDITIONS-RECONCILIATION.json: all_five_conditions_fully_met=false (F1 hold: AMBP r23 Gate A pending independent verifier; external review latest verdict REJECT).",
+  "validate_red_preserved": true
+}

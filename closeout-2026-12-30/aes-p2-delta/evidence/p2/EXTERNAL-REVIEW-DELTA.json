@@ -1,0 +1,358 @@
+{
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "consolidated_status": "EXTERNAL_REVIEW_LATEST_VERDICT_PASS_UNSIGNED_CROSS_HARNESS",
+  "created_at": "2026-12-29T06:03:35Z",
+  "host_authenticity_verified": false,
+  "kind": "AES_P2_EXTERNAL_REVIEW_DELTA",
+  "label": "未簽章外審/異 harness 複核",
+  "latest_verdict_round": 5,
+  "no_verdict_rounds": [],
+  "note": "Raw stdout/stderr/exit are kept verbatim; no verdict is rewritten or signed by Main.",
+  "reject_rounds": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "reviewer": {
+    "canonical_model": "deepseek/deepseek-v4.1-flash-1214",
+    "harness": "Claude Code 2.1.314",
+    "isolated_read_only": true,
+    "model": "deepseek-v4.1-flash",
+    "provider": "OpenCode Go anthropic endpoint",
+    "same_model_bounded": true,
+    "tools": [
+      "Read",
+      "Glob",
+      "Grep"
+    ]
+  },
+  "rounds": [
+    {
+      "blocking_count": 2,
+      "decision": "REJECT",
+      "duration_ms": 336300,
+      "exit_code": 0,
+      "exit_ref": "evidence/p2/EXTERNAL-REVIEW-DELTA-ROUND1.exit.txt",
+      "findings_summary": [
+        {
+          "detail": "verify_claim_document_strict only checks that a marker's receipt passes gov.verify_claim_receipt and that `rec[\"gate_acceptance_digest\"]` is a str of length 64; it never resolves that digest to a pinned Gate-V acceptance document, never cal",
+          "file": "code/src/aes/p2/wave3.py:247-264 (with scripts/build_p2_artifacts.py:687-703, examples/CLAIM.md, examples/receipts/CLM-P2-EXAMPLE.json, code/tests/test_p2_cli_examples.py:19-27)",
+          "id": "R1-B1",
+          "severity": "blocking"
+        },
+        {
+          "detail": "The B-line premise gate inspects only fields of the closure document the caller supplies: direct_official, same_brief, same_subject, same_model_gate, read_only_enforced, paired_raw_present must be True and supplemental_validation.ok must be",
+          "file": "code/src/aes/p2/tuned.py verify_bline_closure (with scripts/build_p2_artifacts.py:364-403 and evidence/BLINE-VALIDATION-CLOSURE.json)",
+          "id": "R1-B2",
+          "severity": "blocking"
+        },
+        {
+          "detail": "When require_independent_review is True, the independent-review check accepts either pkg['independent_review'] or a caller-passed `independent_review` dict whose only requirements are verdict PASS/ACCEPT, signed is False, and package_digest",
+          "file": "code/src/aes/p2/tuned.py validate_tuned_package (with code/tests/test_p2_tuned.py)",
+          "id": "R1-M1",
+          "severity": "major"
+        },
+        {
+          "detail": "The 98.19% cached-reread reduction is not measured from any P2 lane execution. The observation is the usage block of `AES/evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND11.stdout.json` (a prior external review CLI run), quality_pass is set fro",
+          "file": "scripts/build_p2_artifacts.py:587-614 (_latest_review_usage) and evidence/LANE-CACHED-REREAD-MEASUREMENT.json",
+          "id": "R1-M2",
+          "severity": "major"
+        },
+        {
+          "detail": "Whether a document is loaded by the gate or runtime (loaded_by_gate / loaded_by_runtime) and whether it is a non-loaded doc (non_loaded_doc) are plain caller booleans; nothing derives them from the import graph, CLI parser, gate code paths ",
+          "file": "code/src/aes/p2/lane.py context_sensitivity (with evidence/CONTEXT-SENSITIVITY-MATRIX.json)",
+          "id": "R1-M3",
+          "severity": "major"
+        },
+        {
+          "detail": "The root indicator and verify output both record `subject_digest: null` even though AES/evidence/p2/P2-CLOSURE.json exists with subject f61ed079...; verify_single_entry_truth checks kind, self-digest, handoff existence/sha, version and ceil",
+          "file": "code/src/aes/p2/entry_truth.py verify_single_entry_truth; CURRENT-STATUS.json; evidence/ENTRY-TRUTH.json",
+          "id": "R1-M4",
+          "severity": "minor"
+        },
+        {
+          "detail": "Packet reproducibility gaps: test_p2_wave3.py dynamically loads `tests/test_pev3_gate_antiritual.py` which is absent from the packet's code/tests; the lane observation source (EXTERNAL-REVIEW-DELTA-ROUND11.stdout.json) and the T02 raw_refs/",
+          "file": "code/tests/test_p2_wave3.py; scripts/build_p2_artifacts.py _latest_review_usage; evidence/BLINE-VALIDATION-CLOSURE.json raw_refs; evidence/LANE-CACHED-REREAD-MEASUREMENT.json",
+          "id": "R1-M5",
+          "severity": "minor"
+        },
+        {
+          "detail": "The production SafeHttpGetFetcher carries a constructor flag `allow_private_networks_for_test` that disables the localhost/.local and private-IP SSRF blocks when True; a test-only escape on the same class is caller-controlled. Also `_is_pub",
+          "file": "code/src/aes/p2/u1.py:95-100,121,200-226",
+          "id": "R1-M6",
+          "severity": "minor"
+        }
+      ],
+      "is_error": false,
+      "num_turns": 99,
+      "raw_stderr_ref": "evidence/p2/EXTERNAL-REVIEW-DELTA-ROUND1.stderr.txt",
+      "raw_stderr_sha256": "7fdc371839949a10dcae1ef95f47ff07e76643d05b75b60617dd1163e9730c8c",
+      "raw_stdout_ref": "evidence/p2/EXTERNAL-REVIEW-DELTA-ROUND1.stdout.json",
+      "raw_stdout_sha256": "d55455708ff069af902dae2be48f850d54b24b40dc3c9c76a616e0b6f982d2f8",
+      "round": 1,
+      "subtype": "success",
+      "terminal_reason": "completed",
+      "total_cost_usd": 3.400040000000001
+    },
+    {
+      "blocking_count": 3,
+      "decision": "REJECT",
+      "duration_ms": 329695,
+      "exit_code": 0,
+      "exit_ref": "evidence/p2/EXTERNAL-REVIEW-DELTA-ROUND2.exit.txt",
+      "findings_summary": [
+        {
+          "detail": "measure_cached_reread accepts caller-supplied quality_checks and fidelity_checks maps from candidate_obs and derives ok/meets_reduction_target from them without requiring execution by run_declared_lane_harness or any bound execution proof. ",
+          "file": "code/src/aes/p2/lane.py",
+          "id": "R1-B1",
+          "severity": "blocking"
+        },
+        {
+          "detail": "SafeHttpGetFetcher filters only Authorization, Proxy-Authorization, Cookie, x-api-key; other credential-bearing headers such as X-Auth-Token, Api-Key and Private-Token can pass through, and query-string credentials are not rejected. The rec",
+          "file": "code/src/aes/p2/u1.py",
+          "id": "R1-B2",
+          "severity": "blocking"
+        },
+        {
+          "detail": "verify_independent_review_receipt verifies a raw PASS review artifact, modelUsage pins, round and hash integrity, but never binds the review to the tuned package or reviewed subject digest. The test fixture uses a generic PASS review with n",
+          "file": "code/src/aes/p2/tuned.py",
+          "id": "R1-B3",
+          "severity": "blocking"
+        },
+        {
+          "detail": "validate_tuned_package trusts self-declared package fields for capability admission, confirmation status and paired-analysis counts, and only checks bline_derived_premises when the field is present. Omitting that field or supplying a self-s",
+          "file": "code/src/aes/p2/tuned.py",
+          "id": "R1-B4",
+          "severity": "major"
+        }
+      ],
+      "is_error": false,
+      "num_turns": 73,
+      "raw_stderr_ref": "evidence/p2/EXTERNAL-REVIEW-DELTA-ROUND2.stderr.txt",
+      "raw_stderr_sha256": "7fdc371839949a10dcae1ef95f47ff07e76643d05b75b60617dd1163e9730c8c",
+      "raw_stdout_ref": "evidence/p2/EXTERNAL-REVIEW-DELTA-ROUND2.stdout.json",
+      "raw_stdout_sha256": "5d881902b1e99011ac0ecdc1fc44642ba143a06e9fa96f67e0e739ea90aef991",
+      "round": 2,
+      "subtype": "success",
+      "terminal_reason": "completed",
+      "total_cost_usd": 4.388688999999999
+    },
+    {
+      "blocking_count": 1,
+      "decision": "REJECT",
+      "duration_ms": 643549,
+      "exit_code": 0,
+      "exit_ref": "evidence/p2/EXTERNAL-REVIEW-DELTA-ROUND3.exit.txt",
+      "findings_summary": [
+        {
+          "detail": "make_verifier_item_receipt is the only implementation offered for AE-P1-03 'protected verifier recompute / item signoff', and it trusts caller-asserted evidence as proof. The caller supplies verdict, verifier_principal and author_principal ",
+          "file": "AES/src/aes/p2/item_subject.py:119-149",
+          "id": "R3-B1",
+          "severity": "blocking"
+        },
+        {
+          "detail": "emit_gate_claim_marker's docstring says claims may only be generated from a recomputed Gate-V bound acceptance, but the function never calls gate_v_acceptance and never checks the pinned GATE-POLICY-BINDINGS binding. It accepts any sealed A",
+          "file": "AES/src/aes/p2/wave3.py:125-173",
+          "id": "R3-M1",
+          "severity": "major"
+        },
+        {
+          "detail": "verify_independent_review_receipt does not recount blocking findings in the raw review decision; only build_independent_review_receipt does (tuned.py:770-773). Verification checks the raw decision is PASS, subject/package bindings and model",
+          "file": "AES/src/aes/p2/tuned.py:906-917",
+          "id": "R3-M2",
+          "severity": "major"
+        },
+        {
+          "detail": "The paired-eval receipt records route_chosen='router' and fallback_retained_until_parity=false while TUNED-PACKAGE.json records official_route='direct_official_cli', router_role='FALLBACK_ONLY' and active_routing_changed=false. The route_la",
+          "file": "AES/evidence/p2/PAIRED-EVAL.json:95-108,162-164",
+          "id": "R3-M3",
+          "severity": "minor"
+        }
+      ],
+      "is_error": false,
+      "num_turns": 132,
+      "raw_stderr_ref": "evidence/p2/EXTERNAL-REVIEW-DELTA-ROUND3.stderr.txt",
+      "raw_stderr_sha256": "7fdc371839949a10dcae1ef95f47ff07e76643d05b75b60617dd1163e9730c8c",
+      "raw_stdout_ref": "evidence/p2/EXTERNAL-REVIEW-DELTA-ROUND3.stdout.json",
+      "raw_stdout_sha256": "aedbc4c4062a61ab829f95980b146e2b6eebb7d2c22b16c987238168d385ab00",
+      "round": 3,
+      "subtype": "success",
+      "terminal_reason": "completed",
+      "total_cost_usd": 4.82017
+    },
+    {
+      "blocking_count": 2,
+      "decision": "REJECT",
+      "duration_ms": 394217,
+      "exit_code": 0,
+      "exit_ref": "evidence/p2/EXTERNAL-REVIEW-DELTA-ROUND4.exit.txt",
+      "findings_summary": [
+        {
+          "detail": "AE-P1-03's 'rejects forged' claim is not supported. The verifier identity and pin are two ordinary repo files (core/p2-verifier-policy.json and core/p2-delivery-pin.json) with no public key or signature. make_verifier_item_receipt is an una",
+          "file": "code/src/aes/p2/item_subject.py:128-209,263-337",
+          "id": "R1-B1",
+          "severity": "blocking"
+        },
+        {
+          "detail": "The cached re-read reduction is not a lane measurement. _execute_lane_harness runs no lane or model; it deterministically builds its own PASS payload, validates that self-generated payload, and counts ceil(UTF-8 bytes/4) of the slice JSON p",
+          "file": "code/src/aes/p2/lane.py:257-409,447-506",
+          "id": "R1-B2",
+          "severity": "blocking"
+        },
+        {
+          "detail": "validate_tuned_package recomputes paired analysis only from the caller-embedded paired_eval.inputs.observations; it never ties those observations to the raw T02 stdout/source_refs. A resealed package with fabricated observations and a corre",
+          "file": "code/src/aes/p2/tuned.py:1073-1099",
+          "id": "R1-M1",
+          "severity": "major"
+        },
+        {
+          "detail": "two_stage_gate accepts a caller-supplied base_ref and passes it directly to classify_changes without anchoring it to the sealed manifest or trust anchor. A caller can commit code changes and then pass base_ref='HEAD' (or any post-change ref",
+          "file": "code/src/aes/p2/p1_wiring.py:205-236",
+          "id": "R1-M2",
+          "severity": "major"
+        },
+        {
+          "detail": "The 440k baseline is caller-asserted. _load_baseline_measurement accepts any positive numeric baseline_cached_read_per_call and only requires a matching sha256 of an arbitrary source file; it never pins the value to 440000, checks the sourc",
+          "file": "code/src/aes/p2/lane.py:509-537",
+          "id": "R1-M3",
+          "severity": "major"
+        },
+        {
+          "detail": "Convergence-baseline provenance is existence/hash-only: the supplied source receipt and raw log are hashed but never parsed or cross-checked against the measured wall_seconds, tool_calls, severity distribution, or reseal fields. Any positiv",
+          "file": "code/src/aes/p2/baseline.py:31-52,61-80,108-136",
+          "id": "R1-M4",
+          "severity": "major"
+        },
+        {
+          "detail": "B-line raw derivation trusts both the caller-supplied role string and unconfined paths: absolute paths and '..' are accepted, and the role label is taken directly from the ref. verify_bline_closure against a bline_root can therefore be redi",
+          "file": "code/src/aes/p2/tuned.py:86-132",
+          "id": "R1-M5",
+          "severity": "major"
+        }
+      ],
+      "is_error": false,
+      "num_turns": 104,
+      "raw_stderr_ref": "evidence/p2/EXTERNAL-REVIEW-DELTA-ROUND4.stderr.txt",
+      "raw_stderr_sha256": "7fdc371839949a10dcae1ef95f47ff07e76643d05b75b60617dd1163e9730c8c",
+      "raw_stdout_ref": "evidence/p2/EXTERNAL-REVIEW-DELTA-ROUND4.stdout.json",
+      "raw_stdout_sha256": "36c03cbf3fffe723decc805625d422c3c06e3f3660620abc316975cd6ae46640",
+      "round": 4,
+      "subtype": "success",
+      "terminal_reason": "completed",
+      "total_cost_usd": 4.434098
+    },
+    {
+      "blocking_count": 0,
+      "decision": "PASS",
+      "duration_ms": 506341,
+      "exit_code": 0,
+      "exit_ref": "evidence/p2/EXTERNAL-REVIEW-DELTA-ROUND5.exit.txt",
+      "findings_summary": [
+        {
+          "detail": "Provider pin is only checksum-shaped, not evidence-bound: build_tuned_package accepts provider['receipt_sha256'] if merely non-empty (tuned.py:671-672, 710-711) and validate_tuned_package only checks observed_receipt_sha256 is non-empty (tu",
+          "file": "code/src/aes/p2/tuned.py",
+          "id": "R1-A1",
+          "severity": "major"
+        },
+        {
+          "detail": "build_tuned_package stores the caller-supplied paired_eval/score into the candidate package without recomputing it from raw T02 (only validate_tuned_package does the raw-T02 recompute and mismatch check, tuned.py:1123-1155). A build output ",
+          "file": "code/src/aes/p2/tuned.py",
+          "id": "R1-A2",
+          "severity": "minor"
+        },
+        {
+          "detail": "T07 receipt is a static all-true document (all_ok + seven per-check booleans) with no in-packet producer/verifier that recomputes it; the guard implementation module aes/r23/transition_points.py (imported by code/src/aes/r23/ambp_r23.py:20 ",
+          "file": "evidence/TRANSITION-GUARD-RECEIPT.json",
+          "id": "R1-A3",
+          "severity": "minor"
+        },
+        {
+          "detail": "`tuned-build` accepts a caller `--subject-digest` override (p2_cli.py:205-221) instead of always deriving the subject from the AES root via full_scope._subject_from_root. Exposure is limited because validate_tuned_package requires expected_",
+          "file": "code/src/aes/p2/p2_cli.py",
+          "id": "R1-A4",
+          "severity": "minor"
+        },
+        {
+          "detail": "Blocking-finding recount in verify_independent_review_receipt matches only the exact lowercase string severity == 'blocking' (tuned.py:973-975 and 997-998). A raw verdict or review record using 'BLOCKING'/'blocker' would not be counted, tho",
+          "file": "code/src/aes/p2/tuned.py",
+          "id": "R1-A5",
+          "severity": "minor"
+        },
+        {
+          "detail": "P1 disposition audit is declarative prose/booleans without per-claim hashes or a producer receipt; its backing is the referenced P2 test modules and PYTEST-FULL.log (recorded PASSED). Recommendation: bind each disposition row to the execute",
+          "file": "evidence/P1-DISPOSITION-AUDIT.json",
+          "id": "R1-A6",
+          "severity": "minor"
+        }
+      ],
+      "is_error": false,
+      "num_turns": 121,
+      "raw_stderr_ref": "evidence/p2/EXTERNAL-REVIEW-DELTA-ROUND5.stderr.txt",
+      "raw_stderr_sha256": "7fdc371839949a10dcae1ef95f47ff07e76643d05b75b60617dd1163e9730c8c",
+      "raw_stdout_ref": "evidence/p2/EXTERNAL-REVIEW-DELTA-ROUND5.stdout.json",
+      "raw_stdout_sha256": "dbf78dacddc1e07d7ef76688e97b5a6e760c390929aa9405a91b066f1ea90f51",
+      "round": 5,
+      "subtype": "success",
+      "terminal_reason": "completed",
+      "total_cost_usd": 3.797976
+    }
+  ],
+  "schema_version": 1,
+  "signed": false,
+  "standard_sha256": "3f1abb48267978863c60d8bc82511255822b2cd17b4cc55744a7969e9941d05e",
+  "standard_version": "PRIVATE-ENOUGH-STANDARD-v3",
+  "subject_digest": "34feeb09f03c9338ed221baa619ba7d44f4f0b9c9847892450fb4b195ee4afb1",
+  "total_cost_usd": 20.840973,
+  "verdict": {
+    "decision": "PASS",
+    "findings": [
+      {
+        "detail": "Provider pin is only checksum-shaped, not evidence-bound: build_tuned_package accepts provider['receipt_sha256'] if merely non-empty (tuned.py:671-672, 710-711) and validate_tuned_package only checks observed_receipt_sha256 is non-empty (tuned.py:1120-1122). PROVIDER-PIN.json's source_ref/source_sha256 and the packet's sources/observed-go-model-deepseek-v4.1-flash.json are never resolved or hash-checked, so a resealed package with an arbitrary observed_receipt_sha256 would be accepted as provider_observed=true. Likewise capability_inputs (model_entry/provider_caps/harness_caps) are caller-supplied and embedded verbatim, and validate_tuned_package recomputes capability_matrix from those same embedded inputs rather than from pinned evidence files; capability admission is computed (not hardcoded), but its inputs are not provenance-bound.",
+        "file": "code/src/aes/p2/tuned.py",
+        "id": "R1-A1",
+        "severity": "major"
+      },
+      {
+        "detail": "build_tuned_package stores the caller-supplied paired_eval/score into the candidate package without recomputing it from raw T02 (only validate_tuned_package does the raw-T02 recompute and mismatch check, tuned.py:1123-1155). A build output consumed without validate would carry caller-asserted paired-eval score. Recommendation: recompute paired_eval inside build from closure raw_refs (ignoring caller score) or fail build when it differs.",
+        "file": "code/src/aes/p2/tuned.py",
+        "id": "R1-A2",
+        "severity": "minor"
+      },
+      {
+        "detail": "T07 receipt is a static all-true document (all_ok + seven per-check booleans) with no in-packet producer/verifier that recomputes it; the guard implementation module aes/r23/transition_points.py (imported by code/src/aes/r23/ambp_r23.py:20 and code/tests/test_p2_p1_residuals.py:13) is not present in the packet's code snapshot. Mitigation: the guards are exercised by test_p2_p1_residuals.py::test_four_transition_points_guard_remains_closed and test_pev3_transition_points.py, both logged PASSED in evidence/PYTEST-FULL.log, and FOUR-TRANSITION-POINTS.json is verified at runtime by ambp_r23.validate_package and the `r23 transition-points` command. Recommendation: include the producer and transition_points.py in the packet so the receipt can be independently recomputed.",
+        "file": "evidence/TRANSITION-GUARD-RECEIPT.json",
+        "id": "R1-A3",
+        "severity": "minor"
+      },
+      {
+        "detail": "`tuned-build` accepts a caller `--subject-digest` override (p2_cli.py:205-221) instead of always deriving the subject from the AES root via full_scope._subject_from_root. Exposure is limited because validate_tuned_package requires expected_subject_digest and rejects mismatches (tuned.py:1044-1047), but the CLI default should not permit assertion. Recommendation: remove the override or reject it when it differs from the derived subject.",
+        "file": "code/src/aes/p2/p2_cli.py",
+        "id": "R1-A4",
+        "severity": "minor"
+      },
+      {
+        "detail": "Blocking-finding recount in verify_independent_review_receipt matches only the exact lowercase string severity == 'blocking' (tuned.py:973-975 and 997-998). A raw verdict or review record using 'BLOCKING'/'blocker' would not be counted, though decision != 'PASS' is separately rejected (tuned.py:970, 999). Recommendation: normalize severity case-insensitively and fail closed on unknown blocking-like severities.",
+        "file": "code/src/aes/p2/tuned.py",
+        "id": "R1-A5",
+        "severity": "minor"
+      },
+      {
+        "detail": "P1 disposition audit is declarative prose/booleans without per-claim hashes or a producer receipt; its backing is the referenced P2 test modules and PYTEST-FULL.log (recorded PASSED). Recommendation: bind each disposition row to the executed test node id plus log digest in any future revision.",
+        "file": "evidence/P1-DISPOSITION-AUDIT.json",
+        "id": "R1-A6",
+        "severity": "minor"
+      }
+    ],
+    "required_actions": [
+      "No blocking actions required for PASS. Recommended non-blocking hardening in a follow-up: bind provider pin observation (observed_receipt_sha256) and capability_inputs to pinned/source-hashed evidence files (sources/observed-go-model-deepseek-v4.1-flash.json, PROVIDER-PIN.json source_sha256) in build_tuned_package and validate_tuned_package.",
+      "Recompute paired_eval from raw T02 inside build_tuned_package (or reject caller score mismatch) so candidate builds cannot carry caller-asserted paired-eval scores.",
+      "Ship a machine producer for TRANSITION-GUARD-RECEIPT.json and include aes/r23/transition_points.py in the review packet so T07 guards are directly inspectable.",
+      "Remove or fail on a caller `--subject-digest` override in `aes p2 tuned-build`.",
+      "Normalize review-finding severity case-insensitively when recounting blocking findings in verify_independent_review_receipt."
+    ],
+    "subject_digest": "34feeb09f03c9338ed221baa619ba7d44f4f0b9c9847892450fb4b195ee4afb1",
+    "summary": "Read-only review of the packet against construction/GOAL.md and construction/SCOPE-RECONCILIATION.tsv found the P2 claims backed by implementation and negative tests rather than paperwork: Wave 3 claim markers require a sealed AES_GATE_V_BOUND_ACCEPTANCE recomputed by four_gates.gate_v_acceptance from v_doc + pinned GATE-POLICY-BINDINGS.json (generic r21 receipts, forged gate_acceptance_digest + reseal, forged Gate-V receipts, handwritten RELEASED/ACCEPT and tampered v_doc are rejected in wave3.py/tests); finding reconciliation enforces exact count/set and proof-file hash resolution; B-line closure premises are derived from the ten canonical raw T02 files with per-role leaf mapping and sha256 checks, not from declared booleans (tamper/path/role/contradicting-raw cases rejected); capability admission is an intersection recomputed in validate_tuned_package; paired eval is recomputed from raw T02 stdout (DESCRIPTIVE_ONLY); the independent-review receipt is sealed, bound to raw review stdout hash + external record + package/subject digest, pins the reviewer to deepseek-v4.1-flash/Claude Code 2.1.314, rejects plain caller dicts, generic PASS, blocking findings, embedded caller review and replay; U1 bridge is explicitly NOT U1 HIT, and SafeHttpGetFetcher enforces HTTPS-only, no credentials (userinfo/query/headers), host allowlist, port 443, public-IP-only pinned DNS connection, no redirects, 256 KiB cap and <=30s timeout with negative tests; lane context grades are derived by actual source/gate reference scan (fail-up unknown->S, loaded gate->S) and quality/fidelity/cached-reread are computed from verified provider usage proof while caller-asserted checks and synthetic proofs are rejected; Wave 0 entry truth/baseline/readonly validator are implemented with protected-prefix refusal and pre/post tree digest; R11-M1/M2/M3 and R-P1-01/03/05 fixes exist with negative tests; installed fingerprint e2e records pin match, rollback drill and honest three-site drift with no parity claim; Wave 5 is excluded and claim ceiling remains TEST_ENV_ONLY with active routing/authority unchanged and formal qualification/PUBLIC release not claimed. PYTEST-FULL.log records 969 passed / 5 skipped / exit 0 including each P2 test module. No blocking findings (blocking count 0); only non-blocking hardening advisories are listed.",
+    "tuned_package_digest": "0e8c9b1bc47ad0a3d7c7b38d3f074c56c4b372ca03ee0a61e348413c34da7dba"
+  }
+}

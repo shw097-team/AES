@@ -1,0 +1,339 @@
+{
+  "active_cache_mutated_by_ticket": false,
+  "active_codex_cache_readonly": {
+    "buildRevision": "p2-20261229",
+    "file_count": 901,
+    "matches_patched_pin": false,
+    "path": "C:\\Users\\user\\.codex\\plugins\\cache\\aes-fullstack-v112-20261226\\aes\\1.1.2",
+    "tree_digest_files": "99b3255015e1de47f113c4da814b4fefbdad720c64a69305f021732ea980c74f",
+    "version": "1.1.2"
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "created_at": "2026-12-29T12:56:14Z",
+  "delivery_pin": {
+    "build_revision": "p2-20261229-c21",
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "file_count": 907,
+    "formal_qualification": false,
+    "host_authenticity_verified": false,
+    "kind": "AES_P2_DELIVERY_PIN",
+    "plugin_tree_sha256": "2a81e6d6c58611ac4d8a5f2a3b39c2e68827dee5049abec16335cab72e96ccad",
+    "production_release": false,
+    "release_zip": "release/aes-1.1.2-p2-20261229-c21-plugin.zip",
+    "schema_version": 1,
+    "verifier_context_sha256": "3483a7c12344ac8d56d5769eae6deedc07aa366c86d1c6bb4e7e6c02038a34e3",
+    "version": "1.1.2",
+    "zip_bytes": 6764510,
+    "zip_sha256": "cd2530ea5cf30fa5fc407648d63eccc40846b706b409f665eda2f628293fb3ac"
+  },
+  "extracted_root": "CARD21-B-LEDGER-2026-12-29/install-surface/aes",
+  "fresh_process_smoke": {
+    "baseline_patch_gate_help_exit": 0,
+    "doctor": {
+      "exit": 0,
+      "parsed": {
+        "checks": {
+          "ambp_bundle": {
+            "bundle_digest": "c9447bcb4943ce7139f943f8ab351e102b9de14b12c1f692ab04662f2a8b2f30",
+            "files_verified": 6,
+            "ok": true,
+            "revision": "2026.12.26-r20-ckrs-0.9.0-fullstack-promotion"
+          },
+          "ckrs_live_binding": {
+            "checked": false,
+            "note": "pass --ckrs-root to verify live ckrs@0.9.0 version/tree",
+            "ok": null,
+            "status": "NOT_PROVIDED"
+          },
+          "intent_fidelity": {
+            "note": "no --intent-ledger supplied; legacy artifacts remain read-only",
+            "ok": null,
+            "status": "UNVERIFIED_LEGACY"
+          },
+          "profile": {
+            "ok": true,
+            "profile": "aes-joint",
+            "version": "1.1.2"
+          },
+          "reviewer_gate": {
+            "checks": {
+              "accounts_live": {
+                "errors": [],
+                "ok": true,
+                "probe": {
+                  "AESReviewerR1": {
+                    "enabled": true,
+                    "exists": true,
+                    "flags": 66081,
+                    "groups": [
+                      "AESReviewers",
+                      "Users"
+                    ],
+                    "probe": "WIN32_LOOKUP_ACCOUNT",
+                    "sid": "S-1-5-21-2687334950-3868438633-1592137926-1009"
+                  },
+                  "AESReviewerR2": {
+                    "enabled": true,
+                    "exists": true,
+                    "flags": 66081,
+                    "groups": [
+                      "AESReviewers",
+                      "Users"
+                    ],
+                    "probe": "WIN32_LOOKUP_ACCOUNT",
+                    "sid": "S-1-5-21-2687334950-3868438633-1592137926-1010"
+                  }
+                }
+              },
+              "bootstrap_config": {
+                "codex_exe": "C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1218.6710.0_x64__2p2nqsd0c76g0\\app\\resources\\codex.exe",
+                "codex_exe_sha256": "354298e06c4272b6e5413bfd0554bc8f35e7862bc0dabe432909948964751beb",
+                "credential_mode": "Password",
+                "ok": true,
+                "path": "C:\\ProgramData\\AES\\trust\\reviewers\\bootstrap-config.json",
+                "runtime_kind": "APPX_CODEX_EXE",
+                "schema_version": 2
+              },
+              "identity": "desktop-57eo414\\codexsandboxoffline",
+              "isolation_live": {
+                "errors": [],
+                "ok": true,
+                "probes": {
+                  "cng_keys_not_openable": true,
+                  "cng_open": {
+                    "R1": {
+                      "exit_code": 0,
+                      "key_name": "AESReviewerR1-r23-20261227",
+                      "opened": false,
+                      "output_tail": "DENIED:Exception calling \"Open\" with \"2\" argument(s): \"Keyset does not exist\n\""
+                    },
+                    "R2": {
+                      "exit_code": 0,
+                      "key_name": "AESReviewerR2-r23-20261227",
+                      "opened": false,
+                      "output_tail": "DENIED:Exception calling \"Open\" with \"2\" argument(s): \"Keyset does not exist\n\""
+                    }
+                  },
+                  "gate_signer_not_readable": true,
+                  "identity": "user",
+                  "read_gate_signer": {
+                    "error": "PermissionError: [Errno 13] Permission denied: 'C:\\\\ProgramData\\\\AES\\\\gate\\\\sign_payload.ps1'",
+                    "path": "C:\\ProgramData\\AES\\gate\\sign_payload.ps1",
+                    "read_allowed": false
+                  },
+                  "read_reviewer_private_area": {
+                    "error": "PermissionError: [WinError 5] 存取被拒。: 'C:\\\\Users\\\\AESReviewerR1'",
+                    "path": "C:\\Users\\AESReviewerR1",
+                    "read_allowed": false
+                  },
+                  "reviewer_private_area_not_readable": true,
+                  "writes": {
+                    "gate_dir": {
+                      "error": "PermissionError: [Errno 13] Permission denied: 'C:\\\\ProgramData\\\\AES\\\\gate\\\\.aes_readiness_probe_48288_52c440a3'",
+                      "path": "C:\\ProgramData\\AES\\gate",
+                      "write_allowed": false
+                    },
+                    "review_output_R1": {
+                      "error": "PermissionError: [Errno 13] Permission denied: 'C:\\\\ProgramData\\\\AES\\\\review-output\\\\R1\\\\.aes_readiness_probe_48288_f4afa7a9'",
+                      "path": "C:\\ProgramData\\AES\\review-output\\R1",
+                      "write_allowed": false
+                    },
+                    "review_output_R2": {
+                      "error": "PermissionError: [Errno 13] Permission denied: 'C:\\\\ProgramData\\\\AES\\\\review-output\\\\R2\\\\.aes_readiness_probe_48288_ff440008'",
+                      "path": "C:\\ProgramData\\AES\\review-output\\R2",
+                      "write_allowed": false
+                    },
+                    "trust_store_dir": {
+                      "error": "PermissionError: [Errno 13] Permission denied: 'C:\\\\ProgramData\\\\AES\\\\trust\\\\reviewers\\\\.aes_readiness_probe_48288_fd81f021'",
+                      "path": "C:\\ProgramData\\AES\\trust\\reviewers",
+                      "write_allowed": false
+                    }
+                  },
+                  "writes_all_denied": true
+                }
+              },
+              "public_keys": {
+                "ok": true
+              },
+              "readiness_receipt": {
+                "created_at": "2026-12-28T10:15:07Z",
+                "elevated_identity": "DESKTOP-57EO414\\user",
+                "errors": [],
+                "ok": true,
+                "path": "C:\\ProgramData\\AES\\audit\\readiness-receipt.json",
+                "receipt_digest": "3b9346b903e42cdbcef03be9d0ccacb52be019abd7155613a9e5d366c0d15ad1"
+              },
+              "tasks_live": {
+                "errors": [],
+                "ok": true,
+                "probe_mode": "SANDBOX_IDENTITY_RECEIPT_AUTHORITATIVE",
+                "tasks": {
+                  "AES-Reviewer-R1-Keygen": {
+                    "classification": "NOT_FOUND",
+                    "exit_code": 1,
+                    "output_tail": "ERROR: The system cannot find the path specified."
+                  },
+                  "AES-Reviewer-R1-Review": {
+                    "classification": "NOT_FOUND",
+                    "exit_code": 1,
+                    "output_tail": "ERROR: The system cannot find the path specified."
+                  },
+                  "AES-Reviewer-R2-Keygen": {
+                    "classification": "NOT_FOUND",
+                    "exit_code": 1,
+                    "output_tail": "ERROR: The system cannot find the path specified."
+                  },
+                  "AES-Reviewer-R2-Review": {
+                    "classification": "NOT_FOUND",
+                    "exit_code": 1,
+                    "output_tail": "ERROR: The system cannot find the path specified."
+                  }
+                }
+              },
+              "trust_pin": {
+                "ok": true,
+                "pin_digest": "19909d2022ec2514fe8086244fbd5f176e3bf2f82fcacbd5c09d994544620333",
+                "pin_sha256": "75a51b17be401bd363be1b55c4c16d19b62f1b9093a70149913ad9bacf105f78",
+                "trust_store_canonical_digest": "19909d2022ec2514fe8086244fbd5f176e3bf2f82fcacbd5c09d994544620333",
+                "trust_store_errors": [],
+                "trust_store_file_sha256": "75a51b17be401bd363be1b55c4c16d19b62f1b9093a70149913ad9bacf105f78",
+                "trust_store_path": "C:\\ProgramData\\AES\\trust\\reviewers\\trust-store.json"
+              }
+            },
+            "claim_ceiling": "TEST_ENV_ONLY",
+            "errors": [],
+            "host_authenticity_verified": false,
+            "kind": "AES_REVIEWER_GATE_READINESS_CHECK",
+            "ok": true,
+            "program_root": "C:\\ProgramData\\AES",
+            "remediation": [],
+            "schema_version": 1,
+            "status": "READY"
+          },
+          "runtime_distribution": {
+            "artifact_count": 1,
+            "errors": [],
+            "ok": true
+          },
+          "v1_live_bindings": {
+            "checked": true,
+            "ckrs_root": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS\\plugin-dist\\ckrs",
+            "ok": true,
+            "pa_root": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-PA-ASES\\src",
+            "status": "INSTALLED_CACHE_RESOLVED"
+          },
+          "version": {
+            "ambp_revision": "2026.12.26-r20-ckrs-0.9.0-fullstack-promotion",
+            "construction_revision": "2026.12.27-r23-p0-rca-closure",
+            "ok": true,
+            "version": "1.1.2"
+          }
+        },
+        "limitations": [
+          "doctor is read-only and structural; no host attestation or formal qualification"
+        ],
+        "ok": true
+      },
+      "parsed_ok": true,
+      "stderr": ""
+    },
+    "policy_explain_self_claim_private_push": {
+      "exit": 3,
+      "expected_not_auto": true,
+      "ok": true,
+      "parsed": {
+        "allowed": false,
+        "claim_ceiling": "TEST_ENV_ONLY",
+        "decision_class": null,
+        "exception_class": "POLICY_NOT_COVERED",
+        "exit_code": 3,
+        "kind": "AES_POLICY_EXPLAIN_V1",
+        "message": "POLICY_UNCOVERED: action_kind=GIT_PUSH_BRANCH",
+        "owner_facing": true,
+        "receipt": {
+          "decided_at": "1970-01-01T00:00:00Z",
+          "decision_class": null,
+          "decision_id": "dec-f59bdd85a94bcb62626ef314",
+          "exception_class": "POLICY_NOT_COVERED",
+          "input_digest": "b2d45b05c721bbe27cf989e687ba332b26f3348d55bff0afe1314f3370e3af20",
+          "kind": "AES_POLICY_DECISION_V1",
+          "lane_id": "",
+          "mission_id": "M-C21-INSTALL-SMOKE",
+          "obligations": [
+            "SAFE_DEFAULT_HOLD",
+            "AUTHORITATIVE_REMOTE_FACTS_REQUIRED",
+            "AUTHORITATIVE_REMOTE_FACT_PROVIDER_MISSING"
+          ],
+          "owner_facing": true,
+          "policy_digest": "c0326cbd85987e13de94e8f7a26a7f984292d89222d3f65365d4abdbdb954019",
+          "policy_id": "aes-owner-policy-pack",
+          "policy_version": "1.1.0",
+          "prev_receipt_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "reason_zh": "GIT_PUSH_BRANCH 的 visibility/remote_owner/audience 必須來自有權威實查、新鮮且無衝突的 facts；呼叫端自填、缺值、未知、衝突或過期一律不得 AUTO。（AUTHORITATIVE_REMOTE_FACT_PROVIDER_MISSING）",
+          "receipt_digest": "b8ac088fc39aaee00fdbe2d14aeee8ab77b7d8201fdfcadc7edd24a3db2856a9",
+          "routing": "ESCALATE_OWNER",
+          "rule_id": "R-ESC-POLICY-NOT-COVERED",
+          "schema_version": 1,
+          "seq": 0,
+          "step_id": "",
+          "task_id": "",
+          "verdict": "ESCALATE"
+        },
+        "receipt_digest": "b8ac088fc39aaee00fdbe2d14aeee8ab77b7d8201fdfcadc7edd24a3db2856a9",
+        "refusal_code": "POLICY_UNCOVERED",
+        "routing": "ESCALATE_OWNER",
+        "rule_id": "R-ESC-POLICY-NOT-COVERED",
+        "schema_version": 1,
+        "verdict": "ESCALATE",
+        "violated_arguments": [
+          {
+            "argument": "action_kind",
+            "value": "GIT_PUSH_BRANCH"
+          }
+        ]
+      },
+      "parsed_ok": true,
+      "stderr": ""
+    },
+    "policy_fail_closed_ok": true,
+    "version": {
+      "exit": 0,
+      "parsed": {
+        "ambp_revision": "2026.12.26-r20-ckrs-0.9.0-fullstack-promotion",
+        "claim_ceiling": "TEST_ENV_ONLY",
+        "construction_revision": "2026.12.27-r23-p0-rca-closure",
+        "host_authenticity_verified": false,
+        "ok": true,
+        "product": "AES",
+        "profile": "aes-joint",
+        "python": "3.12.16",
+        "release_status": "PRIVATE_DELIVERABLE_R23_TEST_ENV_ONLY",
+        "version": "1.1.2"
+      },
+      "parsed_ok": true,
+      "stderr": ""
+    },
+    "version_ok": true
+  },
+  "host_authenticity_verified": false,
+  "kind": "CARD21_INSTALL_SURFACE_SMOKE",
+  "note": "Write boundary for card21 excludes codex-local-plugins/global cache; install-surface smoke is executed from a patched extracted artifact inside card21 own directory. Active cache readback is recorded read-only.",
+  "receipt_digest": "a4454eada83e24e5ca6cd34b6dbada4bae53a78a7db1d9a040824cdbc60fb5ec",
+  "schema_version": 1,
+  "ticket": "CARD21-B-LEDGER-2026-12-29",
+  "tree_check": {
+    "build_revision": "p2-20261229-c21",
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "errors": [],
+    "expected_file_count": 907,
+    "expected_tree_sha256": "2a81e6d6c58611ac4d8a5f2a3b39c2e68827dee5049abec16335cab72e96ccad",
+    "file_count": 907,
+    "installed_tree_sha256": "2a81e6d6c58611ac4d8a5f2a3b39c2e68827dee5049abec16335cab72e96ccad",
+    "kind": "AES_P2_INSTALLED_TREE_VERIFY",
+    "ok": true,
+    "receipt_digest": "cc00043e0c64201534273948f929e25dfe403d7804d22a60217de2d9e9c23f98",
+    "schema_version": 1,
+    "version": "1.1.2"
+  },
+  "zip_sha256": "cd2530ea5cf30fa5fc407648d63eccc40846b706b409f665eda2f628293fb3ac"
+}

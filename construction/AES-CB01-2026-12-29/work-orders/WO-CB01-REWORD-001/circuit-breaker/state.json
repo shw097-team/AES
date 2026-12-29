@@ -1,0 +1,146 @@
+{
+  "active_trip_by_family": {
+    "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819": {
+      "blocking_id": "B-05",
+      "event_digest": "4cb2dd4426630eb6765f8f34ab938a8e7fa4b31dc4938d901858c8bb8dc52ef1",
+      "event_id": "TRIP-0001-4ce400688f5d",
+      "event_path": "circuit-breaker/trip-events/TRIP-0001-4ce400688f5d.json",
+      "evidence_bundle_digest": "fcbf2daa867bc98ecde30a3c6a935c490c409242d0980461a2669c15a161c008",
+      "evidence_bundle_path": "circuit-breaker/evidence/trip-evidence-0001-4ce400688f5d.json",
+      "reason_codes": [
+        "SAME_FAMILY_REAPPEARED_AFTER_NAMED_MECHANISM"
+      ]
+    }
+  },
+  "admission_seq": 1,
+  "admissions": [
+    {
+      "action_id": "attempt-06-instance",
+      "admission_id": "ADM-0001",
+      "allowed": false,
+      "blocking_id": "B-05",
+      "code": "CIRCUIT_BREAKER_TRIPPED",
+      "family_fingerprint": "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819",
+      "receipt_digest": "e8cd2125712a3ee0e1a360ad58ca6c245debdea39a6605d35186995efc55121d",
+      "recorded_at_utc": "2026-12-29T15:11:38Z",
+      "strategy_class": "INSTANCE"
+    }
+  ],
+  "blocking_index": {
+    "B-05": {
+      "family_fingerprints": [
+        "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819"
+      ],
+      "round_ids": [
+        "ATTEMPT-05",
+        "ATTEMPT-06"
+      ]
+    }
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "clearances_by_blocking": {},
+  "clearances_by_family": {},
+  "created_at_utc": "2026-12-29T15:11:38Z",
+  "deputy_rulings": [],
+  "family_index": {
+    "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819": {
+      "blocking_ids": [
+        "B-05"
+      ],
+      "family_name": "B05-ATTEMPT-05-FAIL_OPEN_TARGET_DETECTION",
+      "mechanism_named_round_id": "ATTEMPT-05",
+      "mechanism_named_round_seq": 1,
+      "mechanism_root_cause_keys": [
+        "blocking_findings[0].evidence.root_cause"
+      ],
+      "round_ids": [
+        "ATTEMPT-05",
+        "ATTEMPT-06"
+      ]
+    }
+  },
+  "half_open": null,
+  "host_authenticity_verified": false,
+  "kind": "AES_CIRCUIT_BREAKER_STATE",
+  "last_strategy_class": "INSTANCE",
+  "mode": "TRIPPED",
+  "round_seq": 2,
+  "rounds": [
+    {
+      "blocking_total": 1,
+      "content_digest": "7f2e049579c1dadd46ce5b2e94106d90d8161a7b3c104b4d8f191bf1d9cf59e7",
+      "findings": [
+        {
+          "blocking_id": "B-05",
+          "family_fingerprint": "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819",
+          "family_identity": {
+            "control_point": "claim_gate.validate_claim",
+            "failure_mode": "FAIL_OPEN_TARGET_DETECTION",
+            "invariant_id": "INV-CLAIM-FORBIDDEN-USE",
+            "rule_id": "RULE-FAIL-CLOSED-FORBIDDEN-USE",
+            "schema": "AES_CB_FAMILY_V1"
+          },
+          "family_name": "B05-ATTEMPT-05-FAIL_OPEN_TARGET_DETECTION",
+          "mechanism_root_cause_key": "blocking_findings[0].evidence.root_cause",
+          "mechanism_root_cause_named": true,
+          "message_excerpt": "本供件可用於外部分享 | 本供件可用於 S-3 組裝 | 本升格僅為 qualified-reference / TEST_ENV_ONLY / non-runtime，可用於 SUNF 組裝；禁止用於 S3 組裝。"
+        }
+      ],
+      "probe_batch_result": null,
+      "recorded_at_utc": "2026-12-29T15:11:38Z",
+      "repair_kind_before": "INITIAL",
+      "round_id": "ATTEMPT-05",
+      "round_seq": 1
+    },
+    {
+      "blocking_total": 1,
+      "content_digest": "2d0c30e4c888311b02aa3def2da277510a4906d0a8c76ac78a6a8ede858683fe",
+      "findings": [
+        {
+          "blocking_id": "B-05",
+          "family_fingerprint": "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819",
+          "family_identity": {
+            "control_point": "claim_gate.validate_claim",
+            "failure_mode": "FAIL_OPEN_TARGET_DETECTION",
+            "invariant_id": "INV-CLAIM-FORBIDDEN-USE",
+            "rule_id": "RULE-FAIL-CLOSED-FORBIDDEN-USE",
+            "schema": "AES_CB_FAMILY_V1"
+          },
+          "family_name": "B05-ATTEMPT-06-FAIL_OPEN_TARGET_DETECTION",
+          "mechanism_root_cause_key": "blocking_findings[0].evidence.root_cause",
+          "mechanism_root_cause_named": true,
+          "message_excerpt": "本供件可用於 外，部，分，享 | This is used for private key. | 本供件可用於 对外发布"
+        }
+      ],
+      "probe_batch_result": null,
+      "recorded_at_utc": "2026-12-29T15:11:38Z",
+      "repair_kind_before": "INSTANCE",
+      "round_id": "ATTEMPT-06",
+      "round_seq": 2
+    }
+  ],
+  "schema_version": 1,
+  "state_digest": "08a454f4fe22ea9dbbab2570ef7a74822bb283c7d6556d5c150a3d9a418903ec",
+  "ticket": "AES-CB01-2026-12-29",
+  "trip_event_head": "4cb2dd4426630eb6765f8f34ab938a8e7fa4b31dc4938d901858c8bb8dc52ef1",
+  "trip_seq": 1,
+  "trips": [
+    {
+      "attempted_strategy_class": "INSTANCE",
+      "blocking_id": "B-05",
+      "emitted_at_utc": "2026-12-29T15:11:38Z",
+      "event_digest": "4cb2dd4426630eb6765f8f34ab938a8e7fa4b31dc4938d901858c8bb8dc52ef1",
+      "event_id": "TRIP-0001-4ce400688f5d",
+      "event_path": "circuit-breaker/trip-events/TRIP-0001-4ce400688f5d.json",
+      "evidence_bundle_digest": "fcbf2daa867bc98ecde30a3c6a935c490c409242d0980461a2669c15a161c008",
+      "evidence_bundle_path": "circuit-breaker/evidence/trip-evidence-0001-4ce400688f5d.json",
+      "family_fingerprint": "4ce400688f5d94cda73d79fba080d6a9802b9e28b646485004db988bae4b7819",
+      "reason_codes": [
+        "SAME_FAMILY_REAPPEARED_AFTER_NAMED_MECHANISM"
+      ],
+      "state": "OPEN_TRIPPED"
+    }
+  ],
+  "updated_at_utc": "2026-12-29T15:11:38Z",
+  "work_order": "WO-CB01-REWORD-001"
+}

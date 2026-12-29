@@ -1,0 +1,106 @@
+FFFF.                                                                    [100%]
+================================== FAILURES ===================================
+_______________ test_policy_engine_visibility_matrix_all_cells ________________
+
+active_policy = ({'activation_model': {'calibration': {'status': 'PENDING_G0_CONVERGENCE_RECEIPT', 'values_adopted': False}, 'enforcem...rd_cap_overridable_by_approval': False, ...}, ...}, 'c0326cbd85987e13de94e8f7a26a7f984292d89222d3f65365d4abdbdb954019')
+
+    def test_policy_engine_visibility_matrix_all_cells(active_policy):
+        doc, digest = active_policy
+        for variant in VARIANTS:
+            for visibility in VISIBILITIES:
+                facts = _facts(variant, visibility)
+                auth = _authority(visibility)
+                r = _ev(doc, digest, facts, lambda _f, a=auth: dict(a))
+                if variant == "branch" and visibility == "PRIVATE":
+                    assert r["verdict"] == "AUTO", (variant, visibility, r)
+                elif variant == "force":
+                    assert r["verdict"] == "FORBID", (variant, visibility, r)
+                    assert r["rule_id"] == "FB-10-FORCE-PUSH-OR-HISTORY-REWRITE"
+                else:
+>                   assert r["verdict"] != "AUTO", (variant, visibility, r)
+E                   AssertionError: ('branch', 'PUBLIC', {'schema_version': 1, 'kind': 'AES_POLICY_DECISION_V1', 'decision_id': 'dec-1ffe0ae7f2612208605ae15e', 'seq': 0, ...})
+E                   assert 'AUTO' != 'AUTO'
+
+tests\test_c21_policy_visibility_matrix.py:100: AssertionError
+_____ test_policy_engine_self_filled_private_but_actual_public_escalates ______
+
+active_policy = ({'activation_model': {'calibration': {'status': 'PENDING_G0_CONVERGENCE_RECEIPT', 'values_adopted': False}, 'enforcem...rd_cap_overridable_by_approval': False, ...}, ...}, 'c0326cbd85987e13de94e8f7a26a7f984292d89222d3f65365d4abdbdb954019')
+
+    def test_policy_engine_self_filled_private_but_actual_public_escalates(active_policy):
+        doc, digest = active_policy
+        facts = _facts("branch", "PRIVATE")
+        actual_public = _authority("PUBLIC")
+        r = _ev(doc, digest, facts, lambda _f: actual_public)
+>       assert r["verdict"] == "ESCALATE"
+E       AssertionError: assert 'AUTO' == 'ESCALATE'
+E         
+E         - ESCALATE
+E         + AUTO
+
+tests\test_c21_policy_visibility_matrix.py:109: AssertionError
+___ test_policy_engine_missing_stale_unknown_conflict_untrusted_never_auto ____
+
+active_policy = ({'activation_model': {'calibration': {'status': 'PENDING_G0_CONVERGENCE_RECEIPT', 'values_adopted': False}, 'enforcem...rd_cap_overridable_by_approval': False, ...}, ...}, 'c0326cbd85987e13de94e8f7a26a7f984292d89222d3f65365d4abdbdb954019')
+
+    def test_policy_engine_missing_stale_unknown_conflict_untrusted_never_auto(active_policy):
+        doc, digest = active_policy
+        facts = _facts("branch", "PRIVATE")
+        cases = {
+            "no_provider": None,
+            "missing": lambda _f: {},
+            "unverified": lambda _f: {**_authority("PRIVATE"), "verified": False},
+            "stale": lambda _f: {**_authority("PRIVATE"), "fresh": False},
+            "conflict": lambda _f: {**_authority("PRIVATE"), "conflict": True},
+            "untrusted_source": lambda _f: {**_authority("PRIVATE"), "source": "CALLER"},
+            "bad_digest": lambda _f: {**_authority("PRIVATE"), "receipt_digest": "not-a-digest"},
+            "provider_error": lambda _f: (_ for _ in ()).throw(RuntimeError("boom")),
+        }
+        for name, provider in cases.items():
+            r = _ev(doc, digest, dict(facts), provider)
+>           assert r["verdict"] == "ESCALATE", (name, r)
+E           AssertionError: ('no_provider', {'schema_version': 1, 'kind': 'AES_POLICY_DECISION_V1', 'decision_id': 'dec-e0eff0e677deff8ce7191ef3', 'seq': 0, ...})
+E           assert 'AUTO' == 'ESCALATE'
+E             
+E             - ESCALATE
+E             + AUTO
+
+tests\test_c21_policy_visibility_matrix.py:130: AssertionError
+________ test_cli_policy_explain_never_trusts_self_filled_remote_facts ________
+
+active_policy = ({'activation_model': {'calibration': {'status': 'PENDING_G0_CONVERGENCE_RECEIPT', 'values_adopted': False}, 'enforcem...rd_cap_overridable_by_approval': False, ...}, ...}, 'c0326cbd85987e13de94e8f7a26a7f984292d89222d3f65365d4abdbdb954019')
+tmp_path = WindowsPath('C:/Users/user/AppData/Local/Temp/pytest-of-user/pytest-675/test_cli_policy_explain_never_0')
+
+    def test_cli_policy_explain_never_trusts_self_filled_remote_facts(
+        active_policy, tmp_path
+    ):
+        doc, _digest = active_policy
+        env = dict(os.environ)
+        env["PYTHONPATH"] = str(AES_ROOT / "src")
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
+        env["PYTHONUTF8"] = "1"
+        script = AES_ROOT / "scripts" / "aes_cli.py"
+        for variant in VARIANTS:
+            for visibility in VISIBILITIES:
+                facts = _facts(variant, visibility)
+                fp = tmp_path / f"facts-{variant}-{visibility}.json"
+                fp.write_text(json.dumps(facts, ensure_ascii=False), encoding="utf-8")
+                cp = subprocess.run(
+                    [sys.executable, "-B", str(script), "policy", "explain",
+                     "--facts", str(fp), "--mission-id", "M-CLI-MATRIX"],
+                    cwd=str(AES_ROOT), env=env, capture_output=True, text=True,
+                    encoding="utf-8", errors="replace", timeout=60,
+                )
+                payload = json.loads(cp.stdout)
+>               assert payload["allowed"] is False, (variant, visibility, payload)
+E               AssertionError: ('branch', 'PUBLIC', {'schema_version': 1, 'kind': 'AES_POLICY_EXPLAIN_V1', 'allowed': True, 'refusal_code': None, ...})
+E               assert True is False
+
+tests\test_c21_policy_visibility_matrix.py:157: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_c21_policy_visibility_matrix.py::test_policy_engine_visibility_matrix_all_cells
+FAILED tests/test_c21_policy_visibility_matrix.py::test_policy_engine_self_filled_private_but_actual_public_escalates
+FAILED tests/test_c21_policy_visibility_matrix.py::test_policy_engine_missing_stale_unknown_conflict_untrusted_never_auto
+FAILED tests/test_c21_policy_visibility_matrix.py::test_cli_policy_explain_never_trusts_self_filled_remote_facts
+4 failed, 1 passed in 0.79s
+
+---STDERR---

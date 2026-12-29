@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "kind": "R60_CODEX_LOADER",
+  "formal": false,
+  "packages": {
+    "fde-stack": {
+      "package_digest": "4730a96d459c71289def99a7fbc14a3e1bed5c6fa8d5c473b8572598a913fe55",
+      "file_count": 9,
+      "dest": "<codex-home>\\.codex\\skills\\pa-ases-fde-stack",
+      "previous_lkg": "<codex-home>\\.codex\\skills-lkg\\pa-ases-fde-stack",
+      "readback_all_ok": true
+    },
+    "blueprint-compiler": {
+      "package_digest": "d0b0832b733cc28375729158ca652f49e227a88ad16b2e55fc54c7c9c11e547f",
+      "file_count": 6,
+      "dest": "<codex-home>\\.codex\\skills\\pa-ases-blueprint-compiler",
+      "previous_lkg": "<codex-home>\\.codex\\skills-lkg\\pa-ases-blueprint-compiler",
+      "readback_all_ok": true
+    }
+  },
+  "skills": {
+    "fde-execute": {
+      "installed_sha256": "c5096d0c2192bf21f146b55bbb9c30df38474aec0d336c985792b74aa191c82c",
+      "repo_sha256": "c5096d0c2192bf21f146b55bbb9c30df38474aec0d336c985792b74aa191c82c",
+      "equal": true,
+      "bytes": 2487,
+      "path": "<codex-home>\\.codex\\skills\\pa-ases-fde-stack\\core\\skills\\fde-execute\\SKILL.md"
+    },
+    "fde-assure": {
+      "installed_sha256": "a08825f1b426c1da7e6dc3664caa1bc316793f305377ce4b35da524694fedc5d",
+      "repo_sha256": "a08825f1b426c1da7e6dc3664caa1bc316793f305377ce4b35da524694fedc5d",
+      "equal": true,
+      "bytes": 1794,
+      "path": "<codex-home>\\.codex\\skills\\pa-ases-fde-stack\\core\\skills\\fde-assure\\SKILL.md"
+    },
+    "fde-deliver": {
+      "installed_sha256": "2ab22c28ff1a8bd9c4b86c8dda2444ee4dd842b03466978516312de0d5096219",
+      "repo_sha256": "2ab22c28ff1a8bd9c4b86c8dda2444ee4dd842b03466978516312de0d5096219",
+      "equal": true,
+      "bytes": 2337,
+      "path": "<codex-home>\\.codex\\skills\\pa-ases-fde-stack\\core\\skills\\fde-deliver\\SKILL.md"
+    },
+    "blueprint-compile": {
+      "installed_sha256": "78c50119198ef77fa9420a773fc73f773c0c875d5bcba050c7ac5f9ea7c1651f",
+      "repo_sha256": "78c50119198ef77fa9420a773fc73f773c0c875d5bcba050c7ac5f9ea7c1651f",
+      "equal": true,
+      "bytes": 4802,
+      "path": "<codex-home>\\.codex\\skills\\pa-ases-blueprint-compiler\\core\\skills\\blueprint-compile\\SKILL.md"
+    }
+  },
+  "guard": {
+    "core_version": "core/2026.12.07-r1",
+    "product": "PRODUCT_HOLD",
+    "release_allowed": false
+  },
+  "cache_observation": {
+    "doctor_with_cache": "CACHE_DRIFT",
+    "meaning": "the old created-by-me-remote cache is orphaned; the official pa-ases-local cache is the plugin loader (plugin-mount.json)"
+  },
+  "recovery": {
+    "skills_lkg": "<codex-home>/.codex/skills-lkg (previous copies preserved)"
+  },
+  "status": "PERSONAL_SKILLS_LAYER_SUPERSEDED_BY_PLUGIN_MOUNT",
+  "note": "Official plugin loader evidence is plugin-mount.json. This file records the personal .codex/skills layer refreshed in the same session; it is not the sole loader path.",
+  "personal_layer": {
+    "root": "<codex-home>/.codex/skills",
+    "evidence": "new-session prompt-input shows r0 personal skills; plugin skills are r5/r6 (see plugin-mount.json)",
+    "config": "config.toml now registers marketplaces.pa-ases-local and enables both plugins; earlier statement that config had no pa-ases entry is historical and no longer current"
+  }
+}

@@ -17,3 +17,13 @@ build/
 *.db-shm
 work/tmp/
 *.log.tmp
+
+# Ticket 73 evidence cutover (2026-12-30): post-cutover raw evidence belongs in
+# the bundle+CAS, never in Git. Existing tracked paths remain tracked; new paths
+# under these roots are ignored by default.
+/evidence/
+/closeout-*/
+/evidence-cas/
+/evidence-staging/
+/raw-evidence/
+*.evidence.tmp

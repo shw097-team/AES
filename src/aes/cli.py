@@ -12,7 +12,8 @@ from pathlib import Path
 from . import AMBP_REVISION, PROFILE_NAME, PRODUCT_NAME, __version__
 from . import (evidence, orchestration, ckrs_bridge, ckrs_v050_bridge,
                paases_bridge, host_adapter, plan_registry, orchestrator,
-               delegation, research_adapter, paases_evidence, effects_v2)
+               delegation, research_adapter, paases_evidence, effects_v2,
+               evidence_lifecycle)
 from .orchestration import AESError
 from .round_guard import GuardError, RoundGuard
 
@@ -155,6 +156,12 @@ def build_parser() -> argparse.ArgumentParser:
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("version", help="版本、AMBP revision、profile")
+
+    elp = sub.add_parser(
+        "evidence-lifecycle",
+        help="票73：證據三層 CAS/bundle/query/verification（單一結案路徑）",
+    )
+    elp.add_argument("evidence_lifecycle_args", nargs=argparse.REMAINDER)
 
     runp = sub.add_parser("run", help="r23 單一 goal→成品入口（真宿主 rollout、oracle、diff）")
     runp.add_argument("--goal", required=True,
@@ -1405,6 +1412,18 @@ def _dispatch(args) -> dict:
                    "owner_decision_required": res["owner_decision_required"]}
         _write_out(res, getattr(args, "out", None))
         return res
+    if cmd == "evidence-lifecycle":
+        argv = list(args.evidence_lifecycle_args)
+        if argv and argv[0] == "--":
+            argv = argv[1:]
+        try:
+            ns = evidence_lifecycle.build_parser().parse_args(argv)
+        except SystemExit as exc:
+            raise AESError(
+                "BAD_ARGUMENTS",
+                f"evidence-lifecycle arguments invalid (exit={exc.code})",
+            ) from exc
+        return evidence_lifecycle._dispatch(ns)
     raise AESError("UNKNOWN_COMMAND", str(cmd))
 
 
